@@ -1,0 +1,308 @@
+// شاشة «المزيد» والإعدادات
+import { html, useState, useEffect } from '../h.js';
+import { Icon } from '../icons.js';
+import { t, LANGS, lang, loadLang } from '../i18n.js';
+import {
+  S, business, settings, saveSettings, saveBusiness, isOwner, hasLock, security, setDeviceLock, saveSecurity,
+  logout, session, trashList, categoriesList, saveCategory, archiveCategory, setCurrencies, usedCurrencies, kv, can, DEFAULT_SETTINGS,
+} from '../../data/store.js';
+import { CATALOG, CUR, activeCurrencies } from '../../core/money.js';
+import { useStore, Header, MenuItem, Toggle, Seg, Field, Empty, curName, curShort } from '../components.js';
+import { go, toast, toastError, confirmDialog, promptDialog, openSheet, SheetHead, actionSheet } from '../nav.js';
+import { useApp } from '../appstate.js';
+import { deviceAuthInfo, deviceAuth, notifPermission, isNative, platform } from '../../platform/native.js';
+import { fmtRelative, daysBetween, dayKey } from '../../core/util.js';
+import { catName } from './expenses.js';
+import { catIcon } from './forms.js';
+import { NotAllowed } from './common.js';
+import { applyAppearance } from '../theme.js';
+import { RatesCard } from './exchange.js';
+import { rescheduleReminders } from '../reminders.js';
+
+export function MoreScreen() {
+  useStore();
+  const app = useApp();
+  const owner = isOwner();
+  const bs = kv('backupState') || {};
+  const lastOff = [bs.lastOffsiteAt, bs.lastDriveAt, bs.lastFolderAt].filter(Boolean).sort().pop();
+  const off = lastOff ? fmtRelative(lastOff) : t('لا توجد');
+  return html`<${Header} title=${t('المزيد')} backBtn=${false} />
+    <div class="scroll"><div class="page withnav">
+      ${owner && html`<div class="list">
+        <${MenuItem} icon="pie" title=${t('الإحصائيات')} sub=${t('شهر أو سنة أو مدة، للكل أو لشخص واحد')} onClick=${() => go('stats')} />
+        <${MenuItem} icon="chart" title=${t('التقارير')} sub=${t('الذمم، المتأخرات، حركة الفترة، المصاريف')} onClick=${() => go('reports')} />
+        <${MenuItem} icon="exchange" title=${t('تحويل عملة (صرف)')} sub=${t('حاسبة ذكية، وأرباح الصرف')} onClick=${() => go('exchange')} />
+        <${MenuItem} icon="people" title=${t('المصاريف المشتركة')} sub=${t('تقسيم المصاريف مع الشركاء أو الأصدقاء')} onClick=${() => go('members')} />
+        <${MenuItem} icon="upload" title=${t('استيراد من Excel')} sub=${t('أضف العملاء وأرصدتهم من ملف')} onClick=${() => go('import')} />
+        <${MenuItem} icon="drive" title=${t('النسخ الاحتياطي والاسترجاع')} sub=${`${t('آخر نسخة خارج الجوال')}: ${off}`} onClick=${() => go('backup')} />
+      </div>`}
+      <div class="list mt12">
+        ${owner && html`<${MenuItem} icon="settings" title=${t('الإعدادات')} sub=${t('المحل، العملات، اللغة، المظهر، التذكيرات')} onClick=${() => go('settings')} />`}
+        ${!owner && html`<${MenuItem} icon="sun" title=${t('المظهر وحجم الخط')} onClick=${() => go('appearance')} />`}
+        ${owner && html`<${MenuItem} icon="shield" title=${t('القفل والأمان')} sub=${hasLock() ? t('القفل مفعّل') : t('القفل غير مفعّل')} onClick=${() => go('security')} />`}
+        ${owner && html`<${MenuItem} icon="log" title=${t('السجل')} sub=${t('التراجع عن العمليات، والتعديلات، والمحذوفات')}${trashList().length ? ` · ${t('{n} في السلة', { n: trashList().length })}` : ''} onClick=${() => go('log')} />`}
+      </div>
+      <div class="list mt12">
+        <${MenuItem} icon="refresh" title=${t('التحديثات وعن التطبيق')} sub=${app.update?.available ? t('يتوفر إصدار جديد') : `${t('الإصدار')} ${app.info.version}`} onClick=${() => go('about')} />
+        <${MenuItem} icon="msg" title=${t('تواصل معنا')} onClick=${() => go('contact')} />
+        <${MenuItem} icon="shield" title=${t('سياسة الخصوصية')} onClick=${() => go('privacy')} />
+      </div>
+      ${hasLock() && html`<div class="list mt12"><${MenuItem} icon="lock" title=${t('قفل التطبيق الآن')} onClick=${() => logout()} end=${null} /></div>`}
+      <div class="center tiny muted mt16"><bdi>${t('دفتر الديون والمصاريف YUSR')}</bdi> · <bdi class="num">${app.info.version}</bdi></div>
+    </div></div>`;
+}
+
+// ======================= الإعدادات =======================
+export function SettingsScreen() {
+  useStore();
+  if (!isOwner()) return html`<${Header} title=${t('الإعدادات')} /><${NotAllowed} />`;
+  const b = business();
+  const st = settings();
+  const curs = activeCurrencies();
+  return html`<${Header} title=${t('الإعدادات')} />
+    <div class="scroll"><div class="page">
+      <div class="list">
+        <${MenuItem} icon="store" title=${t('بيانات المحل')} sub=${b?.name} onClick=${() => go('shop')} />
+        <${MenuItem} icon="coins" title=${t('العملات')} sub=${curs.map((c) => `${curName(c)} ${curShort(c)}`).join(' + ')} onClick=${() => go('currencies')} />
+        <${MenuItem} icon="globe" title=${t('اللغة')} sub=${LANGS.find((l) => l.code === lang())?.name} onClick=${() => go('language')} />
+        <${MenuItem} icon="sun" title=${t('المظهر وحجم الخط')} sub=${{ auto: t('تلقائي'), light: t('نهاري'), dark: t('ليلي') }[st.theme]} onClick=${() => go('appearance')} />
+      </div>
+      <div class="list mt12">
+        <${MenuItem} icon="bell" title=${t('التذكيرات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: `${st.reminders.hour}:00` }) : t('متوقفة')} onClick=${() => go('reminders')} />
+        <${MenuItem} icon="whatsapp" title=${t('رسائل واتساب')} sub=${t('نصوص الكشف والتذكير قابلة للتعديل')} onClick=${() => go('watemplates')} />
+        <${MenuItem} icon="tag" title=${t('تصنيفات المصاريف')} onClick=${() => go('categories')} />
+      </div>
+      <div class="card mt12">
+        <div class="row between"><div><div class="bold">${t('تصغير الصور الملتقطة')}</div><div class="tiny muted">${t('يوفّر مساحة الجوال مع بقاء الصورة واضحة')}</div></div><${Toggle} on=${st.compressPhotos} onChange=${(v) => saveSettings({ compressPhotos: v }).catch(toastError)} /></div>
+      </div>
+    </div></div>`;
+}
+
+/** تصغير صورة الشعار إلى 320 بكسل كحد أقصى */
+function readLogo(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+    fr.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('تعذر قراءة الصورة'));
+      img.onload = () => {
+        const k = Math.min(1, 320 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/png'));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+export function ShopScreen() {
+  const b = business() || {};
+  const [name, setName] = useState(b.name || '');
+  const [phone, setPhone] = useState(b.phone || '');
+  const [address, setAddress] = useState(b.address || '');
+  const [logo, setLogo] = useState(b.logo || '');
+  const [cc, setCc] = useState(b.countryCode || '963');
+  const pick = async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { setLogo(await readLogo(f)); } catch (er) { toastError(er); } };
+  const save = async () => { try { await saveBusiness({ name, phone, address: address.trim(), logo, countryCode: cc.replace(/\D/g, '') || '963' }); toast(t('تم الحفظ')); } catch (e) { toastError(e); } };
+  return html`<${Header} title=${t('بيانات المحل')} />
+    <div class="scroll"><div class="page">
+      <div class="card">
+        <div class="logo-pick">
+          <label class="logo-box">${logo ? html`<img src=${logo} alt="" />` : html`<${Icon} name="image" size=${28} />`}<input type="file" accept="image/*" onChange=${pick} hidden /></label>
+          <div class="grow"><b>${t('شعار المحل')}</b><div class="tiny muted">${t('يظهر في أعلى كشوف الحساب والسندات')}</div>
+            ${logo && html`<button class="link tiny mt4" onClick=${() => setLogo('')}>${t('إزالة الشعار')}</button>`}</div>
+        </div>
+        <${Field} label=${t('اسم المحل')} hint=${t('يظهر في أعلى الكشوف والتقارير')}><input class="input" value=${name} onInput=${(e) => setName(e.target.value)} /></${Field}>
+        <${Field} label=${t('هاتف المحل (اختياري)')}><input class="input ltr" type="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} /></${Field}>
+        <${Field} label=${t('عنوان المحل (اختياري)')}><input class="input" value=${address} onInput=${(e) => setAddress(e.target.value)} placeholder=${t('مثال: الرياض، حي النسيم، شارع ...')} /></${Field}>
+        <${Field} label=${t('رمز الدولة لأرقام الهواتف')} hint=${t('يُستخدم لتحويل الأرقام المحلية إلى صيغة واتساب الدولية')}>
+          <select class="select" value=${cc} onChange=${(e) => setCc(e.target.value)}>${COUNTRIES.map(([c, n]) => html`<option value=${c}>${t(n)} (+${c})</option>`)}</select>
+        </${Field}>
+        <button class="btn primary block mt16" onClick=${save}>${t('حفظ')}</button>
+      </div>
+    </div></div>`;
+}
+
+export const COUNTRIES = [['963', 'سوريا'], ['966', 'السعودية'], ['961', 'لبنان'], ['962', 'الأردن'], ['964', 'العراق'], ['90', 'تركيا'], ['971', 'الإمارات'], ['965', 'الكويت'], ['974', 'قطر'], ['973', 'البحرين'], ['968', 'عُمان'], ['20', 'مصر'], ['967', 'اليمن'], ['212', 'المغرب'], ['213', 'الجزائر'], ['216', 'تونس'], ['218', 'ليبيا'], ['249', 'السودان'], ['92', 'باكستان'], ['49', 'ألمانيا']];
+
+// ---------- العملات ----------
+export function CurrencyPicker({ value, onChange }) {
+  // value: [الوطنية, الأجنبية?]
+  const [prim, sec] = [value[0], value[1] || ''];
+  const two = !!sec;
+  return html`<div>
+    <${Seg} value=${two ? 'two' : 'one'} onChange=${(v) => onChange(v === 'two' ? [prim, prim === 'USD' ? 'SAR' : 'USD'] : [prim])} options=${[{ v: 'one', l: t('عملة واحدة') }, { v: 'two', l: t('عملتان') }]} />
+    <${Field} label=${t('العملة الوطنية (الأساسية)')}>
+      <select class="select" value=${prim} onChange=${(e) => onChange([e.target.value, sec === e.target.value ? '' : sec].filter(Boolean))}>
+        ${CATALOG.map((c) => html`<option value=${c.code}>${curName(c.code)} — ${c.short} (${c.code})</option>`)}
+      </select>
+    </${Field}>
+    ${two && html`<${Field} label=${t('العملة الأجنبية')}>
+      <select class="select" value=${sec} onChange=${(e) => onChange([prim, e.target.value].filter(Boolean))}>
+        ${CATALOG.filter((c) => c.code !== prim).map((c) => html`<option value=${c.code}>${curName(c.code)} — ${c.short} (${c.code})</option>`)}
+      </select>
+    </${Field}>`}
+  </div>`;
+}
+
+export function CurrenciesScreen() {
+  useStore();
+  const [val, setVal] = useState(activeCurrencies().slice(0, 2));
+  const used = usedCurrencies();
+  const save = async () => {
+    try { await setCurrencies(val); toast(t('تم حفظ العملات')); } catch (e) { toastError(e); }
+  };
+  return html`<${Header} title=${t('العملات')} />
+    <div class="scroll"><div class="page">
+      <div class="card"><${CurrencyPicker} value=${val} onChange=${setVal} />
+        <button class="btn primary block mt16" onClick=${save}>${t('حفظ')}</button></div>
+      <${RatesCard} />
+      <button class="btn outline block mt12" onClick=${() => go('exchange')}><${Icon} name="exchange" size=${20} />${t('تحويل عملة (صرف)')}</button>
+      <div class="note info mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('كل عملة لها رصيد مستقل ولا تُجمع العملات في رقم واحد. العملة التي عليها حركات لا يمكن إزالتها حتى لا تضيع أرصدتها.')}${used.size ? html`<div class="tiny mt8">${t('عملات عليها حركات')}: ${[...used].map((c) => `${curName(c)} ${CUR[c]?.short || ''}`).join('، ')}</div>` : ''}</span></div>
+      <div class="sec-title"><h2>${t('العملات المتاحة ورموزها')}</h2></div>
+      <div class="list">${CATALOG.map((c) => html`<div class="item plain"><span class="avatar" style="background:var(--surface-3);font-size:.9rem">${c.short}</span><div class="grow"><div class="t1">${curName(c.code)}</div><div class="t2 num">${c.code}</div></div>${activeCurrencies().includes(c.code) && html`<span class="badge ok">${t('مستخدمة')}</span>`}</div>`)}</div>
+    </div></div>`;
+}
+
+// ---------- اللغة ----------
+export function LanguageScreen() {
+  useStore();
+  const cur = lang();
+  const pick = async (code) => { try { await loadLang(code); await saveSettings({ lang: code }, { appearanceOnly: true }); applyAppearance(); } catch (e) { toastError(e); } };
+  return html`<${Header} title=${t('اللغة')} />
+    <div class="scroll"><div class="page">
+      <div class="list">${LANGS.map((l) => html`<button class="menu-item" onClick=${() => pick(l.code)}><span class="mi"><${Icon} name="globe" size=${18} /></span><span class="grow"><div class="mt">${l.name}</div></span>${cur === l.code ? html`<${Icon} name="check" class="" />` : null}</button>`)}</div>
+      <div class="hint mt12">${t('تصدر الكشوف والتقارير بلغة التطبيق المختارة.')}</div>
+    </div></div>`;
+}
+
+// ---------- المظهر ----------
+export function AppearanceScreen() {
+  useStore();
+  const st = settings();
+  const set = async (p) => { try { await saveSettings(p, { appearanceOnly: true }); applyAppearance(); } catch (e) { toastError(e); } };
+  return html`<${Header} title=${t('المظهر وحجم الخط')} />
+    <div class="scroll"><div class="page">
+      <div class="card">
+        <div class="flabel mb8">${t('المظهر')}</div>
+        <div class="types" style="grid-template-columns:1fr 1fr 1fr">
+          ${[['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['auto', 'phoneDev', 'تلقائي']].map(([v, ic, l]) => html`<button class=${`type-btn ${st.theme === v ? 'on received' : ''}`} style="flex-direction:column;justify-content:center" onClick=${() => set({ theme: v })}><${Icon} name=${ic} /><span class="a1" style="font-size:.9rem">${t(l)}</span></button>`)}
+        </div>
+        <div class="hint mt8">${t('التلقائي يتبع إعداد الجوال: نهاري في النهار وليلي عند تفعيل الوضع الداكن.')}</div>
+      </div>
+      <div class="card mt12">
+        <div class="flabel mb8">${t('حجم الخط')}</div>
+        <${Seg} value=${String(st.fontScale)} onChange=${(v) => set({ fontScale: Number(v) })} options=${[{ v: '0.92', l: t('صغير') }, { v: '1', l: t('عادي') }, { v: '1.12', l: t('كبير') }, { v: '1.25', l: t('أكبر') }]} />
+        <div class="mt12 small">${t('مثال')}: <b>${t('لك')} 1,250,000</b></div>
+      </div>
+    </div></div>`;
+}
+
+// ---------- الأمان ----------
+export function SecurityScreen() {
+  useStore();
+  const sec = security();
+  const on = hasLock();
+  const [info, setInfo] = useState({ available: false, secure: false, bio: false });
+  useEffect(() => { deviceAuthInfo().then(setInfo); }, []);
+  if (!isOwner()) return html`<${Header} title=${t('القفل والأمان')} /><${NotAllowed} />`;
+  const toggle = async (v) => {
+    if (v) {
+      const a = await deviceAuthInfo();
+      setInfo(a);
+      if (!a.available) { toast(t('فعّل قفل الشاشة (رمز أو نمط أو بصمة) في إعدادات الجوال أولًا.'), 'err', 5000); return; }
+    }
+    const r = await deviceAuth({ title: v ? t('تفعيل قفل التطبيق') : t('إيقاف قفل التطبيق'), reason: t('استخدم البصمة أو الوجه أو رمز قفل الجوال') });
+    if (!r.ok) { if (r.code !== 'userCancel' && r.code !== 'appCancel') toast(t('تعذّر التحقق. حاول مرة أخرى.'), 'err'); return; }
+    try { await setDeviceLock(v); toast(v ? t('تم تفعيل القفل') : t('أُلغي القفل')); } catch (e) { toastError(e); }
+  };
+  return html`<${Header} title=${t('القفل والأمان')} />
+    <div class="scroll"><div class="page">
+      <div class="card">
+        <div class="row between"><div class="grow"><div class="bold">${t('قفل التطبيق')}</div>
+          <div class="tiny muted">${on ? t('يُفتح ببصمة الجوال أو الوجه أو رمز قفل الشاشة') : t('غير مفعّل — أي شخص يفتح الجوال يرى الحسابات')}</div></div>
+          ${isNative ? html`<${Toggle} on=${on} onChange=${toggle} />` : html`<span class=${`badge ${on ? 'ok' : 'warn'}`}>${on ? t('مفعّل') : t('غير مفعّل')}</span>`}</div>
+        ${!isNative && html`<div class="hint mt8">${t('يعمل القفل على الجوال فقط.')}</div>`}
+        ${isNative && !info.available && html`<div class="note warn mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('لا يوجد قفل شاشة في هذا الجوال. فعّل رمزًا أو نمطًا أو بصمة من إعدادات الجوال، ثم شغّل القفل هنا.')}</span></div>`}
+      </div>
+      ${on && html`<div class="card mt12">
+        <div class="flabel mb8">${t('القفل التلقائي بعد الخروج من التطبيق')}</div>
+        <${Seg} small value=${String(sec.autoLock ?? 1)} onChange=${(v) => saveSecurity({ autoLock: Number(v) }).catch(toastError)} options=${[{ v: '0', l: t('فورًا') }, { v: '1', l: t('دقيقة') }, { v: '5', l: t('5 دقائق') }, { v: '15', l: t('15 دقيقة') }]} />
+      </div>`}
+      ${platform !== 'ios' && html`      <div class="card mt12">
+        <div class="row between"><div><div class="bold">${t('إخفاء المحتوى في التطبيقات الأخيرة')}</div><div class="tiny muted">${t('يمنع لقطات الشاشة وظهور الأرقام عند تبديل التطبيقات')}</div></div><${Toggle} on=${!!sec.secureScreen} onChange=${(v) => saveSecurity({ secureScreen: v }).then(() => import('../../platform/native.js').then((m) => m.setSecureScreen(v))).catch(toastError)} /></div>
+      </div>`}
+      <div class="note info mt12"><${Icon} name="shield" size=${18} /><span class="grow">${t('لا يحفظ التطبيق أي رمز؛ يتولى الجوال التحقق منك بالبصمة أو الوجه أو رمز قفل الشاشة. بياناتك محفوظة داخل مساحة التطبيق المحمية في الجوال.')}</span></div>
+    </div></div>`;
+}
+
+// ---------- التذكيرات ----------
+export function RemindersScreen() {
+  useStore();
+  const st = settings();
+  const r = st.reminders;
+  const [perm, setPerm] = useState('');
+  useEffect(() => { notifPermission(false).then(setPerm); }, []);
+  const set = async (p) => {
+    try {
+      const next = { ...r, ...p };
+      if (next.enabled) { const g = await notifPermission(true); setPerm(g); }
+      await saveSettings({ reminders: next });
+      rescheduleReminders();
+    } catch (e) { toastError(e); }
+  };
+  return html`<${Header} title=${t('التذكيرات')} />
+    <div class="scroll"><div class="page">
+      <div class="card">
+        <div class="row between"><div><div class="bold">${t('تذكير بالديون المستحقة')}</div><div class="tiny muted">${t('غدًا، اليوم، وعند التأخر — بالمبلغ المتبقي فقط')}</div></div><${Toggle} on=${r.enabled} onChange=${(v) => set({ enabled: v })} /></div>
+        ${perm && perm !== 'granted' && r.enabled && html`<div class="note warn mt12"><${Icon} name="bell" size=${18} /><span class="grow">${t('الإشعارات غير مسموحة للتطبيق. اسمح بها من إعدادات الجوال.')}</span></div>`}
+      </div>
+      ${r.enabled && html`<div class="card mt12">
+        <${Field} label=${t('وقت التذكير')}><select class="select" value=${r.hour} onChange=${(e) => set({ hour: Number(e.target.value) })}>${[7, 8, 9, 10, 11, 12, 14, 16, 18, 20].map((h) => html`<option value=${h}>${h}:00</option>`)}</select></${Field}>
+        <div class="row between mt12"><span class="small">${t('قبل الاستحقاق بيوم')}</span><${Toggle} on=${r.dayBefore} onChange=${(v) => set({ dayBefore: v })} /></div>
+        <div class="row between mt12"><span class="small">${t('بعد التأخر')}</span><${Toggle} on=${r.overdue} onChange=${(v) => set({ overdue: v })} /></div>
+        <div class="row between mt12"><div><div class="small">${t('إخفاء الأسماء والمبالغ في الإشعار')}</div><div class="tiny muted">${t('للخصوصية على شاشة القفل')}</div></div><${Toggle} on=${r.hideDetails} onChange=${(v) => set({ hideDetails: v })} /></div>
+      </div>`}
+      <div class="hint mt12">${t('لا يرسل التطبيق أي رسالة واتساب تلقائيًا. التذكير يصلك أنت، ثم ترسل للشخص بعد مراجعة النص.')}</div>
+    </div></div>`;
+}
+
+// ---------- نصوص واتساب ----------
+export function WaTemplatesScreen() {
+  const st = settings();
+  const [tpl, setTpl] = useState({ statement: t(st.waTemplates.statement), reminder: t(st.waTemplates.reminder), balance: t(st.waTemplates.balance) });
+  const save = async () => { try { await saveSettings({ waTemplates: tpl }); toast(t('تم الحفظ')); } catch (e) { toastError(e); } };
+  const reset = () => setTpl(DEFAULTS_TPL());
+  return html`<${Header} title=${t('رسائل واتساب')} />
+    <div class="scroll"><div class="page">
+      <div class="note info"><${Icon} name="info" size=${18} /><span class="grow">${t('الكلمات بين القوسين تُستبدل تلقائيًا')}: [الاسم] [اسم المحل] [الفترة] [التاريخ] [المبلغ والعملة] [الرصيد]</span></div>
+      <${Field} label=${t('رسالة إرسال الكشف')}><textarea class="textarea" value=${tpl.statement} onInput=${(e) => setTpl({ ...tpl, statement: e.target.value })}></textarea></${Field}>
+      <${Field} label=${t('رسالة تذكير بدين مستحق')}><textarea class="textarea" value=${tpl.reminder} onInput=${(e) => setTpl({ ...tpl, reminder: e.target.value })}></textarea></${Field}>
+      <${Field} label=${t('رسالة الرصيد')}><textarea class="textarea" value=${tpl.balance} onInput=${(e) => setTpl({ ...tpl, balance: e.target.value })}></textarea></${Field}>
+      <div class="btnrow mt16"><button class="btn primary" onClick=${save}>${t('حفظ')}</button><button class="btn outline" onClick=${reset}>${t('النصوص الأصلية')}</button></div>
+    </div></div>`;
+}
+
+function DEFAULTS_TPL() {
+  const d = DEFAULT_SETTINGS.waTemplates;
+  return { statement: t(d.statement), reminder: t(d.reminder), balance: t(d.balance) };
+}
+
+// ---------- التصنيفات ----------
+export function CategoriesScreen() {
+  useStore();
+  const list = categoriesList(true);
+  const add = async () => { const n = await promptDialog({ title: t('تصنيف جديد'), placeholder: t('مثال: الإنترنت') }); if (n) saveCategory({ name: n }).catch(toastError); };
+  return html`<${Header} title=${t('تصنيفات المصاريف')} actions=${html`<button class="iconbtn soft" onClick=${add}><${Icon} name="plus" /></button>`} />
+    <div class="scroll"><div class="page">
+      <div class="list">${list.map((c) => html`<button class="item" onClick=${async () => {
+        const v = await actionSheet(catName(c), [{ value: 'rename', label: t('إعادة تسمية'), icon: 'edit' }, { value: 'arch', label: c.archived ? t('إظهار') : t('إخفاء'), icon: 'archive' }]);
+        if (v === 'rename') { const n = await promptDialog({ title: t('اسم التصنيف'), value: catName(c) }); if (n) saveCategory({ id: c.id, name: n }).catch(toastError); }
+        if (v === 'arch') archiveCategory(c.id, !c.archived).catch(toastError);
+      }}><span class="tico exp"><${Icon} name=${catIcon(c.icon)} size=${18} /></span><div class="grow t1">${catName(c)}</div>${c.archived && html`<span class="badge gray">${t('مخفي')}</span>`}</button>`)}</div>
+    </div></div>`;
+}

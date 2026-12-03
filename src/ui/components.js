@@ -1,0 +1,215 @@
+// مكوّنات مشتركة للواجهة
+import { html, useState, useEffect, useRef } from './h.js';
+import { Icon } from './icons.js';
+import { t, isEn, lang } from './i18n.js';
+import { fmt, CUR, cleanAmountInput, activeCurrencies, rateBase, rateQuote } from '../core/money.js';
+import { subscribe, S } from '../data/store.js';
+import { back, navState, setTab } from './nav.js';
+import { initials } from '../core/util.js';
+
+export function useStore() {
+  const [, force] = useState(0);
+  useEffect(() => subscribe(() => force((x) => x + 1)), []);
+  return S.ver;
+}
+
+// ---------- أنواع الحركات ----------
+export const TYPE_META = {
+  debt_me: { label: 'دين لي', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'inArrow' },
+  debt_on: { label: 'دين عليّ', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'outArrow' },
+  received: { label: 'قبضت', hint: 'استلمت مبلغًا من الشخص', icon: 'down' },
+  paid: { label: 'دفعت', hint: 'دفعت مبلغًا إلى الشخص', icon: 'up' },
+  opening: { label: 'رصيد افتتاحي', hint: 'رصيد سابق قبل استخدام التطبيق', icon: 'bookOpen' },
+  settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
+};
+
+export const SETTLE_KINDS = {
+  discount: 'خصم متفق عليه',
+  waiver: 'تنازل عن جزء من الدين',
+  other: 'تسوية أخرى',
+};
+
+export function typeLabel(tx) {
+  if (tx.type === 'opening') return t(tx.direction === 'on' ? 'رصيد افتتاحي (عليك)' : 'رصيد افتتاحي (لك)');
+  if (tx.type === 'settle' && tx.settleKind === 'discount') return t('خصم');
+  if (tx.type === 'settle') return `${t('تسوية')}: ${t(SETTLE_KINDS[tx.settleKind] || SETTLE_KINDS.other)}`;
+  return t(TYPE_META[tx.type]?.label || tx.type);
+}
+
+export const KIND_LABEL = { customer: 'عميل', supplier: 'مورد', both: 'عميل ومورد' };
+
+const LATIN_SYMBOLS = ['$', '€', '£', '₺'];
+/** رمز العملة المعتمد: الرموز العربية في الواجهة العربية والأردية، والرمز الدولي في غيرها */
+export function curShort(c) {
+  const x = CUR[c];
+  if (!x) return c;
+  if (!isEn() || LATIN_SYMBOLS.includes(x.short)) return x.short;
+  return x.code;
+}
+export function curName(c) {
+  const x = CUR[c];
+  if (!x) return c;
+  const l = lang();
+  if (l === 'ar') return x.name;
+  if (l === 'en') return x.enName;
+  return x[l] || x.enName;
+}
+/** العملات الظاهرة لشخص: المفعّلة التي لها رصيد أو حركات، مع أي عملة قديمة عليها رصيد */
+export function curList(bal = {}, txs = null) {
+  const act = activeCurrencies();
+  const set = new Set(act.filter((c) => (bal[c] || 0) !== 0 || (txs && txs.some((x) => x.currency === c))));
+  for (const k of Object.keys(bal)) if (bal[k]) set.add(k);
+  return [...set];
+}
+/** لون العملة: الأساسية أزرق، الثانية بنفسجي، وأي عملة قديمة أخرى بني */
+export function curColor(code) {
+  const i = activeCurrencies().indexOf(code);
+  return i === 0 ? 'var(--cur1)' : i === 1 ? 'var(--cur2)' : 'var(--cur3)';
+}
+export const CUR_HEX = ['#2563C9', '#E0128A', '#E8590C'];
+export function curHex(code) {
+  const i = activeCurrencies().indexOf(code);
+  return CUR_HEX[i >= 0 && i < 2 ? i : 2];
+}
+export function nonZero(bal = {}) { return Object.keys(bal).filter((k) => bal[k]); }
+export function rateText(a, b, r) { return `1 ${curName(rateBase(a, b))} = ${r} ${curName(rateQuote(a, b))}`; }
+
+// ---------- المبالغ والأرصدة ----------
+const TYPE_AMT = { debt_me: 1, debt_on: 1, received: 1, paid: 1 };
+export function Money({ cents, currency, cls = '', disc = false, type }) {
+  const c = curColor(currency);
+  const foreign = activeCurrencies().indexOf(currency) !== 0;
+  if (disc) return html`<span class="disc-amt"><span class=${`num ${cls}`}>${fmt(Math.abs(cents))}</span> <span class="cur curtag">${curShort(currency)}</span></span>`;
+  // رقم الحركة بلون نوعها (دين لي، دين علي، قبضت، دفعت)، ورمز العملة الأجنبية يبقى بلونها
+  if (type && TYPE_AMT[type]) return html`<span class=${`tamt ${type} ${foreign ? 'curx' : ''}`}><span class=${`num ${cls}`}>${fmt(cents)}</span> <span class="cur curtag" style=${foreign ? `color:${c}` : ''}>${curShort(currency)}</span></span>`;
+  return html`<span class=${foreign ? 'curx' : ''} style=${`color:${c}`}><span class=${`num ${cls}`}>${fmt(cents)}</span> <span class="cur curtag">${curShort(currency)}</span></span>`;
+}
+export const isDiscount = (tx) => tx?.type === 'settle' && tx.settleKind === 'discount';
+
+export function moneyText(cents, currency) {
+  return `${fmt(cents)} ${curShort(currency)}`;
+}
+
+/** عرض الرصيد مع كلمة "لك" أو "عليك" (لا نعتمد على اللون وحده) */
+export function Bal({ cents, currency, size, zeroText }) {
+  const side = cents > 0 ? 'me' : cents < 0 ? 'on' : 'zero';
+  const style = size ? `font-size:${size}` : '';
+  if (side === 'zero') return html`<span class="bal zero" style=${style}>${zeroText || t('مسوّى')}</span>`;
+  return html`<span class=${`bal ${side}`} style=${style}><span class="tagw">${side === 'me' ? t('لك') : t('عليك')}</span><span class=${activeCurrencies().indexOf(currency) !== 0 ? 'curx' : ''} style=${`color:${curColor(currency)}`}><span class="num">${fmt(Math.abs(cents))}</span> <span class="curtag">${curShort(currency)}</span></span></span>`;
+}
+
+export function balWords(cents, currency) {
+  if (!cents) return t('مسوّى');
+  return `${cents > 0 ? t('لك') : t('عليك')} ${fmt(Math.abs(cents))} ${curShort(currency)}`;
+}
+
+const AV_COLORS = [
+  ['#E3EEFB', '#2759A5'], ['#E4F4EA', '#1D7A4A'], ['#FCEBDD', '#A6501C'], ['#EFE7FA', '#6A45A8'],
+  ['#FBE4EA', '#A33157'], ['#E2F3F4', '#1B7378'], ['#F5F0DC', '#7F6512'], ['#E9ECF2', '#4A5568'],
+];
+const AV_DARK = [
+  ['#1A2A40', '#8DB7EE'], ['#14291E', '#6FD19D'], ['#33221A', '#F2A271'], ['#261D38', '#C1A6F0'],
+  ['#331A23', '#F08FAE'], ['#13292B', '#73CFD4'], ['#2D2814', '#E2C766'], ['#222833', '#AEB8C8'],
+];
+export function Avatar({ name, size = 42 }) {
+  let h = 0;
+  for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const dark = document.documentElement.classList.contains('dark');
+  const [bg, fg] = (dark ? AV_DARK : AV_COLORS)[h % AV_COLORS.length];
+  return html`<span class="avatar" style=${`background:${bg};color:${fg};width:${size}px;height:${size}px`}>${initials(name)}</span>`;
+}
+
+export function TypeIcon({ type, size = 20 }) {
+  return html`<span class=${`tico ${type}`}><${Icon} name=${TYPE_META[type]?.icon || 'file'} size=${size} /></span>`;
+}
+
+// ---------- الهيكل ----------
+export function Header({ title, sub, backBtn = true, onBack, actions, elev }) {
+  return html`<div class=${`top ${elev ? 'elev' : ''}`}>
+    ${backBtn && html`<button class="iconbtn" aria-label=${t('رجوع')} onClick=${() => (onBack ? onBack() : back())}><${Icon} name="back" class="flipx" /></button>`}
+    <div class="t-wrap" style=${backBtn ? '' : 'padding:0 10px'}>
+      <h1 class="wrapname">${title}</h1>
+      ${sub && html`<div class="t-sub">${sub}</div>`}
+    </div>
+    ${actions}
+    ${backBtn && (navState.stack.length > 1 || navState.tab !== 'home') && html`<button class="iconbtn" aria-label=${t('الرئيسية')} onClick=${() => setTab('home')}><${Icon} name="home" /></button>`}
+  </div>`;
+}
+
+export function Empty({ icon = 'sparkles', title, text, children }) {
+  return html`<div class="empty">
+    <div class="em-ic"><${Icon} name=${icon} size=${34} /></div>
+    ${title && html`<h3>${title}</h3>`}
+    ${text && html`<p>${text}</p>`}
+    ${children}
+  </div>`;
+}
+
+export function Toggle({ on, onChange, label }) {
+  return html`<button role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${label || ''} class=${`toggle ${on ? 'on' : ''}`} onClick=${() => onChange(!on)}></button>`;
+}
+
+export function Seg({ options, value, onChange, small }) {
+  return html`<div class=${`seg ${small ? 'sm' : ''}`}>
+    ${options.map((o) => html`<button class=${value === o.v ? 'on' : ''} onClick=${() => onChange(o.v)}>${o.l}</button>`)}
+  </div>`;
+}
+
+/** اختيار العملة: يختفي تلقائيًا إذا كان صاحب المحل يستخدم عملة واحدة */
+export function CurrencySeg({ value, onChange, small, extra = [] }) {
+  const list = [...new Set([...activeCurrencies(), ...extra])];
+  if (list.length < 2) return null;
+  return html`<${Seg} small=${small} value=${value} onChange=${onChange} options=${list.map((c) => ({ v: c, l: html`<span style=${`color:${curColor(c)}`}>${curName(c)} ${curShort(c)}</span>` }))} />`;
+}
+
+export function Chips({ options, value, onChange }) {
+  return html`<div class="chips">
+    ${options.map((o) => html`<button class=${`chip ${value === o.v ? 'on' : ''}`} onClick=${() => onChange(o.v)}>${o.icon && html`<${Icon} name=${o.icon} size=${16} />`}${o.l}${o.n != null && html`<span class="n">${o.n}</span>`}</button>`)}
+  </div>`;
+}
+
+export function Field({ label, hint, error, children }) {
+  return html`<div class="field">${label && html`<label>${label}</label>`}${children}${error ? html`<div class="err">${error}</div>` : hint && html`<div class="hint">${hint}</div>`}</div>`;
+}
+
+/** حقل مبلغ كبير يقبل الأرقام العربية والإنجليزية */
+export function AmountInput({ value, onInput, autoFocus, placeholder = '0', onEnter }) {
+  const ref = useRef();
+  useEffect(() => { if (autoFocus) setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
+  const display = value ? formatTyping(value) : '';
+  return html`<input ref=${ref} class="amount-in" inputmode="decimal" autocomplete="off" placeholder=${placeholder}
+    value=${display}
+    onInput=${(e) => { const v = cleanAmountInput(e.target.value); onInput(v); e.target.value = v ? formatTyping(v) : ''; }}
+    onKeyDown=${(e) => { if (e.key === 'Enter' && onEnter) onEnter(); }} />`;
+}
+
+function formatTyping(v) {
+  const [ip, fp] = v.split('.');
+  const s = (ip || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return fp != null ? `${s}.${fp}` : s;
+}
+
+export function Spinner() { return html`<div class="spinner"></div>`; }
+
+export function MenuItem({ icon, title, sub, onClick, danger, end }) {
+  return html`<button class=${`menu-item ${danger ? 'danger' : ''}`} onClick=${onClick}>
+    <span class="mi"><${Icon} name=${icon} size=${18} /></span>
+    <span class="grow"><div class="mt">${title}</div>${sub && html`<div class="ms">${sub}</div>`}</span>
+    ${end !== undefined ? end : html`<${Icon} name="chevL" size=${18} class="faint flipx" />`}
+  </button>`;
+}
+
+/** تحميل كسول للقوائم الطويلة: يعرض دفعات مع التمرير */
+export function useProgressive(items, step = 60) {
+  const [n, setN] = useState(step);
+  const ref = useRef();
+  useEffect(() => { setN(step); }, [items.length]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || n >= items.length) return;
+    const io = new IntersectionObserver((ents) => { if (ents[0].isIntersecting) setN((x) => x + step); }, { rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [n, items.length]);
+  return { visible: items.slice(0, n), sentinel: n < items.length ? html`<div ref=${ref} style="height:1px"></div>` : null };
+}

@@ -1,0 +1,118 @@
+// نقطة البداية
+import { html, render } from './ui/h.js';
+import { App } from './ui/App.js';
+import { load, S, hasLock, startOpenSession, subscribe, kv, setKV, isOnboarded, settings, migrateDeviceLock } from './data/store.js';
+import { requestPersistence } from './data/db.js';
+import { applyAppearance } from './ui/theme.js';
+import { setApp, APP } from './ui/appstate.js';
+import { appInfo, onBackButton, onAppState, minimizeApp, onNotificationTap, setSecureScreen, isNative, inExternalFlow } from './platform/native.js';
+import { navState, back, setTab, closeTopOverlay, go, openSheet, SheetHead } from './ui/nav.js';
+import { logout, security, purgeTrash, maintainTxCache } from './data/store.js';
+import { runDailyIfDue, setBackupAppVersion } from './data/backup.js';
+import { rescheduleReminders } from './ui/reminders.js';
+import { checkUpdates } from './ui/screens/about.js';
+import { cleanTemp } from './platform/files.js';
+import { CHANGELOG } from './ui/changelog.js';
+import { t, loadLang } from './ui/i18n.js';
+import { dayKey } from './core/util.js';
+
+function fatal(e) {
+  const el = document.getElementById('app');
+  el.innerHTML = `<div style="padding:40px 24px;text-align:center;font-family:Cairo,sans-serif" dir="rtl"><h2>تعذر فتح الدفتر</h2><p style="color:#5A6474;line-height:1.8">${String(e?.message || e)}</p><p style="color:#5A6474">أغلق التطبيق وأعد فتحه. بياناتك لم تُحذف.</p><button onclick="location.reload()" style="height:48px;padding:0 24px;border-radius:14px;border:0;background:#1F5E8E;color:#fff;font-weight:700">إعادة المحاولة</button></div>`;
+  document.getElementById('splash')?.remove();
+}
+
+let postDone = false;
+async function afterUnlock() {
+  if (postDone || !S.session || !isOnboarded()) return;
+  postDone = true;
+  setTimeout(async () => {
+    try {
+      const r = await runDailyIfDue();
+      if (r) setApp({ backup: { error: r.status === 'failed' ? r.error : null } });
+    } catch (e) { console.warn('backup', e); }
+    rescheduleReminders();
+    cleanTemp().catch(() => {});
+    purgeTrash().catch(() => {});
+    setTimeout(() => maintainTxCache().catch((e) => console.warn('txcache', e)), 4000);
+    if (kv('lastUpdateCheck') !== dayKey()) {
+      checkUpdates({ silent: true }).catch(() => {});
+      setKV('lastUpdateCheck', dayKey()).catch(() => {});
+    }
+    // ما الجديد بعد التحديث
+    const seen = kv('lastSeenVersion');
+    const v = APP.info.version;
+    if (seen !== v) {
+      setKV('lastSeenVersion', v).catch(() => {});
+      if (seen && CHANGELOG[v]) openSheet(WhatsNew, { v }, {});
+    }
+  }, 1200);
+}
+
+function WhatsNew({ close, v }) {
+  return html`<${SheetHead} title=${t('ما الجديد في الإصدار {v}', { v })} close=${close} />
+    <div class="sh-body"><ul style="margin:0;padding-inline-start:20px;line-height:2">${CHANGELOG[v].map((n) => html`<li>${t(n)}</li>`)}</ul></div>
+    <div class="sh-foot"><button class="btn primary block" onClick=${() => close()}>${t('رائع')}</button></div>`;
+}
+
+async function boot() {
+  try {
+    performance.mark('boot');
+    await load();
+    performance.mark('loaded');
+  } catch (e) {
+    fatal(e);
+    return;
+  }
+  await loadLang(settings().lang);
+  applyAppearance();
+  const info = await appInfo();
+  setApp({ info: { version: info.version, build: info.build } });
+  setBackupAppVersion(info.version);
+  try { await migrateDeviceLock(); } catch (_) { /* ignore */ }
+  if (!hasLock()) startOpenSession();
+  setSecureScreen(!!security().secureScreen);
+  render(html`<${App} />`, document.getElementById('app'));
+  performance.mark('rendered');
+  document.getElementById('splash')?.remove();
+  requestPersistence();
+
+  let dailyTimer = null;
+  subscribe(() => {
+    if (!S.session && !hasLock() && isOnboarded()) startOpenSession();
+    if (S.session) { afterUnlock(); rescheduleReminders(); } else postDone = false;
+    // نسخة يومية آلية بعد أول عملية في اليوم
+    const bs = kv('backupState') || {};
+    if (S.session && bs.lastDailyDay !== dayKey()) {
+      clearTimeout(dailyTimer);
+      dailyTimer = setTimeout(() => runDailyIfDue().then((r) => r && setApp({ backup: { error: r.status === 'failed' ? r.error : null } })).catch(() => {}), 20000);
+    }
+  });
+  afterUnlock();
+
+  onBackButton(() => {
+    if (closeTopOverlay()) return;
+    if (back()) return;
+    if (navState.tab !== 'home') { setTab('home'); return; }
+    minimizeApp();
+  });
+
+  let hiddenAt = 0;
+  onAppState((active) => {
+    if (!active) { hiddenAt = Date.now(); return; }
+    const sec = security();
+    if (hasLock() && S.session && hiddenAt && !inExternalFlow()) {
+      const mins = sec.autoLock ?? 1;
+      if (Date.now() - hiddenAt >= mins * 60000) logout();
+    }
+    hiddenAt = 0;
+    if (S.session) {
+      runDailyIfDue().then((r) => r && setApp({ backup: { error: r.status === 'failed' ? r.error : null } })).catch(() => {});
+      rescheduleReminders();
+    }
+  });
+
+  onNotificationTap((extra) => { if (extra?.txId && S.txs.has(extra.txId)) go('tx', { id: extra.txId }); else if (extra?.route === 'backup') go('backup'); });
+}
+
+boot();

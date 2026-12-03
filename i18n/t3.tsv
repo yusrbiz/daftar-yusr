@@ -1,0 +1,220 @@
+440	Contact us	ہم سے رابطہ کریں	Bize ulaşın	Kontakt
+441	How the amount was applied	رقم کی تقسیم	Tutarın dağılımı	Verteilung des Betrags
+442	This policy explains how the "Debt & Expense Book YUSR" app handles your data. The app is free, and by using it you agree to this policy.	یہ پالیسی بتاتی ہے کہ «قرض اور اخراجات بہی YUSR» ایپ آپ کے ڈیٹا کو کیسے سنبھالتی ہے۔ ایپ مفت ہے، اور استعمال کرکے آپ اس سے اتفاق کرتے ہیں۔	Bu politika "Borç ve Gider Defteri YUSR" uygulamasının verilerinizi nasıl işlediğini açıklar. Uygulama ücretsizdir; kullanarak bu politikayı kabul etmiş olursunuz.	Diese Richtlinie erklärt, wie die App „Schulden- & Ausgabenbuch YUSR“ mit deinen Daten umgeht. Die App ist kostenlos; mit der Nutzung stimmst du zu.
+443	Tunisia	تیونس	Tunus	Tunesien
+444	All your data (people, entries, expenses, attachments, statements and settings) is stored on your phone only. The app needs no account or sign-in, we have no servers that store your data, and we cannot see it.	آپ کا تمام ڈیٹا (افراد، اندراجات، اخراجات، منسلکات، بیانات اور ترتیبات) صرف آپ کے فون پر محفوظ ہوتا ہے۔ ایپ کو کسی اکاؤنٹ یا لاگ ان کی ضرورت نہیں، ہمارے پاس آپ کا ڈیٹا رکھنے والے سرور نہیں، اور ہم اسے نہیں دیکھ سکتے۔	Tüm verileriniz (kişiler, işlemler, giderler, ekler, ekstreler ve ayarlar) yalnızca telefonunuzda saklanır. Uygulama hesap veya giriş gerektirmez; verilerinizi saklayan sunucularımız yoktur ve onları göremeyiz.	Alle Daten (Personen, Buchungen, Ausgaben, Anhänge, Auszüge, Einstellungen) liegen nur auf deinem Telefon. Kein Konto, keine Anmeldung, keine Server von uns, und wir können sie nicht einsehen.
+445	The backup is encrypted with this password. You will need it to restore on any phone, so keep it somewhere safe off the phone.	بیک اپ اس پاس ورڈ سے خفیہ ہوتا ہے۔ کسی بھی فون پر بحالی کے لیے اس کی ضرورت ہوگی، اسے فون سے باہر محفوظ جگہ رکھیں۔	Yedek bu parolayla şifrelenir. Herhangi bir telefonda geri yüklemek için gerekecek; telefon dışında güvenli bir yerde saklayın.	Die Sicherung wird mit diesem Passwort verschlüsselt. Du brauchst es zur Wiederherstellung auf jedem Telefon; bewahre es sicher außerhalb des Telefons auf.
+446	Restoring…	بحال ہو رہا ہے…	Geri yükleniyor…	Wird wiederhergestellt…
+447	Checking…	جانچ ہو رہی ہے…	Kontrol ediliyor…	Wird geprüft…
+448	Saving…	محفوظ ہو رہا ہے…	Kaydediliyor…	Wird gespeichert…
+449	Backing up…	بیک اپ ہو رہا ہے…	Yedekleniyor…	Sicherung läuft…
+450	Preparing the statement…	بیان تیار ہو رہا ہے…	Ekstre hazırlanıyor…	Auszug wird erstellt…
+451	Preparing the file…	فائل تیار ہو رہی ہے…	Dosya hazırlanıyor…	Datei wird erstellt…
+452	Preparing the encrypted backup…	خفیہ بیک اپ تیار ہو رہا ہے…	Şifreli yedek hazırlanıyor…	Verschlüsselte Sicherung wird erstellt…
+453	Saving the backup to the folder…	بیک اپ فولڈر میں محفوظ ہو رہا ہے…	Yedek klasöre kaydediliyor…	Sicherung wird im Ordner gespeichert…
+454	Checking the backup…	بیک اپ کی جانچ ہو رہی ہے…	Yedek kontrol ediliyor…	Sicherung wird geprüft…
+455	Decrypting and checking…	ڈکرپٹ اور جانچ ہو رہی ہے…	Şifre çözülüyor ve kontrol ediliyor…	Wird entschlüsselt und geprüft…
+456	Try typing part of the name or the last digits of the phone.	نام کا کچھ حصہ یا فون کے آخری ہندسے لکھ کر دیکھیں۔	İsmin bir kısmını veya telefonun son rakamlarını yazmayı deneyin.	Gib einen Teil des Namens oder die letzten Ziffern der Nummer ein.
+457	Debt status	قرض کی حالت	Borç durumu	Schuldenstatus
+458	Text size	متن کا سائز	Yazı boyutu	Schriftgröße
+459	Backup size on the phone	فون پر بیک اپ کا سائز	Telefondaki yedek boyutu	Größe der Sicherungen
+460	Delete	حذف کریں	Sil	Löschen
+461	Delete {name}?	{name} کو حذف کریں؟	{name} silinsin mi?	{name} löschen?
+462	Deleting data	ڈیٹا حذف کرنا	Verilerin silinmesi	Daten löschen
+463	Delete employee	ملازم حذف کریں	Çalışanı sil	Mitarbeiter löschen
+464	Delete a digit	ایک ہندسہ حذف کریں	Rakam sil	Ziffer löschen
+465	Employee deleted	ملازم حذف ہوا	Çalışan silindi	Mitarbeiter gelöscht
+466	My recent entries	میرے حالیہ اندراجات	Son işlemlerim	Meine letzten Buchungen
+467	Period activity	مدت کی سرگرمی	Dönem hareketi	Bewegungen im Zeitraum
+468	Back-dated entry: the actual recording time is also saved	پچھلی تاریخ کا اندراج: اصل اندراج کا وقت بھی محفوظ ہوتا ہے	Geçmiş tarihli işlem: gerçek kayıt zamanı da saklanır	Rückdatierte Buchung: die tatsächliche Erfassungszeit wird ebenfalls gespeichert
+469	New entry	نیا اندراج	Yeni işlem	Neue Buchung
+470	Entry no. {ref}	اندراج نمبر {ref}	İşlem no. {ref}	Buchung Nr. {ref}
+471	Entry in a closed period	بند مدت میں اندراج	Kapalı dönemdeki işlem	Buchung in abgeschlossenem Zeitraum
+472	Employee account	ملازم اکاؤنٹ	Çalışan hesabı	Mitarbeiterkonto
+473	By name	نام کے لحاظ سے	İsme göre	Nach Name
+474	By category	زمرے کے لحاظ سے	Kategoriye göre	Nach Kategorie
+475	By month	مہینے کے لحاظ سے	Aya göre	Nach Monat
+476	Save	محفوظ کریں	Kaydet	Speichern
+477	Save opening balance	ابتدائی بیلنس محفوظ کریں	Açılış bakiyesini kaydet	Anfangssaldo speichern
+478	Save the number to the person's details	نمبر شخص کی تفصیلات میں محفوظ کریں	Numarayı kişi bilgilerine kaydet	Nummer bei der Person speichern
+479	Save PIN and start	کوڈ محفوظ کریں اور شروع کریں	Şifreyi kaydet ve başla	PIN speichern und starten
+480	Save expense	خرچ محفوظ کریں	Gideri kaydet	Ausgabe speichern
+481	Save to phone	فون پر محفوظ کریں	Telefona kaydet	Auf dem Telefon speichern
+482	Save as images	تصاویر کے طور پر محفوظ کریں	Görsel olarak kaydet	Als Bilder speichern
+483	Save a backup off the phone	فون سے باہر بیک اپ محفوظ کریں	Telefon dışına yedek kaydet	Sicherung außerhalb speichern
+484	Safety copy before restore	بحالی سے پہلے حفاظتی کاپی	Geri yükleme öncesi koruma	Schutzkopie vor Wiederherstellung
+485	Encrypted backup saved. Make sure the location is off the phone.	خفیہ بیک اپ محفوظ ہوگیا۔ یقینی بنائیں کہ جگہ فون سے باہر ہو۔	Şifreli yedek kaydedildi. Konumun telefon dışında olduğundan emin olun.	Verschlüsselte Sicherung gespeichert. Stelle sicher, dass der Ort außerhalb des Telefons ist.
+486	Backup saved to the folder	بیک اپ فولڈر میں محفوظ ہوگیا	Yedek klasöre kaydedildi	Sicherung im Ordner gespeichert
+487	Agreed discount or waiver	متفقہ رعایت یا معافی	Anlaşmalı indirim veya feragat	Vereinbarter Rabatt oder Verzicht
+488	Documented discount or waiver, or record a settlement point	دستاویزی رعایت یا معافی، یا تصفیہ پوائنٹ درج کریں	Belgelenmiş indirim veya feragat ya da kapanış noktası	Dokumentierter Rabatt oder Verzicht, oder Ausgleichspunkt
+489	Agreed discount	متفقہ رعایت	Anlaşmalı indirim	Vereinbarter Rabatt
+490	Discounts and waivers (not cash)	رعایتیں اور معافیاں (نقد نہیں)	İndirim ve feragatler (nakit değil)	Rabatte und Verzichte (kein Bargeld)
+491	Unknown error while saving	محفوظ کرنے میں نامعلوم خرابی	Kaydederken bilinmeyen hata	Unbekannter Fehler beim Speichern
+492	Five languages: Arabic, English, Urdu, Turkish and German, with light, dark and automatic appearance	پانچ زبانیں: عربی، انگریزی، اردو، ترکی اور جرمن، روشن، تاریک اور خودکار ظاہری شکل کے ساتھ	Beş dil: Arapça, İngilizce, Urduca, Türkçe ve Almanca; açık, koyu ve otomatik görünüm	Fünf Sprachen: Arabisch, Englisch, Urdu, Türkisch und Deutsch, mit hellem, dunklem und automatischem Design
+493	Options	اختیارات	Seçenekler	Optionen
+494	Statement options	بیان کے اختیارات	Ekstre seçenekleri	Auszugsoptionen
+495	Always	ہمیشہ	Her zaman	Immer
+496	Enter	داخل ہوں	Giriş	Anmelden
+497	Debt & Expense Book YUSR	قرض اور اخراجات بہی YUSR	Borç ve Gider Defteri YUSR	Schulden- & Ausgabenbuch YUSR
+498	Merchants' Debt & Expense Book	تاجروں کی قرض اور اخراجات بہی	Esnaf Borç ve Gider Defteri	Schulden- und Ausgabenbuch für Händler
+499	Debt & Expense Book YUSR — a free app to record what you are owed and what you owe in the currencies you choose, working without internet.	قرض اور اخراجات بہی YUSR — اپنی منتخب کرنسیوں میں لینا اور دینا درج کرنے کی مفت ایپ، انٹرنیٹ کے بغیر چلتی ہے۔	Borç ve Gider Defteri YUSR — seçtiğiniz para birimlerinde alacak ve borçlarınızı kaydetmek için internetsiz çalışan ücretsiz uygulama.	Schulden- & Ausgabenbuch YUSR — kostenlose App für Forderungen und Schulden in deinen Währungen, ganz ohne Internet.
+500	Your daily book of what you are owed and what you owe — simple, fast, and working on your phone without internet.	لینے اور دینے کی آپ کی روزانہ بہی — سادہ، تیز، اور انٹرنیٹ کے بغیر آپ کے فون پر۔	Alacak ve borçlarınız için günlük defteriniz — basit, hızlı ve internetsiz telefonunuzda çalışır.	Dein tägliches Buch für Forderungen und Schulden — einfach, schnell und ohne Internet auf deinem Telefon.
+501	Cash paid	نقد ادائیگی	Nakit ödeme	Bar bezahlt
+502	Payment to them	انہیں ادائیگی	Ona ödeme	Zahlung an ihn
+503	Payment from them	ان سے ادائیگی	Ondan ödeme	Zahlung von ihm
+504	I paid	میں نے ادا کیا	Ödedim	Bezahlt
+505	Paid to them	انہیں ادا کیا	Ona ödedim	An ihn bezahlt
+506	I paid money to {name}	میں نے {name} کو رقم ادا کی	{name} kişisine para ödedim	Ich habe {name} Geld bezahlt
+507	I paid money to the person	میں نے شخص کو رقم ادا کی	Kişiye para ödedim	Ich habe der Person Geld bezahlt
+508	1 minute	1 منٹ	1 dakika	1 Minute
+509	Debt owed by them	ان پر قرض	Ona ait borç	Schuld von ihm
+510	I owe	مجھ پر قرض	Borçluyum	Ich schulde
+511	Debt owed to them	ان کا قرض	Onun alacağı	Schuld an ihn
+512	Owed to me	میرا قرض	Alacağım	Mir geschuldet
+513	Overdue debt: {name}	تاخیر شدہ قرض: {name}	Vadesi geçen borç: {name}	Überfällige Schuld: {name}
+514	Debt due: {name}	واجب الادا قرض: {name}	Vadesi gelen borç: {name}	Fällige Schuld: {name}
+515	New debts you owe	آپ پر نئے قرضے	Yeni borçlarınız	Neue Schulden von dir
+516	New debts owed to you	آپ کے نئے قرضے	Yeni alacaklarınız	Neue Forderungen
+517	paid	ادا کیا	ödendi	bezahlt
+518	Great	بہت خوب	Harika	Super
+519	Back	واپس	Geri	Zurück
+520	WhatsApp messages	واٹس ایپ پیغامات	WhatsApp mesajları	WhatsApp-Nachrichten
+521	Statement message	بیان بھیجنے کا پیغام	Ekstre mesajı	Nachricht zum Auszug
+522	Balance message	بیلنس کا پیغام	Bakiye mesajı	Saldo-Nachricht
+523	Due-debt reminder message	واجب الادا قرض کی یاد دہانی کا پیغام	Vadesi gelen borç hatırlatma mesajı	Erinnerung an fällige Schuld
+524	WhatsApp message	واٹس ایپ پیغام	WhatsApp mesajı	WhatsApp-Nachricht
+525	Your message	آپ کا پیغام	Mesajınız	Deine Nachricht
+526	Opening balance	ابتدائی بیلنس	Açılış bakiyesi	Anfangssaldo
+527	Opening balance (you owe)	ابتدائی بیلنس (آپ پر)	Açılış bakiyesi (borçlusunuz)	Anfangssaldo (du schuldest)
+528	Opening balance (owed to you)	ابتدائی بیلنس (آپ کا)	Açılış bakiyesi (alacaklısınız)	Anfangssaldo (zu deinen Gunsten)
+529	Opening balance from before using the app — not counted as cash or expense	ایپ استعمال کرنے سے پہلے کا ابتدائی بیلنس — نہ وصولی شمار ہوتا ہے نہ خرچ	Uygulamadan önceki açılış bakiyesi — tahsilat veya gider sayılmaz	Saldo aus der Zeit vor der App — weder Einnahme noch Ausgabe
+530	Opening balance of the period	مدت کا ابتدائی بیلنس	Dönem başı bakiyesi	Saldo zu Beginn des Zeitraums
+531	Previous balance before using the app	ایپ سے پہلے کا سابقہ بیلنس	Uygulamadan önceki bakiye	Saldo vor Nutzung der App
+532	Previous balance for {name} before using the app. It is not counted as money received or as an expense.	ایپ سے پہلے {name} کا سابقہ بیلنس۔ یہ نہ وصول شدہ رقم شمار ہوتا ہے نہ خرچ۔	Uygulamadan önce {name} için bakiye. Tahsilat veya gider sayılmaz.	Saldo von {name} vor Nutzung der App. Zählt weder als Einnahme noch als Ausgabe.
+533	Each person's balance per currency, never mixed.	ہر شخص کا ہر کرنسی میں الگ بیلنس، بغیر ملاوٹ۔	Her kişinin her para birimindeki bakiyesi ayrı, karışmadan.	Saldo jeder Person je Währung, nie vermischt.
+534	Version number	ورژن نمبر	Sürüm numarası	Versionsnummer
+535	Statement no.	بیان نمبر	Ekstre no.	Auszug Nr.
+536	Phone number (optional)	فون نمبر (اختیاری)	Telefon numarası (isteğe bağlı)	Telefonnummer (optional)
+537	Login PIN (4 to 8 digits)	لاگ ان کوڈ (4 سے 8 ہندسے)	Giriş şifresi (4-8 rakam)	Anmelde-PIN (4 bis 8 Ziffern)
+538	Country code for phone numbers	فون نمبروں کے لیے ملک کا کوڈ	Telefon numaraları için ülke kodu	Ländervorwahl für Telefonnummern
+539	The lock PIN is stored with irreversible encryption, and exported backups are encrypted with AES-256. Keep your phone locked, do not share the app PIN, and export a backup off the phone regularly.	لاک کوڈ ناقابل واپسی خفیہ کاری سے محفوظ ہے، اور برآمد شدہ بیک اپ AES-256 سے خفیہ ہیں۔ فون لاک رکھیں، ایپ کوڈ شیئر نہ کریں، اور باقاعدگی سے فون سے باہر بیک اپ برآمد کریں۔	Kilit şifresi geri döndürülemez şekilde saklanır, dışa aktarılan yedekler AES-256 ile şifrelenir. Telefonunuzu kilitli tutun, şifreyi paylaşmayın ve düzenli olarak telefon dışına yedek alın.	Die Sperr-PIN wird nicht umkehrbar gespeichert, exportierte Sicherungen sind mit AES-256 verschlüsselt. Halte dein Telefon gesperrt, teile die PIN nicht und exportiere regelmäßig eine Sicherung.
+540	New PIN	نیا کوڈ	Yeni şifre	Neue PIN
+541	New PIN (leave empty to keep the current one)	نیا کوڈ (موجودہ رکھنے کے لیے خالی چھوڑیں)	Yeni şifre (mevcudu korumak için boş bırakın)	Neue PIN (leer lassen, um die aktuelle zu behalten)
+542	Reason for cancelling the entry	اندراج منسوخی کی وجہ	İşlem iptal nedeni	Grund für die Stornierung
+543	Reason for cancelling	منسوخی کی وجہ	İptal nedeni	Stornierungsgrund
+544	Reason for recording after closing	بندش کے بعد اندراج کی وجہ	Kapanıştan sonra kayıt nedeni	Grund für Erfassung nach Abschluss
+545	Reason for the settlement	تصفیے کی وجہ	Mahsup nedeni	Grund des Ausgleichs
+546	Reason for the correction	درستی کی وجہ	Düzeltme nedeni	Grund der Korrektur
+547	The original entry stays in the log marked "corrected".	اصل اندراج ریکارڈ میں «درست کردہ» نشان کے ساتھ رہے گا۔	Asıl işlem kayıtta "düzeltildi" işaretiyle kalır.	Die ursprüngliche Buchung bleibt als „korrigiert“ im Protokoll.
+548	The entry stays visible as cancelled and is not counted in the balance.	اندراج منسوخ کے طور پر نظر آئے گا اور بیلنس میں شمار نہیں ہوگا۔	İşlem iptal olarak görünür kalır ve bakiyeye dahil edilmez.	Die Buchung bleibt als storniert sichtbar und zählt nicht zum Saldo.
+549	Current data will be fully replaced. We will take a safety copy of it first.	موجودہ ڈیٹا مکمل طور پر بدل جائے گا۔ پہلے اس کی حفاظتی کاپی لی جائے گی۔	Mevcut veriler tamamen değiştirilecek. Önce bir koruma yedeği alınacak.	Die aktuellen Daten werden vollständig ersetzt. Zuerst wird eine Schutzkopie erstellt.
+550	Change log	تبدیلیوں کا ریکارڈ	Değişiklik kaydı	Änderungsprotokoll
+551	This entry's history	اس اندراج کی تاریخچہ	Bu işlemin geçmişi	Verlauf dieser Buchung
+552	Record rent, electricity, transport and more quickly. Paying a supplier's debt is not recorded here.	کرایہ، بجلی، ٹرانسپورٹ وغیرہ جلدی درج کریں۔ سپلائر کا قرض ادا کرنا یہاں درج نہیں ہوتا۔	Kira, elektrik, ulaşım ve diğerlerini hızlıca kaydedin. Tedarikçi borcu ödemesi buraya kaydedilmez.	Miete, Strom, Transport usw. schnell erfassen. Zahlungen an Lieferanten werden hier nicht erfasst.
+553	Recorded by	درج کنندہ	Kaydeden	Erfasst von
+554	Recorded by	درج کنندہ	Kaydeden	Erfasst von
+555	Exchange rate	شرح تبادلہ	Döviz kuru	Wechselkurs
+556	The exchange rate must be greater than zero	شرح تبادلہ صفر سے زیادہ ہو	Döviz kuru sıfırdan büyük olmalı	Der Wechselkurs muss größer als null sein
+557	Syria	شام	Suriye	Syrien
+558	Privacy policy	رازداری کی پالیسی	Gizlilik politikası	Datenschutzrichtlinie
+559	The account settlement will be recorded now, and later you can view new entries only.	اکاؤنٹ کا تصفیہ ابھی درج ہوگا، اور بعد میں آپ صرف نئے اندراجات دیکھ سکیں گے۔	Hesap kapanışı şimdi kaydedilecek; daha sonra yalnızca yeni işlemleri görebilirsiniz.	Der Ausgleich wird jetzt erfasst; später kannst du nur neue Buchungen ansehen.
+560	Recorded after closing	بندش کے بعد درج ہوا	Kapanıştan sonra kaydedildi	Nach Abschluss erfasst
+561	Paid by	ادائیگی از	Ödeyen	Beglichen durch
+562	Al-Nab Al-Mudee Trading Company	شرکة الناب المضيء التجارية	Al-Nab Al-Mudee Ticaret Şirketi	Al-Nab Al-Mudee Handelsgesellschaft
+563	Month	مہینہ	Ay	Monat
+564	Shop owner	دکان کا مالک	Dükkân sahibi	Inhaber
+565	Small	چھوٹا	Küçük	Klein
+566	Page {i} of {n}	صفحہ {i} از {n}	Sayfa {i} / {n}	Seite {i} von {n}
+567	Images	تصاویر	Görseller	Bilder
+568	Invalid amount format	رقم کا غلط فارمیٹ	Geçersiz tutar biçimi	Ungültiges Betragsformat
+569	Set a lock PIN for the shop owner first	پہلے دکان کے مالک کے لیے لاک کوڈ لگائیں	Önce dükkân sahibi için kilit şifresi belirleyin	Lege zuerst eine Sperr-PIN für den Inhaber fest
+570	Set a lock PIN for the shop owner first in "Lock and security"	پہلے «لاک اور سیکیورٹی» سے دکان کے مالک کا لاک کوڈ لگائیں	Önce "Kilit ve güvenlik" bölümünden dükkân sahibi şifresini belirleyin	Lege zuerst unter „Sperre und Sicherheit“ eine Inhaber-PIN fest
+571	Set a PIN so others cannot see your accounts. You can skip this step and set it later.	کوڈ لگائیں تاکہ دوسرے آپ کے حسابات نہ دیکھ سکیں۔ یہ مرحلہ چھوڑ کر بعد میں لگا سکتے ہیں۔	Başkalarının hesaplarınızı görmemesi için şifre belirleyin. Bu adımı atlayıp sonra ayarlayabilirsiniz.	Lege eine PIN fest, damit andere deine Konten nicht sehen. Du kannst das überspringen und später nachholen.
+572	In a closed period	بند مدت میں	Kapalı dönemde	In abgeschlossenem Zeitraum
+573	Print	پرنٹ	Yazdır	Drucken
+574	Print statement	بیان پرنٹ کریں	Ekstreyi yazdır	Auszug drucken
+575	Normal	عام	Normal	Normal
+576	Number of expenses	اخراجات کی تعداد	Gider sayısı	Anzahl der Ausgaben
+577	View	دیکھیں	Görüntüle	Anzeigen
+578	View all	سب دیکھیں	Tümünü gör	Alle anzeigen
+579	Show cancelled ({n})	منسوخ دکھائیں ({n})	İptalleri göster ({n})	Stornierte anzeigen ({n})
+580	You owe	آپ پر	Borcunuz	Du schuldest
+581	They owe	ان پر	Borçlu	Er schuldet
+582	Customers	گاہک	Müşteriler	Kunden
+583	Currencies with entries	جن کرنسیوں میں اندراجات ہیں	İşlem bulunan para birimleri	Währungen mit Buchungen
+584	Customer	گاہک	Müşteri	Kunde
+585	Customer and supplier	گاہک اور سپلائر	Müşteri ve tedarikçi	Kunde und Lieferant
+586	For a month, a period or since the last settlement, sent via WhatsApp or saved on the phone.	مہینے، مدت یا آخری تصفیے کے بعد کا، واٹس ایپ سے بھیجیں یا فون پر محفوظ کریں۔	Bir ay, bir dönem veya son kapanıştan bu yana; WhatsApp ile gönderin veya telefona kaydedin.	Für einen Monat, einen Zeitraum oder seit dem letzten Ausgleich, per WhatsApp senden oder speichern.
+587	With {n} people	{n} افراد کے پاس	{n} kişide	Bei {n} Personen
+588	Oman	عمان	Umman	Oman
+589	tomorrow	کل	yarın	morgen
+590	Tomorrow, today, and when overdue — using the remaining amount only	کل، آج، اور تاخیر پر — صرف بقایا رقم کے ساتھ	Yarın, bugün ve gecikince — yalnızca kalan tutarla	Morgen, heute und bei Verzug — nur mit dem Restbetrag
+591	Not available for your account	آپ کے اکاؤنٹ کے لیے دستیاب نہیں	Hesabınız için kullanılamaz	Für dein Konto nicht verfügbar
+592	Unpaid	غیر ادا شدہ	Ödenmedi	Offen
+593	Off	بند	Kapalı	Aus
+594	Off — anyone who opens the phone can see the accounts	بند — فون کھولنے والا ہر شخص حسابات دیکھ سکتا ہے	Kapalı — telefonu açan herkes hesapları görebilir	Aus — jeder mit Zugriff auf das Telefon sieht die Konten
+595	Incomplete: attachments missing	نامکمل: منسلکات غائب	Eksik: ekler kayıp	Unvollständig: Anhänge fehlen
+596	Not found	نہیں ملا	Bulunamadı	Nicht gefunden
+597	Open the correct entry	درست اندراج کھولیں	Doğru işlemi aç	Korrekte Buchung öffnen
+598	Open the correct expense	درست خرچ کھولیں	Doğru gideri aç	Korrekte Ausgabe öffnen
+599	Open the file	فائل کھولیں	Dosyayı aç	Datei öffnen
+600	Unlock with fingerprint	فنگر پرنٹ سے کھولیں	Parmak iziyle aç	Mit Fingerabdruck entsperren
+601	Unlock with face	چہرے سے کھولیں	Yüzle aç	Mit Gesicht entsperren
+602	Open WhatsApp	واٹس ایپ کھولیں	WhatsApp'ı aç	WhatsApp öffnen
+603	Closed period	بند مدت	Kapalı dönem	Abgeschlossener Zeitraum
+604	Backup file integrity check failed	بیک اپ فائل کی سالمیت کی جانچ ناکام	Yedek dosyası doğrulaması başarısız	Integritätsprüfung der Sicherung fehlgeschlagen
+605	Backup failed	بیک اپ ناکام	Yedekleme başarısız	Sicherung fehlgeschlagen
+606	The daily backup failed and needs a retry	روزانہ بیک اپ ناکام ہوا، دوبارہ کوشش درکار	Günlük yedekleme başarısız, tekrar denenmeli	Tägliche Sicherung fehlgeschlagen, bitte erneut versuchen
+607	Failed, needs a retry	ناکام، دوبارہ کوشش درکار	Başarısız, tekrar denenmeli	Fehlgeschlagen, erneut versuchen
+608	Immediately	فوراً	Hemen	Sofort
+609	WhatsApp opened. Finish sending there.	واٹس ایپ کھل گیا۔ وہاں بھیجنا مکمل کریں۔	WhatsApp açıldı. Göndermeyi orada tamamlayın.	WhatsApp geöffnet. Dort fertig senden.
+610	WhatsApp opened. Check the recipient and confirm sending there.	واٹس ایپ کھل گیا۔ وصول کنندہ چیک کرکے وہاں بھیجنے کی تصدیق کریں۔	WhatsApp açıldı. Alıcıyı kontrol edip gönderimi orada onaylayın.	WhatsApp geöffnet. Empfänger prüfen und dort senden.
+611	The database is busy; close the app and open it again	ڈیٹا بیس مصروف ہے؛ ایپ بند کرکے دوبارہ کھولیں	Veritabanı meşgul; uygulamayı kapatıp yeniden açın	Datenbank ist belegt; App schließen und neu öffnen
+612	Cash received	نقد وصولی	Nakit tahsilat	Bar erhalten
+613	I received	میں نے وصول کیا	Tahsil ettim	Erhalten
+614	One day before the due date	واجب الادا تاریخ سے ایک دن پہلے	Vadeden bir gün önce	Einen Tag vor Fälligkeit
+615	We may update this policy; the last-update date appears at the top. Continuing to use the app after an update means you accept it.	ہم یہ پالیسی تازہ کر سکتے ہیں؛ آخری تازہ کاری کی تاریخ اوپر نظر آتی ہے۔ اپ ڈیٹ کے بعد استعمال جاری رکھنا آپ کی رضامندی ہے۔	Bu politikayı güncelleyebiliriz; son güncelleme tarihi en üstte görünür. Güncellemeden sonra kullanmaya devam etmeniz kabul anlamına gelir.	Wir können diese Richtlinie aktualisieren; das Datum steht oben. Weitere Nutzung bedeutet Zustimmung.
+616	Qatar	قطر	Katar	Katar
+617	Lock	لاک	Kilitle	Sperren
+618	App lock	ایپ لاک	Uygulama kilidi	App-Sperre
+619	Lock the app now	ابھی ایپ لاک کریں	Uygulamayı şimdi kilitle	App jetzt sperren
+620	Lock the app with a PIN	کوڈ سے ایپ لاک کریں	Uygulamayı şifreyle kilitle	App mit PIN sperren
+621	PIN or fingerprint lock, and employee accounts with set permissions	کوڈ یا فنگر پرنٹ لاک، اور محدود اجازتوں والے ملازم اکاؤنٹس	Şifre veya parmak izi kilidi ve yetkili çalışan hesapları	PIN- oder Fingerabdrucksperre und Mitarbeiterkonten mit Rechten
+622	PIN or fingerprint lock, daily backup, and nothing is deleted without a trace.	کوڈ یا فنگر پرنٹ لاک، روزانہ بیک اپ، اور کچھ بھی بغیر نشان کے حذف نہیں ہوتا۔	Şifre veya parmak izi kilidi, günlük yedek; hiçbir şey iz bırakmadan silinmez.	PIN- oder Fingerabdrucksperre, tägliche Sicherung, nichts wird spurlos gelöscht.
+623	Backing up	بیک اپ جاری	Yedekleniyor	Sicherung läuft
+624	Settlement value	تصفیے کی قدر	Mahsup değeri	Ausgleichswert
+625	Settlement value in the debt currency	قرض کی کرنسی میں تصفیے کی قدر	Borç para biriminde mahsup değeri	Ausgleichswert in der Schuldwährung
+626	Rate the app on Google Play	Google Play پر ایپ کو ریٹ کریں	Uygulamayı Google Play'de değerlendirin	App bei Google Play bewerten
+627	Whole account	پورا اکاؤنٹ	Tüm hesap	Gesamtes Konto
+628	Whole account (no previous settlement)	پورا اکاؤنٹ (کوئی سابقہ تصفیہ نہیں)	Tüm hesap (önceki kapanış yok)	Gesamtes Konto (kein früherer Ausgleich)
+629	was	تھا	önce	vorher
+630	Large	بڑا	Büyük	Groß
+631	Account statement	اکاؤنٹ اسٹیٹمنٹ	Hesap ekstresi	Kontoauszug
+632	Statement in one tap	ایک ٹچ میں بیان	Tek dokunuşla ekstre	Auszug mit einem Tipp
+633	Statement for any person for a month, a period or since the last settlement, sent via WhatsApp or saved on the phone	کسی بھی شخص کا مہینے، مدت یا آخری تصفیے کے بعد کا بیان، واٹس ایپ سے بھیجیں یا فون پر محفوظ کریں	Herhangi bir kişi için ay, dönem veya son kapanıştan bu yana ekstre; WhatsApp ile gönderin veya telefona kaydedin	Auszug für jede Person für einen Monat, Zeitraum oder seit dem letzten Ausgleich, per WhatsApp oder gespeichert
+634	Statement no. {n}	بیان نمبر {n}	Ekstre no. {n}	Auszug Nr. {n}
+635	Full statement for the period	مدت کا مکمل بیان	Dönemin tam ekstresi	Vollständiger Auszug des Zeitraums
+636	Filtered statement	فلٹر شدہ بیان	Filtrelenmiş ekstre	Gefilterter Auszug
+637	All entries	تمام اندراجات	Tüm işlemler	Alle Buchungen
+638	All currencies	تمام کرنسیاں	Tüm para birimleri	Alle Währungen
+639	All periods	تمام مدتیں	Tüm dönemler	Alle Zeiträume
+640	Each currency has its own balance and currencies are never added into one number. A currency with entries cannot be removed so its balances are not lost.	ہر کرنسی کا الگ بیلنس ہے اور کرنسیاں ایک عدد میں جمع نہیں ہوتیں۔ جس کرنسی میں اندراجات ہوں وہ ہٹائی نہیں جا سکتی تاکہ بیلنس ضائع نہ ہوں۔	Her para biriminin ayrı bakiyesi vardır ve tek sayıda toplanmaz. İşlemi olan para birimi, bakiyeleri kaybolmasın diye kaldırılamaz.	Jede Währung hat einen eigenen Saldo; Währungen werden nie zusammengezählt. Eine Währung mit Buchungen kann nicht entfernt werden.
+641	Every action with who did it and when	ہر کارروائی کرنے والے کے نام اور وقت کے ساتھ	Her işlem, yapanın adı ve zamanıyla	Jeder Vorgang mit Person und Zeit
+642	Both	دونوں	İkisi	Beides
+643	Wrong password	غلط پاس ورڈ	Parola yanlış	Falsches Passwort
+644	Password is too short	پاس ورڈ بہت چھوٹا ہے	Parola çok kısa	Passwort zu kurz
+645	Backup password	بیک اپ پاس ورڈ	Yedek parolası	Sicherungspasswort
+646	Backup password	بیک اپ پاس ورڈ	Yedek parolası	Passwort der Sicherung
+647	For any privacy question	رازداری سے متعلق کسی بھی سوال کے لیے	Gizlilikle ilgili sorular için	Für Fragen zum Datenschutz
+648	Not shown in sent statements	بھیجے گئے بیانات میں نظر نہیں آتا	Gönderilen ekstrelerde görünmez	Erscheint nicht in gesendeten Auszügen
+649	None	کوئی نہیں	Yok	Keine
+650	No balances	کوئی بیلنس نہیں	Bakiye yok	Keine Salden
+651	No entries	کوئی اندراج نہیں	İşlem yok	Keine Buchungen
+652	No entries yet. Start by recording the first one.	ابھی کوئی اندراج نہیں۔ پہلا اندراج کرکے شروع کریں۔	Henüz işlem yok. İlk işlemi kaydederek başlayın.	Noch keine Buchungen. Erfasse die erste.
+653	No new entries since the last settlement	آخری تصفیے کے بعد کوئی نیا اندراج نہیں	Son kapanıştan beri yeni işlem yok	Keine neuen Buchungen seit dem letzten Ausgleich
+654	No entries in this period	اس مدت میں کوئی اندراج نہیں	Bu dönemde işlem yok	Keine Buchungen in diesem Zeitraum
+655	No entries in this period.	اس مدت میں کوئی اندراج نہیں۔	Bu dönemde işlem yok.	Keine Buchungen in diesem Zeitraum.
+656	No overdue debts	کوئی تاخیر شدہ قرض نہیں	Vadesi geçmiş borç yok	Keine überfälligen Schulden
+657	No actions	کوئی کارروائی نہیں	İşlem yok	Keine Vorgänge
+658	No attachments	کوئی منسلکہ نہیں	Ek yok	Keine Anhänge
+659	No expenses	کوئی خرچ نہیں	Gider yok	Keine Ausgaben

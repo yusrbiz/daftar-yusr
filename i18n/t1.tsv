@@ -1,0 +1,220 @@
+0	(similar name)	(ملتا جلتا نام)	(benzer isim)	(ähnlicher Name)
+1	(same number)	(ایک ہی نمبر)	(aynı numara)	(gleiche Nummer)
+2	15 minutes	15 منٹ	15 dakika	15 Minuten
+3	At least 4 letters or digits	کم از کم 4 حروف یا ہندسے	En az 4 harf veya rakam	Mindestens 4 Zeichen
+4	5 minutes	5 منٹ	5 dakika	5 Minuten
+5	Google Drive, memory card or Downloads	Google Drive، میموری کارڈ یا ڈاؤن لوڈز	Google Drive, hafıza kartı veya İndirilenler	Google Drive, Speicherkarte oder Downloads
+6	{n} entries	{n} اندراجات	{n} kayıt	{n} Buchungen
+7	{n} people	{n} افراد	{n} kişi	{n} Personen
+8	{n} pages	{n} صفحات	{n} sayfa	{n} Seiten
+9	{n} actions	{n} کارروائیاں	{n} işlem	{n} Vorgänge
+10	{n} attachments	{n} منسلکات	{n} ek	{n} Anhänge
+11	{n} employees	{n} ملازمین	{n} çalışan	{n} Mitarbeiter
+12	{n} days	{n} دن	{n} gün	{n} Tage
+13	{n} days	{n} دن	{n} gün	{n} Tage
+14	"{name}" already exists. If it is a different person, add them and write something that sets them apart (the number or a note such as the area or job).	«{name}» پہلے سے موجود ہے۔ اگر یہ کوئی اور شخص ہے تو شامل کریں، اور کوئی امتیازی بات لکھیں (نمبر یا علاقہ یا پیشہ)۔	"{name}" zaten var. Farklı biri ise ekleyin ve ayırt edici bir bilgi yazın (numara ya da semt veya meslek gibi bir not).	„{name}“ ist bereits vorhanden. Wenn es eine andere Person ist, füge sie hinzu und notiere etwas Unterscheidendes (Nummer oder z. B. Stadtteil oder Beruf).
+15	Latest entries	تازہ ترین اندراجات	Son işlemler	Letzte Buchungen
+16	Last updated: November 2026	آخری تازہ کاری: نومبر 2026	Son güncelleme: Kasım 2026	Zuletzt aktualisiert: November 2026
+17	Last account settlement	اکاؤنٹ کا آخری تصفیہ	Hesabın son kapanışı	Letzter Kontoausgleich
+18	Last settlement	آخری تصفیہ	Son kapanış	Letzter Ausgleich
+19	Last entry	آخری اندراج	Son işlem	Letzte Buchung
+20	Last entry {n} ago	آخری اندراج {n} پہلے	Son işlem {n} önce	Letzte Buchung vor {n}
+21	Last backup	آخری بیک اپ	Son yedek	Letzte Sicherung
+22	Last backup off the phone	فون سے باہر آخری بیک اپ	Telefon dışındaki son yedek	Letzte Sicherung außerhalb des Telefons
+23	Last off-phone backup {n} ago	فون سے باہر آخری بیک اپ {n} پہلے	Telefon dışındaki son yedek {n} önce	Letzte externe Sicherung vor {n}
+24	Last backup on the phone	فون پر آخری بیک اپ	Telefondaki son yedek	Letzte Sicherung auf dem Telefon
+25	Last backup saved off the phone	فون سے باہر محفوظ آخری بیک اپ	Telefon dışına kaydedilen son yedek	Letzte außerhalb gespeicherte Sicherung
+26	Enter the amount	رقم درج کریں	Tutarı girin	Betrag eingeben
+27	Enter the paid amount	ادا شدہ رقم درج کریں	Ödenen tutarı girin	Gezahlten Betrag eingeben
+28	Enter your PIN	اپنا کوڈ درج کریں	Şifrenizi girin	PIN eingeben
+29	Enter a valid exchange rate	درست شرح تبادلہ درج کریں	Geçerli bir döviz kuru girin	Gültigen Wechselkurs eingeben
+30	Enter the opening balance amount or turn the option off	ابتدائی بیلنس کی رقم درج کریں یا یہ آپشن بند کریں	Açılış bakiyesini girin veya seçeneği kapatın	Anfangssaldo eingeben oder Option ausschalten
+31	Enter an amount greater than zero	صفر سے زیادہ رقم درج کریں	Sıfırdan büyük bir tutar girin	Betrag größer als null eingeben
+32	Device permissions	ڈیوائس کی اجازتیں	Cihaz izinleri	Geräteberechtigungen
+33	Send the app link to your merchant friends	ایپ کا لنک اپنے تاجر دوستوں کو بھیجیں	Uygulama bağlantısını esnaf arkadaşlarınıza gönderin	Sende den App-Link an befreundete Händler
+34	Archive	آرکائیو	Arşivle	Archivieren
+35	Archive {name}?	{name} کو آرکائیو کریں؟	{name} arşivlensin mi?	{name} archivieren?
+36	Archive person	شخص آرکائیو	Kişiyi arşivle	Person archivieren
+37	Opening balances you owe	ابتدائی بیلنس جو آپ پر ہیں	Borçlu olduğunuz açılış bakiyeleri	Anfangssalden, die du schuldest
+38	Opening balances owed to you	ابتدائی بیلنس جو آپ کے ہیں	Alacaklı olduğunuz açılış bakiyeleri	Anfangssalden zu deinen Gunsten
+39	Balances with no activity	بغیر لین دین والے بیلنس	Hareketsiz bakiyeler	Salden ohne Bewegung
+40	People with a balance and no activity for a while	وہ افراد جن کا بیلنس ہے مگر کچھ عرصے سے کوئی لین دین نہیں	Bakiyesi olup bir süredir işlem görmeyen kişiler	Personen mit Saldo ohne Bewegung seit einiger Zeit
+41	Add your customers and suppliers to record what you are owed and what you owe.	اپنے گاہک اور سپلائر شامل کریں تاکہ لینا اور دینا درج ہو۔	Alacak ve borçlarınızı kaydetmek için müşteri ve tedarikçilerinizi ekleyin.	Füge Kunden und Lieferanten hinzu, um Forderungen und Schulden zu erfassen.
+42	Add a customer or supplier, then record a debt or payment in three steps.	گاہک یا سپلائر شامل کریں، پھر تین مراحل میں قرض یا ادائیگی درج کریں۔	Bir müşteri veya tedarikçi ekleyin, sonra üç adımda borç ya da ödeme kaydedin.	Kunde oder Lieferant hinzufügen und in drei Schritten eine Schuld oder Zahlung erfassen.
+43	Add a recording employee who enters debts and payments with their own PIN on this phone; every action is saved under their name.	ایک اندراج کرنے والا ملازم شامل کریں جو اس فون پر اپنے کوڈ سے قرض اور ادائیگیاں درج کرے؛ ہر کارروائی اس کے نام سے محفوظ ہوگی۔	Bu telefonda kendi şifresiyle borç ve ödeme kaydeden bir çalışan ekleyin; her işlem onun adıyla kaydedilir.	Füge einen Mitarbeiter hinzu, der mit eigener PIN auf diesem Telefon Schulden und Zahlungen erfasst; jeder Vorgang wird unter seinem Namen gespeichert.
+44	Re-enter the PIN	کوڈ دوبارہ درج کریں	Şifreyi tekrar girin	PIN wiederholen
+45	Re-enter the password	پاس ورڈ دوبارہ درج کریں	Parolayı tekrar girin	Passwort wiederholen
+46	Larger	بڑا	Daha büyük	Größer
+47	Largest balances owed to you	آپ کے سب سے بڑے بیلنس	En büyük alacaklarınız	Größte Forderungen
+48	Top debtors	سب سے بڑے مقروض	En büyük borçlular	Größte Schuldner
+49	Germany	جرمنی	Almanya	Deutschland
+50	Deactivate employee accounts first, because the lock is required to protect permissions.	پہلے ملازمین کے اکاؤنٹس بند کریں، کیونکہ اجازتوں کے تحفظ کے لیے لاک ضروری ہے۔	Önce çalışan hesaplarını durdurun; yetkileri korumak için kilit gereklidir.	Deaktiviere zuerst die Mitarbeiterkonten, denn die Sperre schützt die Berechtigungen.
+51	Where do you want to save the backup?	بیک اپ کہاں محفوظ کریں؟	Yedek nereye kaydedilsin?	Wo soll die Sicherung gespeichert werden?
+52	Where your data is stored	آپ کا ڈیٹا کہاں محفوظ ہوتا ہے	Verileriniz nerede saklanır	Wo deine Daten gespeichert werden
+53	Attachment added	منسلکہ شامل ہوگیا	Ek eklendi	Anhang hinzugefügt
+54	Returned to the list	فہرست میں واپس آگیا	Listeye geri alındı	Zurück in der Liste
+55	Lock removed	لاک ہٹا دیا گیا	Kilit kaldırıldı	Sperre entfernt
+56	Expense cancelled	خرچ منسوخ ہوگیا	Gider iptal edildi	Ausgabe storniert
+57	Attachment unlinked	منسلکہ الگ کردیا گیا	Ekin bağlantısı kaldırıldı	Anhang entfernt
+58	Entry cancelled	اندراج منسوخ ہوگیا	İşlem iptal edildi	Buchung storniert
+59	Saving was cancelled	محفوظ کرنا منسوخ ہوگیا	Kaydetme iptal edildi	Speichern abgebrochen
+60	Total receivables and payables	کل لینا اور دینا	Toplam alacak ve borçlar	Gesamte Forderungen und Schulden
+61	Total expenses this month	اس ماہ کے کل اخراجات	Bu ayın toplam giderleri	Ausgaben diesen Monat
+62	Expense totals per currency	ہر کرنسی کے کل اخراجات	Para birimine göre gider toplamları	Ausgabensummen je Währung
+63	Hide	چھپائیں	Gizle	Ausblenden
+64	Hide names and amounts in notifications	اطلاع میں نام اور رقم چھپائیں	Bildirimde isim ve tutarları gizle	Namen und Beträge in Benachrichtigungen ausblenden
+65	Hide carried-over entries	منتقل شدہ اندراجات چھپائیں	Devredilen işlemleri gizle	Übertragene Buchungen ausblenden
+66	Hide cancelled entries	منسوخ اندراجات چھپائیں	İptal edilen işlemleri gizle	Stornierte Buchungen ausblenden
+67	Hide content in recent apps	حالیہ ایپس میں مواد چھپائیں	Son uygulamalarda içeriği gizle	Inhalt in letzten Apps ausblenden
+68	Hide cancelled	منسوخ چھپائیں	İptalleri gizle	Stornierte ausblenden
+69	Hide category	زمرہ چھپائیں	Kategoriyi gizle	Kategorie ausblenden
+70	Send	بھیجیں	Gönder	Senden
+71	Send via WhatsApp	واٹس ایپ سے بھیجیں	WhatsApp ile gönder	Per WhatsApp senden
+72	Send selected attachments with the statement (optional)	منتخب منسلکات بیان کے ساتھ بھیجیں (اختیاری)	Seçili ekleri ekstreyle gönder (isteğe bağlı)	Ausgewählte Anhänge mitsenden (optional)
+73	Send it to yourself via WhatsApp or email	اسے خود کو واٹس ایپ یا ای میل سے بھیجیں	Kendinize WhatsApp veya e-postayla gönderin	An dich selbst per WhatsApp oder E-Mail senden
+74	Remove	ہٹائیں	Kaldır	Entfernen
+75	Statement issued	بیان جاری ہوا	Ekstre oluşturuldu	Kontoauszug erstellt
+76	Add "{name}" as a new person	«{name}» کو نئے شخص کے طور پر شامل کریں	"{name}" yeni kişi olarak ekle	„{name}“ als neue Person hinzufügen
+77	Add people	افراد شامل کرنا	Kişi ekleme	Personen hinzufügen
+78	Add the person's internal note	شخص کا اندرونی نوٹ شامل کریں	Kişinin iç notunu ekle	Interne Notiz der Person hinzufügen
+79	Add category	زمرہ شامل کریں	Kategori ekle	Kategorie hinzufügen
+80	Add person	شخص شامل کریں	Kişi ekle	Person hinzufügen
+81	Add a new person	نیا شخص شامل کریں	Yeni kişi ekle	Neue Person hinzufügen
+82	Add attachment	منسلکہ شامل کریں	Ek ekle	Anhang hinzufügen
+83	Add expense	خرچ شامل کریں	Gider ekle	Ausgabe hinzufügen
+84	Add employee	ملازم شامل کریں	Çalışan ekle	Mitarbeiter hinzufügen
+85	Show	دکھائیں	Göster	Anzeigen
+86	Show cancelled entries	منسوخ اندراجات دکھائیں	İptal edilen işlemleri göster	Stornierte Buchungen anzeigen
+87	Show what is due within 7 days	7 دن میں واجب الادا دکھائیں	7 gün içinde vadesi geleni göster	In 7 Tagen Fälliges anzeigen
+88	Show entry notes	اندراجات کے نوٹ دکھائیں	İşlem notlarını göster	Buchungsnotizen anzeigen
+89	Restart	دوبارہ شروع کریں	Yeniden başlat	Neu starten
+90	Restart and update	دوبارہ شروع کریں اور اپ ڈیٹ کریں	Yeniden başlat ve güncelle	Neu starten und aktualisieren
+91	Rename	نام تبدیل کریں	Yeniden adlandır	Umbenennen
+92	Close	بند کریں	Kapat	Schließen
+93	Cancel	منسوخ	İptal	Abbrechen
+94	Unarchive	آرکائیو سے نکالیں	Arşivden çıkar	Archivierung aufheben
+95	Unarchive	آرکائیو سے نکالیں	Arşivden çıkar	Archivierung aufheben
+96	Cancel entry	اندراج منسوخ کریں	İşlemi iptal et	Buchung stornieren
+97	Unlink	الگ کریں	Bağlantıyı kaldır	Entfernen
+98	Remove lock	لاک ہٹائیں	Kilidi kaldır	Sperre entfernen
+99	Cancel expense	خرچ منسوخ کریں	Gideri iptal et	Ausgabe stornieren
+100	Entry cancelled	اندراج منسوخ	İşlem iptali	Buchung storniert
+101	Entry cancelled in a closed period	بند مدت میں اندراج منسوخ	Kapalı dönemde işlem iptali	Stornierung in abgeschlossenem Zeitraum
+102	Unlink attachment	منسلکہ الگ کریں	Ekin bağlantısını kaldır	Anhang entfernen
+103	Attachment unlinked	منسلکہ الگ کیا گیا	Ek bağlantısı kaldırıldı	Anhang entfernt
+104	Expense cancelled	خرچ منسوخ	Gider iptali	Ausgabe storniert
+105	to	تا	-	bis
+106	Book created	بہی بنائی گئی	Defter oluşturuldu	Buch angelegt
+107	Turn off	بند کریں	Durdur	Ausschalten
+108	Search by name or number	نام یا نمبر سے تلاش کریں	İsim veya numarayla ara	Nach Name oder Nummer suchen
+109	Search by amount, note, date or number	رقم، نوٹ، تاریخ یا نمبر سے تلاش کریں	Tutar, not, tarih veya numarayla ara	Nach Betrag, Notiz, Datum oder Nummer suchen
+110	Search expenses	اخراجات میں تلاش کریں	Giderlerde ara	Ausgaben durchsuchen
+111	Start	شروع کریں	Başla	Starten
+112	Start by adding your first person	پہلا شخص شامل کرکے شروع کریں	İlk kişiyi ekleyerek başlayın	Füge zuerst eine Person hinzu
+113	Leave it at "None" if you use one currency only	اگر آپ صرف ایک کرنسی استعمال کرتے ہیں تو «کوئی نہیں» رہنے دیں	Tek para birimi kullanıyorsanız "Yok" bırakın	Auf „Keine“ lassen, wenn du nur eine Währung nutzt
+114	Call	کال کریں	Ara	Anrufen
+115	Save now	ابھی محفوظ کریں	Şimdi kaydet	Jetzt sichern
+116	Choose a category	زمرہ منتخب کریں	Kategori seçin	Kategorie wählen
+117	Choose the person	شخص منتخب کریں	Kişiyi seçin	Person wählen
+118	Choose the person first	پہلے شخص منتخب کریں	Önce kişiyi seçin	Zuerst Person wählen
+119	Choose the currency	کرنسی منتخب کریں	Para birimini seçin	Währung wählen
+120	Choose the currency you deal in; you can add a second one. You can change this later in Settings.	وہ کرنسی منتخب کریں جس میں آپ لین دین کرتے ہیں؛ دوسری کرنسی بھی شامل کر سکتے ہیں۔ بعد میں ترتیبات سے بدل سکتے ہیں۔	Çalıştığınız para birimini seçin; ikinci bir tane ekleyebilirsiniz. Daha sonra Ayarlar'dan değiştirebilirsiniz.	Wähle die Währung, mit der du arbeitest; eine zweite ist möglich. Später in den Einstellungen änderbar.
+121	Choose a login PIN for the employee	ملازم کے لیے لاگ ان کوڈ منتخب کریں	Çalışan için giriş şifresi seçin	Anmelde-PIN für den Mitarbeiter wählen
+122	Choose at least one currency	کم از کم ایک کرنسی منتخب کریں	En az bir para birimi seçin	Mindestens eine Währung wählen
+123	Choose a folder once (such as the memory card) and the app will save a full encrypted backup with attachments there every day. These backups stay even if the app is removed.	ایک بار فولڈر منتخب کریں (جیسے میموری کارڈ)، ایپ ہر روز منسلکات کے ساتھ مکمل خفیہ بیک اپ اس میں محفوظ کرے گی۔ ایپ حذف ہونے پر بھی یہ بیک اپ باقی رہیں گے۔	Bir kez klasör seçin (hafıza kartı gibi); uygulama her gün eklerle birlikte tam şifreli bir yedeği oraya kaydeder. Uygulama silinse bile bu yedekler kalır.	Wähle einmal einen Ordner (z. B. die Speicherkarte); die App speichert dort täglich eine vollständige verschlüsselte Sicherung mit Anhängen. Sie bleibt auch, wenn die App gelöscht wird.
+124	Choose the entry type	اندراج کی قسم منتخب کریں	İşlem türünü seçin	Buchungsart wählen
+125	Choose folder	فولڈر منتخب کریں	Klasör seç	Ordner wählen
+126	Choose where to save	محفوظ کرنے کی جگہ منتخب کریں	Kaydetme yerini seç	Speicherort wählen
+127	Coming due	قریب الادا	Yaklaşan vadeler	Bald fällig
+128	Restore	بحال کریں	Geri yükle	Wiederherstellen
+129	Restore the backup?	بیک اپ بحال کریں؟	Yedek geri yüklensin mi?	Sicherung wiederherstellen?
+130	Restore from file	فائل سے بحال کریں	Dosyadan geri yükle	Aus Datei wiederherstellen
+131	Backup restored	بیک اپ بحال ہوا	Yedek geri yüklendi	Sicherung wiederhergestellt
+132	Restore this backup	یہ بیک اپ بحال کریں	Bu yedeği geri yükle	Diese Sicherung wiederherstellen
+133	Inquiry	سوال	Soru	Anfrage
+134	I received money from {name}	میں نے {name} سے رقم وصول کی	{name} kişisinden para aldım	Ich habe Geld von {name} erhalten
+135	I received money from the person	میں نے شخص سے رقم وصول کی	Kişiden para aldım	Ich habe Geld von der Person erhalten
+136	Received from them	ان سے وصول کیا	Ondan aldım	Von ihm erhalten
+137	Category name	زمرے کا نام	Kategori adı	Kategoriename
+138	Shop name	دکان کا نام	Dükkân adı	Name des Geschäfts
+139	Employee name	ملازم کا نام	Çalışan adı	Name des Mitarbeiters
+140	Your shop name	آپ کی دکان کا نام	Dükkânınızın adı	Name deines Geschäfts
+141	Opening and settlements	ابتدائی اور تصفیے	Açılış ve mahsuplar	Anfangssalden und Ausgleiche
+142	Open Debt & Expense Book YUSR	قرض اور اخراجات بہی YUSR کھولیں	Borç ve Gider Defteri YUSR uygulamasını aç	Schulden- & Ausgabenbuch YUSR öffnen
+143	Feature suggestion	فیچر تجویز	Özellik önerisi	Funktionsvorschlag
+144	Enter the category name	زمرے کا نام لکھیں	Kategori adını yazın	Kategorienamen eingeben
+145	Enter the person's name	شخص کا نام لکھیں	Kişinin adını yazın	Namen der Person eingeben
+146	Enter the shop name	دکان کا نام لکھیں	Dükkân adını yazın	Namen des Geschäfts eingeben
+147	Enter the employee name	ملازم کا نام لکھیں	Çalışan adını yazın	Namen des Mitarbeiters eingeben
+148	Write the details here…	تفصیلات یہاں لکھیں…	Ayrıntıları buraya yazın…	Details hier eingeben…
+149	Write your message	اپنا پیغام لکھیں	Mesajınızı yazın	Schreibe deine Nachricht
+150	Write the reason for cancelling	منسوخی کی وجہ لکھیں	İptal nedenini yazın	Grund für die Stornierung eingeben
+151	Write the reason for the settlement	تصفیے کی وجہ لکھیں	Mahsup nedenini yazın	Grund für den Ausgleich eingeben
+152	Write the reason for the correction	درستی کی وجہ لکھیں	Düzeltme nedenini yazın	Grund für die Korrektur eingeben
+153	Restore completed	بحالی مکمل	Geri yükleme tamamlandı	Wiederherstellung abgeschlossen
+154	Backup completed and verified	بیک اپ مکمل اور تصدیق شدہ	Yedekleme tamamlandı ve doğrulandı	Sicherung abgeschlossen und geprüft
+155	Backup completed, but some attachments are missing from the phone	بیک اپ مکمل ہوا مگر کچھ منسلکات فون میں موجود نہیں	Yedek tamamlandı ancak bazı ekler telefonda yok	Sicherung fertig, aber einige Anhänge fehlen auf dem Telefon
+156	Now (automatic)	ابھی (خودکار)	Şimdi (otomatik)	Jetzt (automatisch)
+157	Most recent activity	تازہ ترین سرگرمی	En son işlem	Neueste Bewegung
+158	Jordan	اردن	Ürdün	Jordanien
+159	Archive	آرکائیو	Arşiv	Archiv
+160	Balances do not change when searching.	تلاش سے بیلنس نہیں بدلتے۔	Arama bakiyeleri değiştirmez.	Die Suche ändert keine Salden.
+161	Balances match	بیلنس مطابق ہیں	Bakiyeler eşleşiyor	Salden stimmen überein
+162	People	افراد	Kişiler	Personen
+163	Archived people	آرکائیو شدہ افراد	Arşivlenmiş kişiler	Archivierte Personen
+164	Original	اصل	Asıl	Ursprünglich
+165	Children	بچے	Çocuklar	Kinder
+166	Largest balance	سب سے بڑا بیلنس	En büyük bakiye	Größter Saldo
+167	Security	سیکیورٹی	Güvenlik	Sicherheit
+168	Security and backups	سیکیورٹی اور بیک اپ	Güvenlik ve yedekler	Sicherheit und Sicherungen
+169	Days	دن	Gün	Tage
+170	Total	کل	Toplam	Summe
+171	Total by category	زمرے کے لحاظ سے کل	Kategoriye göre toplam	Summe nach Kategorie
+172	Notifications are not allowed for the app. Allow them in the phone settings.	ایپ کے لیے اطلاعات کی اجازت نہیں۔ فون کی ترتیبات سے اجازت دیں۔	Uygulamanın bildirim izni yok. Telefon ayarlarından izin verin.	Benachrichtigungen sind nicht erlaubt. Erlaube sie in den Telefoneinstellungen.
+173	Version	ورژن	Sürüm	Version
+174	First release: record what you are owed and what you owe in one or two currencies of your choice	پہلا ورژن: اپنی منتخب ایک یا دو کرنسیوں میں لینا اور دینا درج کریں	İlk sürüm: alacak ve borçlarınızı seçtiğiniz bir veya iki para biriminde kaydedin	Erste Version: Forderungen und Schulden in ein oder zwei Währungen deiner Wahl erfassen
+175	Settings	ترتیبات	Ayarlar	Einstellungen
+176	Cancellations and corrections	منسوخیاں اور درستیاں	İptaller ve düzeltmeler	Stornos und Korrekturen
+177	UAE	متحدہ عرب امارات	BAE	VAE
+178	Rent	کرایہ	Kira	Miete
+179	Internet connection	انٹرنیٹ کنکشن	İnternet bağlantısı	Internetverbindung
+180	Due date	واجب الادا تاریخ	Vade	Fälligkeit
+181	Name	نام	İsim	Name
+182	Opening and settlements only	صرف ابتدائی اور تصفیے	Yalnızca açılış ve mahsuplar	Nur Anfangssalden und Ausgleiche
+183	Bahrain	بحرین	Bahreyn	Bahrain
+184	Email	ای میل	E-posta	E-Mail
+185	Fingerprint	فنگر پرنٹ	Parmak izi	Fingerabdruck
+186	Item	مد	Kalem	Posten
+187	Description	تفصیل	Açıklama	Beschreibung
+188	Data up to	ڈیٹا تک	Veriler şu tarihe kadar	Daten bis
+189	Data up to {d}	{d} تک ڈیٹا	{d} tarihine kadar veriler	Daten bis {d}
+190	Delay	تاخیر	Gecikme	Verzug
+191	Date	تاریخ	Tarih	Datum
+192	Date, due date and more options	تاریخ، واجب الادا تاریخ اور مزید اختیارات	Tarih, vade ve diğer seçenekler	Datum, Fälligkeit und weitere Optionen
+193	Date and time	تاریخ اور وقت	Tarih ve saat	Datum und Uhrzeit
+194	The date falls in a closed period. Choose a date after the last settlement.	تاریخ بند مدت میں ہے۔ آخری تصفیے کے بعد کی تاریخ منتخب کریں۔	Tarih kapalı bir döneme denk geliyor. Son kapanıştan sonraki bir tarih seçin.	Das Datum liegt in einem abgeschlossenen Zeitraum. Wähle ein Datum nach dem letzten Ausgleich.
+195	Next	اگلا	İleri	Weiter
+196	Updates come from Google Play, and the app tells you when a new version is available. Your data stays the same after updating.	اپ ڈیٹس Google Play سے آتی ہیں، اور نیا ورژن دستیاب ہونے پر ایپ آپ کو بتاتی ہے۔ اپ ڈیٹ کے بعد آپ کا ڈیٹا ویسا ہی رہتا ہے۔	Güncellemeler Google Play'den gelir ve yeni sürüm çıktığında uygulama sizi bilgilendirir. Güncellemeden sonra verileriniz aynen kalır.	Updates kommen über Google Play, und die App meldet neue Versionen. Deine Daten bleiben nach dem Update erhalten.
+197	Updates and about	اپ ڈیٹس اور ایپ کے بارے میں	Güncellemeler ve hakkında	Updates und Info
+198	Check for updates	اپ ڈیٹ چیک کریں	Güncellemeleri denetle	Nach Updates suchen
+199	Reminders	یاد دہانیاں	Hatırlatıcılar	Erinnerungen
+200	Payments	ادائیگیاں	Ödemeler	Zahlungen
+201	Payments only	صرف ادائیگیاں	Yalnızca ödemeler	Nur Zahlungen
+202	A settlement is recorded as an explicit entry (discount or waiver) with its reason, and no previous entry is deleted.	تصفیہ وجہ کے ساتھ واضح اندراج (رعایت یا معافی) کے طور پر درج ہوتا ہے، اور کوئی سابقہ اندراج حذف نہیں ہوتا۔	Mahsup, nedeniyle birlikte açık bir işlem (indirim veya feragat) olarak kaydedilir; önceki hiçbir işlem silinmez.	Ein Ausgleich wird als eigene Buchung (Rabatt oder Verzicht) mit Grund erfasst; keine frühere Buchung wird gelöscht.
+203	Category	زمرہ	Kategori	Kategorie
+204	The app is intended for shop owners and merchants, not for children under 18.	یہ ایپ دکانداروں اور تاجروں کے لیے ہے، 18 سال سے کم عمر بچوں کے لیے نہیں۔	Uygulama dükkân sahipleri ve esnaf içindir, 18 yaş altı çocuklar için değildir.	Die App richtet sich an Ladenbesitzer und Händler, nicht an Kinder unter 18.
+205	Changes	تبدیلیاں	Değişiklikler	Änderungen
+206	Details	تفصیلات	Ayrıntılar	Details
+207	Reports	رپورٹس	Raporlar	Berichte
+208	Automatic follows the phone setting: light by day, dark when dark mode is on.	خودکار فون کی ترتیب کے مطابق ہے: دن میں روشن اور ڈارک موڈ پر تاریک۔	Otomatik, telefon ayarını izler: gündüz açık, karanlık mod açıkken koyu.	Automatisch folgt dem Telefon: hell am Tag, dunkel im Dunkelmodus.
+209	Hint	اشارہ	İpucu	Hinweis
+210	Contact	رابطہ	İletişim	Kontakt
+211	Algeria	الجزائر	Cezayir	Algerien
+212	Maximum {n} files per entry	ہر اندراج کے لیے زیادہ سے زیادہ {n} فائلیں	İşlem başına en fazla {n} dosya	Höchstens {n} Dateien pro Vorgang
+213	Entries	اندراجات	İşlemler	Buchungen
+214	Entries carried over before settlement ({n})	تصفیے سے پہلے کے منتقل شدہ اندراجات ({n})	Kapanıştan önce devredilen işlemler ({n})	Vor dem Ausgleich übertragene Buchungen ({n})
+215	Entry	اندراج	İşlem	Buchung
+216	Entry not found	اندراج نہیں ملا	İşlem bulunamadı	Buchung nicht gefunden
+217	Entry already cancelled	اندراج پہلے ہی منسوخ ہے	İşlem zaten iptal edildi	Buchung bereits storniert
+218	The account is settled in all currencies. You can record a settlement point so later you can view new entries only.	اکاؤنٹ تمام کرنسیوں میں صاف ہے۔ تصفیہ پوائنٹ درج کریں تاکہ بعد میں صرف نئے اندراجات دیکھ سکیں۔	Hesap tüm para birimlerinde kapalı. Daha sonra yalnızca yeni işlemleri görmek için bir kapanış noktası kaydedebilirsiniz.	Das Konto ist in allen Währungen ausgeglichen. Lege einen Ausgleichspunkt fest, um später nur neue Buchungen zu sehen.
+219	Account active	اکاؤنٹ فعال	Hesap etkin	Konto aktiv

@@ -1,0 +1,195 @@
+// التسجيل بجملة: يكتب المستخدم «دفعة 50 من أحمد» فتظهر بطاقة تأكيد قبل الحفظ
+import { html, useState, useEffect, useMemo, useRef } from '../h.js';
+import { Icon } from '../icons.js';
+import { t, lang } from '../i18n.js';
+import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs } from '../../data/store.js';
+import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
+import { uid, dayKey, fmtDate } from '../../core/util.js';
+import { termDue } from '../../core/ledger.js';
+import { parseSentence } from '../../core/sentence.js';
+import { TYPE_META, TypeIcon, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
+import { openSheet, toast, SheetHead } from '../nav.js';
+import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon } from './forms.js';
+
+const TX_TYPES = ['debt_me', 'debt_on', 'received', 'paid'];
+
+function exampleName() {
+  const last = recentTxs(1)[0];
+  const c = last ? S.contacts.get(last.contactId) : [...S.contacts.values()].find((x) => !x.archived);
+  return c ? c.name.split(' ')[0] : t('أحمد');
+}
+
+function QuickEntry({ close, text: text0 = '' }) {
+  const formId = useMemo(() => uid(), []);
+  const created = useRef(null);
+  const ref = useRef();
+  const [text, setText] = useState(text0);
+  const [ov, setOv] = useState({});
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
+
+  const ctx = useMemo(() => ({ contacts: [...S.contacts.values()].filter((c) => !c.archived), categories: categoriesList(), currencies: activeCurrencies() }), []);
+  const p = useMemo(() => parseSentence(text, ctx), [text]);
+  const canTx = can('tx.create');
+  const canExp = can('expense.view') && can('expense.create');
+  const name0 = useMemo(exampleName, []);
+  const examples = [
+    t('دفعة 50 من {name}', { name: name0 }),
+    t('دين على {name} 200 ثمن سكر', { name: name0 }),
+    t('دفعت إلى {name} 1000', { name: name0 }),
+    t('مصروف كهرباء 150 أمس'),
+  ];
+
+  // القيم الفعلية: ما فهمه المحلل، مع ما غيّره المستخدم في البطاقة
+  const kind = ov.kind || p.kind;
+  const type = kind === 'tx' ? ov.type || p.type : null;
+  const picked = ov.contactId !== undefined;
+  const contactId = picked ? ov.contactId : p.contactId;
+  const contact = contactId ? S.contacts.get(contactId) : null;
+  const newName = !picked && !contact ? p.newName : '';
+  const newKind = ov.newKind || p.newKind || 'customer';
+  const candidates = !picked && !contact ? p.candidates.map((id) => S.contacts.get(id)).filter(Boolean) : [];
+  const currency = ov.currency || p.currency || (contact && lastCurrency(contact.id)) || primaryCurrency();
+  const cats = categoriesList();
+  const defCat = cats.find((c) => c.id === kv('lastExpenseCat')) || cats.find((c) => c.key === 'other') || cats[0];
+  const categoryId = ov.categoryId || p.categoryId || defCat?.id;
+  const amount = p.amount;
+  const occurredAt = p.daysAgo ? new Date(Date.now() - p.daysAgo * 864e5).toISOString() : null;
+  const allowed = kind === 'expense' ? canExp : canTx;
+  const ready = !!(amount && kind && allowed && (kind === 'expense' ? categoryId : type && (contact || newName)));
+
+  let preview = null;
+  if (kind === 'tx' && type && contact && amount) {
+    try { const r = prepareTx({ type, contactId: contact.id, currency, amount, occurredAt: occurredAt || undefined }); preview = r; } catch { preview = null; }
+  }
+
+  const missing = [];
+  if (text.trim()) {
+    if (!amount) missing.push(t('لم أجد المبلغ في الجملة. اكتبه بالأرقام.'));
+    if (!kind) missing.push(t('اختر نوع العملية.'));
+    if (kind === 'tx' && !type) missing.push(t('اختر نوع العملية.'));
+    if (kind === 'tx' && !contact && !newName && !candidates.length) missing.push(t('اختر الشخص.'));
+    if (kind && !allowed) missing.push(t('لا تملك صلاحية تسجيل هذا النوع.'));
+  }
+
+  const onText = (v) => { setText(v); setOv({}); setErr(''); };
+  const setType = (v) => setOv({ ...ov, kind: v === 'expense' ? 'expense' : 'tx', type: v === 'expense' ? null : v });
+  const choose = async () => { const id = await pickContact(); if (id) setOv({ ...ov, contactId: id }); };
+
+  const openFull = () => {
+    close();
+    const pre = { amount: amount || undefined, currency, note: p.note, when: occurredAt || undefined };
+    if (kind === 'expense') openExpenseForm({ pre: { ...pre, categoryId } });
+    else openNewTx({ contactId: contact?.id || created.current?.id, type: type || undefined, pre: { ...pre, newName: newName || undefined } });
+  };
+
+  const save = async () => {
+    if (!ready || saving) return;
+    setSaving(true); setErr('');
+    try {
+      if (kind === 'expense') {
+        const e = await addExpense({ id: formId, amount, currency, categoryId, note: p.note, occurredAt: occurredAt || undefined });
+        setKV('lastExpenseCat', categoryId);
+        toast(t('تم حفظ المصروف · رقم {ref}', { ref: e.ref }));
+      } else {
+        let cid = contact?.id;
+        if (!cid) {
+          if (!created.current) created.current = await addContact({ name: newName, kind: newKind });
+          cid = created.current.id;
+        }
+        const c = S.contacts.get(cid);
+        const isDebt = type === 'debt_me' || type === 'debt_on';
+        const due = isDebt ? termDue(c?.payTerm || null, dayKey(occurredAt ? new Date(occurredAt) : new Date())) : null;
+        const tx = await addTx({ id: formId, contactId: cid, type, currency, amount, note: p.note, occurredAt: occurredAt || undefined, dueDate: due || null });
+        if (type === 'received' || type === 'paid') {
+          const { sendReceipt } = await import('../receipt.js');
+          toast(t('تم الحفظ · رقم {ref}', { ref: tx.ref }), 'ok', 7000, { label: type === 'received' ? t('إرسال سند قبض') : t('إرسال سند صرف'), run: () => sendReceipt(tx) });
+        } else toast(t('تم الحفظ على الجهاز · رقم {ref}', { ref: tx.ref }));
+      }
+      close(true);
+    } catch (e) {
+      setSaving(false);
+      // حركة بتاريخ داخل فترة مقفلة تحتاج سببًا: النموذج الكامل يتولى ذلك
+      if (e.code === 'CLOSED_PERIOD' || e.code === 'CLOSED') { openFull(); return; }
+      setErr(t(e.message || String(e)));
+    }
+  };
+
+  const typeOpts = [...(canTx ? TX_TYPES : []), ...(canExp ? ['expense'] : [])];
+  const typeOn = kind === 'expense' ? 'expense' : type;
+  const showCard = !!text.trim();
+
+  return html`
+    <${SheetHead} title=${t('سجّل بجملة')} close=${() => close()} />
+    <div class="sh-body">
+      <textarea ref=${ref} class="textarea qinput" rows="2" placeholder=${t('مثال: دفعة 50 من {name}', { name: name0 })} value=${text}
+        onInput=${(e) => onText(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } }}></textarea>
+      <div class="hint mt8">${t('اكتب كما تتكلم: النوع والمبلغ والاسم. يمكنك الكتابة بالصوت من ميكروفون لوحة المفاتيح.')}</div>
+      ${lang() !== 'ar' && lang() !== 'en' && html`<div class="hint">${t('يفهم التسجيل بجملة العربية والإنجليزية حاليًا.')}</div>`}
+
+      ${!showCard && html`<div class="flabel mt16 mb8">${t('جرّب مثالًا')}</div>
+        <div class="col gap6">${examples.map((ex) => html`<button class="qex" onClick=${() => onText(ex)}><${Icon} name="edit" size=${16} /><span>${ex}</span></button>`)}</div>`}
+
+      ${showCard && html`<div class="card qcard mt12">
+        <div class="flabel mb8">${t('فهمتُ العملية هكذا')}${p.sure && kind ? '' : html` <span class="qwarn">${t('تأكد منها')}</span>`}</div>
+        <div class="qtypes">${typeOpts.map((ty) => html`<button class=${`qt ${ty} ${typeOn === ty ? 'on' : ''}`} onClick=${() => setType(ty)}>
+          ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<${TypeIcon} type=${ty} size=${16} />`}<span>${ty === 'expense' ? t('مصروف') : t(TYPE_META[ty].label)}</span></button>`)}</div>
+
+        <div class="qamount mt12">
+          ${amount ? html`<b class="num">${fmt(amount)}</b> <span class="muted">${curName(currency)} ${curShort(currency)}</span>` : html`<span class="muted">${t('المبلغ؟')}</span>`}
+        </div>
+        ${amount && html`<div class="mt8"><${CurrencySeg} small value=${currency} extra=${p.currency ? [p.currency] : []} onChange=${(c) => setOv({ ...ov, currency: c })} /></div>`}
+        ${p.multiAmount && html`<div class="hint mt8">${t('في الجملة أكثر من رقم؛ تأكد من المبلغ.')}</div>`}
+
+        ${kind === 'tx' && html`<div class="mt12">
+          ${contact && html`<button class="qperson" onClick=${choose}>
+            <${Avatar} name=${contact.name} size=${38} />
+            <div class="grow"><div class="bold wrapname">${contact.name}</div>
+              <div class="small qbal">${preview
+                ? html`<div class="row gap6 mt4"><span class="muted">${t('الرصيد الآن')}</span><${Bal} cents=${preview.prev[currency] || 0} currency=${currency} /></div>
+                    <div class="row gap6 mt4"><span class="muted">${t('بعد الحفظ')}</span><${Bal} cents=${preview.next[currency] || 0} currency=${currency} /></div>`
+                : html`<span class="muted">${t(KIND_LABEL[contact.kind] || '')}</span>`}</div></div>
+            <span class="small qlink">${t('تغيير')}</span></button>`}
+          ${!contact && newName && html`<div class="qperson">
+            <span class="tico received"><${Icon} name="userPlus" size=${18} /></span>
+            <div class="grow"><div class="bold wrapname">${t('شخص جديد: {name}', { name: newName })}</div>
+              <div class="small muted">${t('سيُضاف عند الحفظ بصفته')} <button class="qlink" onClick=${() => setOv({ ...ov, newKind: newKind === 'customer' ? 'supplier' : 'customer' })}>${t(KIND_LABEL[newKind])}</button></div></div>
+            <button class="small qlink" onClick=${choose}>${t('شخص آخر')}</button></div>`}
+          ${!contact && !newName && candidates.length > 0 && html`<div class="flabel mb8">${t('أي شخص تقصد؟')}</div>
+            <div class="col gap6">${candidates.map((c) => html`<button class="qperson" onClick=${() => setOv({ ...ov, contactId: c.id })}><${Avatar} name=${c.name} size=${34} /><span class="grow bold wrapname">${c.name}</span></button>`)}
+            <button class="btn ghost block" onClick=${choose}>${t('شخص آخر')}</button></div>`}
+          ${!contact && !newName && !candidates.length && html`<button class="btn outline block" onClick=${choose}><${Icon} name="user" size=${18} />${t('اختر الشخص')}</button>`}
+        </div>`}
+
+        ${kind === 'expense' && html`<div class="row wrap gap6 mt12">${cats.map((c) => html`<button class=${`chip ${categoryId === c.id ? 'on' : ''}`} onClick=${() => setOv({ ...ov, categoryId: c.id })}><${Icon} name=${catIcon(c.icon)} size=${16} />${c.name}</button>`)}</div>`}
+
+        ${(occurredAt || p.note) && html`<div class="qmeta mt12">
+          ${occurredAt && html`<div><${Icon} name="calendar" size=${16} /> ${fmtDate(occurredAt)}</div>`}
+          ${p.note && html`<div><${Icon} name="edit" size=${16} /> ${p.note}</div>`}
+        </div>`}
+        ${missing.length > 0 && html`<div class="note warn mt12"><${Icon} name="info" size=${18} /><span class="grow">${missing.join(' ')}</span></div>`}
+      </div>`}
+      ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
+    </div>
+    <div class="sh-foot">
+      <button class="btn primary block" disabled=${!ready || saving} onClick=${save}>
+        ${saving ? t('جارٍ الحفظ…') : html`<${Icon} name="check" size=${20} />${t('حفظ')}${amount ? html` · <span class="num">${fmt(amount)}</span> ${curShort(currency)}` : ''}`}
+      </button>
+      ${showCard && kind && html`<button class="btn ghost block mt8" onClick=${openFull}>${t('تعديل في النموذج الكامل')}</button>`}
+    </div>`;
+}
+
+export function openQuickEntry(text = '') {
+  return openSheet(QuickEntry, { text }, { full: true });
+}
+
+/** شريط الرئيسية */
+export function QuickBar() {
+  if (!can('tx.create') && !(can('expense.view') && can('expense.create'))) return null;
+  return html`<button class="quickbar mt12" onClick=${() => openQuickEntry()}>
+    <span class="qb-ico"><${Icon} name="sparkles" size=${18} /></span>
+    <span class="grow"><b>${t('سجّل بجملة')}</b><span class="tiny muted" style="display:block">${t('مثال: دفعة 50 من {name}', { name: exampleName() })}</span></span>
+    <${Icon} name="chevL" size=${18} />
+  </button>`;
+}

@@ -1,0 +1,234 @@
+1235	Next payment date	اگلی ادائیگی کی تاریخ	Sonraki ödeme tarihi	Nächster Zahlungstermin
+1236	Payment on account	کھاتے میں جزوی ادائیگی	Hesaba ödeme	Zahlung auf Rechnung
+1237	Installment {i}	قسط {i}	{i}. taksit	Rate {i}
+1238	Overdue	تاخیر شدہ	Gecikmiş	Überfällig
+1239	Due	واجب الادا	Vadesi geldi	Fällig
+1240	Left of this debt	اس قرض کا باقی	Bu borçtan kalan	Rest dieser Schuld
+1241	Debt notice	قرض کا نوٹس	Borç bildirimi	Schuldmitteilung
+1242	On the account of	کے کھاتے پر	Hesabına	Zu Lasten von
+1243	In favour of	کے حق میں	Lehine	Zugunsten von
+1244	Amount due to us	ہمیں واجب الادا رقم	Bize olan borç tutarı	Uns geschuldeter Betrag
+1245	Amount due to you	آپ کو واجب الادا رقم	Size olan borç tutarı	Ihnen geschuldeter Betrag
+1246	Image via WhatsApp	واٹس ایپ پر تصویر	WhatsApp ile resim	Bild per WhatsApp
+1247	PDF via WhatsApp	واٹس ایپ پر PDF	WhatsApp ile PDF	PDF per WhatsApp
+1248	PDF: share, save or print	PDF: شیئر، محفوظ یا پرنٹ کریں	PDF: paylaş, kaydet veya yazdır	PDF: teilen, speichern oder drucken
+1249	Preparing the document…	دستاویز تیار ہو رہی ہے…	Belge hazırlanıyor…	Dokument wird vorbereitet…
+1250	Save a copy outside the phone	فون سے باہر کاپی محفوظ کریں	Telefon dışına yedek alın	Eine Kopie außerhalb des Handys sichern
+1251	14 days have passed without a backup outside the phone. Save one to Google Drive or a file.	فون سے باہر بیک اپ کے بغیر 14 دن گزر گئے۔ اسے Google Drive یا فائل میں محفوظ کریں۔	Telefon dışında yedek olmadan 14 gün geçti. Google Drive'a veya bir dosyaya kaydedin.	Seit 14 Tagen gibt es keine Sicherung außerhalb des Handys. Speichere eine in Google Drive oder als Datei.
+1252	Mobile	موبائل	Cep telefonu	Handy
+1253	Mohammed Al-Ali	محمد العلی	Muhammed El-Ali	Mohammed Al-Ali
+1254	Al-Noor Trading	النور ٹریڈنگ	El-Nur Ticaret	Al-Noor Handel
+1255	Customer import template	گاہکوں کی درآمد کا نمونہ	Müşteri içe aktarma şablonu	Vorlage für Kundenimport
+1256	Import from Excel	Excel سے درآمد	Excel'den içe aktar	Aus Excel importieren
+1257	Reading the file…	فائل پڑھی جا رہی ہے…	Dosya okunuyor…	Datei wird gelesen…
+1258	Opening balance (import)	ابتدائی بیلنس (درآمد)	Açılış bakiyesi (içe aktarma)	Anfangssaldo (Import)
+1259	Added {c} people and {n} opening balances	{c} افراد اور {n} ابتدائی بیلنس شامل ہوئے	{c} kişi ve {n} açılış bakiyesi eklendi	{c} Personen und {n} Anfangssalden hinzugefügt
+1260	Add your customers, suppliers and their balances at once	اپنے گاہک، سپلائر اور ان کے بیلنس ایک ساتھ شامل کریں	Müşterilerinizi, tedarikçilerinizi ve bakiyelerini tek seferde ekleyin	Kunden, Lieferanten und ihre Salden auf einmal hinzufügen
+1261	Prepare an Excel or CSV file with the columns: name, mobile, type (customer or supplier), owed to you, you owe, currency, note. Name and amount are enough; the rest is optional. Balances are recorded as opening balances, and you can undo the whole import from the “Log”.	Excel یا CSV فائل تیار کریں جس میں یہ کالم ہوں: نام، موبائل، قسم (گاہک یا سپلائر)، آپ کا، آپ پر، کرنسی، نوٹ۔ نام اور رقم کافی ہیں، باقی اختیاری ہے۔ بیلنس ابتدائی بیلنس کے طور پر درج ہوتے ہیں، اور آپ پوری درآمد «لاگ» سے واپس لے سکتے ہیں۔	Şu sütunları içeren bir Excel veya CSV dosyası hazırlayın: ad, cep telefonu, tür (müşteri veya tedarikçi), alacağınız, borcunuz, para birimi, not. Ad ve tutar yeterlidir; gerisi isteğe bağlıdır. Bakiyeler açılış bakiyesi olarak kaydedilir ve içe aktarmanın tamamını «Kayıt» ekranından geri alabilirsiniz.	Bereite eine Excel- oder CSV-Datei mit den Spalten vor: Name, Handy, Art (Kunde oder Lieferant), dir geschuldet, du schuldest, Währung, Notiz. Name und Betrag genügen, der Rest ist optional. Salden werden als Anfangssalden gebucht, und du kannst den ganzen Import im „Protokoll“ rückgängig machen.
+1262	Download a ready Excel template	تیار Excel نمونہ ڈاؤن لوڈ کریں	Hazır Excel şablonunu indir	Fertige Excel-Vorlage herunterladen
+1263	Choose the file	فائل منتخب کریں	Dosyayı seç	Datei auswählen
+1264	{n} with balance	{n} بیلنس کے ساتھ	{n} bakiyeli	{n} mit Saldo
+1265	{n} rows with errors	{n} قطاروں میں غلطی	{n} satırda hata	{n} Zeilen mit Fehlern
+1266	{n} of them already exist in your book	ان میں سے {n} پہلے سے آپ کی بک میں ہیں	Bunlardan {n} tanesi defterinizde zaten var	{n} davon gibt es schon in deinem Buch
+1267	Skip existing	موجودہ کو چھوڑ دیں	Mevcutları atla	Vorhandene überspringen
+1268	Add their balance too	ان کا بیلنس بھی شامل کریں	Bakiyelerini de ekle	Ihren Saldo auch hinzufügen
+1269	Row {r}	قطار {r}	Satır {r}	Zeile {r}
+1270	Exists	موجود	Mevcut	Vorhanden
+1271	and {n} more	اور {n} مزید	ve {n} kişi daha	und {n} weitere
+1272	Import {n} people	{n} افراد درآمد کریں	{n} kişiyi içe aktar	{n} Personen importieren
+1273	Me	میں	Ben	Ich
+1274	Split the expense with others	خرچ دوسروں کے ساتھ تقسیم کریں	Masrafı başkalarıyla böl	Ausgabe mit anderen teilen
+1275	Split the expense	خرچ تقسیم کریں	Masrafı böl	Ausgabe teilen
+1276	Cancel split	تقسیم منسوخ کریں	Bölmeyi iptal et	Teilung aufheben
+1277	Who paid?	کس نے ادا کیا؟	Kim ödedi?	Wer hat bezahlt?
+1278	Split between whom?	کن کے درمیان تقسیم؟	Kimler arasında bölünecek?	Zwischen wem teilen?
+1279	New person	نیا شخص	Yeni kişi	Neue Person
+1280	Equally	برابر	Eşit	Gleichmäßig
+1281	Amounts	رقوم	Tutarlar	Beträge
+1282	Percentages	فیصد	Yüzdeler	Prozente
+1283	Paid by	ادا کرنے والا	Ödeyen	Bezahlt von
+1284	{name}'s share	{name} کا حصہ	{name} payı	Anteil von {name}
+1285	Owed to them	انہیں واجب	Alacaklı	Bekommt
+1286	Owes	ان پر باقی	Borçlu	Schuldet
+1287	Shared expenses	مشترکہ اخراجات	Ortak masraflar	Geteilte Ausgaben
+1288	Add your partners or friends and split expenses between you	اپنے شراکت دار یا دوست شامل کریں اور اخراجات آپس میں تقسیم کریں	Ortaklarınızı veya arkadaşlarınızı ekleyin ve masrafları aranızda bölün	Füge Partner oder Freunde hinzu und teilt die Ausgaben untereinander
+1289	Shared expenses	مشترکہ اخراجات	Ortak masraflar	Geteilte Ausgaben
+1290	All accounts are settled	تمام حساب برابر ہیں	Tüm hesaplar kapandı	Alle Konten sind ausgeglichen
+1291	Add the people who share expenses with you, then choose “Split the expense” when adding any expense.	جو آپ کے ساتھ اخراجات بانٹتے ہیں انہیں شامل کریں، پھر کوئی بھی خرچ شامل کرتے وقت «خرچ تقسیم کریں» منتخب کریں۔	Masrafları sizinle paylaşan kişileri ekleyin, ardından masraf eklerken «Masrafı böl» seçeneğini seçin.	Füge die Personen hinzu, die Ausgaben mit dir teilen, und wähle beim Hinzufügen einer Ausgabe „Ausgabe teilen“.
+1292	Balances	بیلنس	Bakiyeler	Salden
+1293	Share	حصہ	Payı	Anteil
+1294	Settlements	تصفیے	Ödeşmeler	Ausgleiche
+1295	Suggested settlement	تجویز کردہ تصفیہ	Önerilen ödeşme	Vorgeschlagener Ausgleich
+1296	{a} pays {b}	{a} {b} کو ادا کرے	{a}, {b} kişisine öder	{a} zahlt an {b}
+1297	No split expenses yet. When adding an expense choose “Split the expense with others”.	ابھی کوئی تقسیم شدہ خرچ نہیں۔ خرچ شامل کرتے وقت «خرچ دوسروں کے ساتھ تقسیم کریں» منتخب کریں۔	Henüz bölünmüş masraf yok. Masraf eklerken «Masrafı başkalarıyla böl» seçeneğini seçin.	Noch keine geteilten Ausgaben. Wähle beim Hinzufügen einer Ausgabe „Ausgabe mit anderen teilen“.
+1298	Record a settlement	تصفیہ درج کریں	Ödeşme kaydet	Ausgleich erfassen
+1299	Settlements	تصفیے	Ödeşmeler	Ausgleiche
+1300	{a} paid {b}	{a} نے {b} کو ادا کیا	{a}, {b} kişisine ödedi	{a} hat an {b} gezahlt
+1301	Cancel this settlement?	یہ تصفیہ منسوخ کریں؟	Bu ödeşme iptal edilsin mi?	Diesen Ausgleich stornieren?
+1302	Cancel settlement	تصفیہ منسوخ کریں	Ödeşmeyi iptal et	Ausgleich stornieren
+1303	Settlement cancelled	تصفیہ منسوخ ہو گیا	Ödeşme iptal edildi	Ausgleich storniert
+1304	Your share	آپ کا حصہ	Payınız	Dein Anteil
+1305	Received	وصول کیا	Aldınız	Erhalten
+1306	You still owe	آپ پر باقی	Kalan borcunuz	Du schuldest noch
+1307	Owed to you	آپ کو واجب	Alacağınız	Dir geschuldet
+1308	Shared expenses summary	مشترکہ اخراجات کا خلاصہ	Ortak masraf özeti	Übersicht der geteilten Ausgaben
+1309	Total share	کل حصہ	Toplam payı	Gesamtanteil
+1310	What they paid	انہوں نے کیا ادا کیا	Ödediği	Bezahlt
+1311	They still owe	ان پر باقی	Kalan borcu	Schuldet noch
+1312	Owed to them	انہیں واجب	Alacağı	Bekommt noch
+1313	Has not shared any expense yet	ابھی کسی خرچ میں شریک نہیں	Henüz hiçbir masrafa katılmadı	Hat noch an keiner Ausgabe teilgenommen
+1314	Add a person to expenses	اخراجات میں شخص شامل کریں	Masraflara kişi ekle	Person zu Ausgaben hinzufügen
+1315	Example: Ahmed	مثال: احمد	Örnek: Ahmet	Beispiel: Ahmed
+1316	Mobile (optional)	موبائل (اختیاری)	Cep telefonu (isteğe bağlı)	Handy (optional)
+1317	Settlement recorded	تصفیہ درج ہو گیا	Ödeşme kaydedildi	Ausgleich erfasst
+1318	Who paid?	کس نے ادا کیا؟	Kim ödedi?	Wer hat bezahlt?
+1319	To whom?	کس کو؟	Kime?	An wen?
+1320	Save settlement	تصفیہ محفوظ کریں	Ödeşmeyi kaydet	Ausgleich speichern
+1321	Smart calculator and exchange profits	ذہین کیلکولیٹر اور تبادلے کا منافع	Akıllı hesap makinesi ve döviz kârı	Intelligenter Rechner und Wechselgewinne
+1322	Split expenses with partners or friends	اخراجات شراکت داروں یا دوستوں کے ساتھ تقسیم کریں	Masrafları ortaklar veya arkadaşlarla böl	Ausgaben mit Partnern oder Freunden teilen
+1323	Add customers and their balances from a file	فائل سے گاہک اور ان کے بیلنس شامل کریں	Müşterileri ve bakiyelerini dosyadan ekle	Kunden und ihre Salden aus einer Datei hinzufügen
+1324	Log	لاگ	Kayıt	Protokoll
+1325	Undo operations, edits and deleted items	عملیات واپس لیں، ترامیم اور حذف شدہ	İşlemleri geri alma, düzenlemeler ve silinenler	Vorgänge rückgängig machen, Änderungen und Gelöschtes
+1326	{n} in trash	{n} ردی میں	Çöpte {n}	{n} im Papierkorb
+1327	Shop logo	دکان کا لوگو	Dükkan logosu	Geschäftslogo
+1328	Shown at the top of statements and receipts	بیانات اور رسیدوں کے اوپر دکھائی دیتا ہے	Ekstre ve makbuzların üstünde görünür	Erscheint oben auf Auszügen und Belegen
+1329	Remove logo	لوگو ہٹائیں	Logoyu kaldır	Logo entfernen
+1330	Shop address (optional)	دکان کا پتہ (اختیاری)	Dükkan adresi (isteğe bağlı)	Geschäftsadresse (optional)
+1331	Example: Riyadh, Al-Naseem district, street ...	مثال: ریاض، النسیم محلہ، گلی ...	Örnek: Riyad, En-Nesim mahallesi, cadde ...	Beispiel: Riad, Viertel Al-Naseem, Straße ...
+1332	Could not read the image	تصویر پڑھی نہیں جا سکی	Resim okunamadı	Bild konnte nicht gelesen werden
+1333	Due in {n}	{n} میں واجب	{n} sonra vadesi geliyor	Fällig in {n}
+1334	Did you mean {r}?	کیا آپ کا مطلب {r} ہے؟	{r} mi demek istediniz?	Meintest du {r}?
+1335	Use {r}	{r} استعمال کریں	{r} kullan	{r} verwenden
+1336	It looks like you typed the rate the other way round	لگتا ہے آپ نے ریٹ الٹا لکھا ہے	Kuru ters yazmışsınız gibi görünüyor	Du hast den Kurs anscheinend umgekehrt eingegeben
+1337	Last saved rate for these two currencies	ان دو کرنسیوں کا آخری محفوظ ریٹ	Bu iki para biriminin son kaydedilen kuru	Zuletzt gespeicherter Kurs für diese zwei Währungen
+1338	Continue with rate {r}	ریٹ {r} کے ساتھ جاری رکھیں	{r} kuruyla devam et	Mit Kurs {r} fortfahren
+1339	Differs from the last rate by {p}%	آخری ریٹ سے {p}% مختلف	Son kurdan %{p} farklı	Weicht um {p}% vom letzten Kurs ab
+1340	You pay	آپ ادا کرتے ہیں	Ödediğiniz	Du zahlst
+1341	Fee and rounding	کمیشن اور راؤنڈنگ	Komisyon ve yuvarlama	Gebühr und Rundung
+1342	You receive	آپ وصول کرتے ہیں	Aldığınız	Du erhältst
+1343	Expected profit	متوقع منافع	Beklenen kâr	Erwarteter Gewinn
+1344	Expected loss	متوقع نقصان	Beklenen zarar	Erwarteter Verlust
+1345	Note: your {c} balance from exchanges is only {q}	نوٹ: تبادلوں کے مطابق آپ کا {c} بیلنس صرف {q} ہے	Not: döviz işlemlerine göre {c} bakiyeniz yalnızca {q}	Hinweis: Dein {c}-Bestand laut Wechseln beträgt nur {q}
+1346	Calculated	حساب شدہ	Hesaplandı	Berechnet
+1347	Leaves your cash box	آپ کے گلے سے نکلتا ہے	Kasanızdan çıkar	Verlässt deine Kasse
+1348	Enters your cash box	آپ کے گلے میں آتا ہے	Kasanıza girer	Kommt in deine Kasse
+1349	Amount you pay	جو رقم آپ ادا کرتے ہیں	Ödediğiniz tutar	Betrag, den du zahlst
+1350	Your {c} balance from exchanges is only {q}	تبادلوں کے مطابق آپ کا {c} بیلنس صرف {q} ہے	Döviz işlemlerine göre {c} bakiyeniz yalnızca {q}	Dein {c}-Bestand laut Wechseln beträgt nur {q}
+1351	Current rate {r} · updated {d}	موجودہ ریٹ {r} · اپ ڈیٹ {d}	Güncel kur {r} · güncelleme {d}	Aktueller Kurs {r} · aktualisiert {d}
+1352	Amount you receive	جو رقم آپ وصول کرتے ہیں	Aldığınız tutar	Betrag, den du erhältst
+1353	Enter any two of the three, and the third is calculated automatically	تین میں سے کوئی دو لکھیں، تیسرا خود بخود حساب ہو جائے گا	Üçünden herhangi ikisini yazın, üçüncüsü otomatik hesaplanır	Gib zwei der drei Werte ein, der dritte wird automatisch berechnet
+1354	Fee (in your favour, added to what you receive)	کمیشن (آپ کے حق میں، وصولی میں شامل)	Komisyon (lehinize, aldığınıza eklenir)	Gebühr (zu deinen Gunsten, wird zum Erhaltenen addiert)
+1355	Percentage %	فیصد %	Yüzde %	Prozent %
+1356	Fixed amount	مقررہ رقم	Sabit tutar	Fester Betrag
+1357	Round the result	نتیجہ راؤنڈ کریں	Sonucu yuvarla	Ergebnis runden
+1358	To the nearest {s}	قریب ترین {s} تک	En yakın {s}	Auf {s} genau
+1359	No rounding	راؤنڈنگ نہیں	Yuvarlama yok	Keine Rundung
+1360	At the exchange rate	تبادلے کی شرح پر	Döviz kuruyla	Zum Wechselkurs
+1361	Fee	کمیشن	Komisyon	Gebühr
+1362	Profit	منافع	Kâr	Gewinn
+1363	Loss	نقصان	Zarar	Verlust
+1364	Amount is more than your balance	رقم آپ کے بیلنس سے زیادہ ہے	Tutar bakiyenizden fazla	Betrag übersteigt deinen Bestand
+1365	After your first exchange, the balance of each currency, its average cost and your exchange profits appear here.	پہلے تبادلے کے بعد یہاں ہر کرنسی کا بیلنس، اوسط لاگت اور تبادلے کا منافع نظر آئے گا۔	İlk döviz işleminden sonra her para biriminin bakiyesi, ortalama maliyeti ve döviz kârı burada görünür.	Nach deinem ersten Wechsel erscheinen hier der Bestand jeder Währung, ihre Durchschnittskosten und deine Wechselgewinne.
+1366	Currency balances and exchange profits	کرنسی بیلنس اور تبادلے کا منافع	Döviz bakiyeleri ve döviz kârı	Währungsbestände und Wechselgewinne
+1367	Exchange profits this month	اس مہینے تبادلے کا منافع	Bu ayki döviz kârı	Wechselgewinne diesen Monat
+1368	All profits	کل منافع	Tüm kârlar	Alle Gewinne
+1369	Average cost	اوسط لاگت	Ortalama maliyet	Durchschnittskosten
+1370	Opening balance saved	ابتدائی بیلنس محفوظ ہو گیا	Açılış bakiyesi kaydedildi	Anfangsbestand gespeichert
+1371	Opening currency balances	کرنسیوں کا ابتدائی بیلنس	Döviz açılış bakiyeleri	Anfangsbestände der Währungen
+1372	The amount of the currency you had before your first exchange, and its average purchase rate. Used only to calculate exchange profits.	پہلے تبادلے سے پہلے آپ کے پاس موجود کرنسی کی مقدار اور اس کی اوسط خرید قیمت۔ صرف تبادلے کے منافع کے حساب کے لیے۔	İlk döviz işleminizden önce elinizdeki döviz miktarı ve ortalama alış kuru. Yalnızca döviz kârını hesaplamak için kullanılır.	Die Menge der Währung, die du vor deinem ersten Wechsel hattest, und ihr durchschnittlicher Kaufkurs. Wird nur zur Berechnung der Wechselgewinne genutzt.
+1373	Quantity	مقدار	Miktar	Menge
+1374	Average purchase rate	اوسط خرید ریٹ	Ortalama alış kuru	Durchschnittlicher Kaufkurs
+1375	Operations	عملیات	İşlemler	Vorgänge
+1376	Deleted	حذف شدہ	Silinenler	Gelöscht
+1377	Exchange profits	تبادلے کا منافع	Döviz kârı	Wechselgewinne
+1378	Number of exchanges	تبادلوں کی تعداد	Döviz işlemi sayısı	Anzahl der Wechsel
+1379	Net exchange profit	تبادلے کا خالص منافع	Net döviz kârı	Netto-Wechselgewinn
+1380	{n} exchanges	{n} تبادلے	{n} döviz işlemi	{n} Wechsel
+1381	{n} larger than your balance	{n} آپ کے بیلنس سے زیادہ	{n} tanesi bakiyenizden fazla	{n} über deinem Bestand
+1382	This is sample data for trying the app only	یہ صرف آزمائش کے لیے نمونہ ڈیٹا ہے	Bu yalnızca deneme amaçlı örnek veridir	Das sind nur Beispieldaten zum Ausprobieren
+1383	Delete it	اسے حذف کریں	Sil	Löschen
+1384	Delete the sample data?	نمونہ ڈیٹا حذف کریں؟	Örnek veriler silinsin mi?	Beispieldaten löschen?
+1385	The sample names and entries, and anything you added to them, will be deleted. Your other data is not affected.	نمونہ نام اور اندراجات اور جو کچھ آپ نے ان میں شامل کیا، حذف ہو جائیں گے۔ آپ کا باقی ڈیٹا متاثر نہیں ہوگا۔	Örnek adlar ve işlemler ile bunlara eklediğiniz her şey silinir. Diğer verileriniz etkilenmez.	Die Beispielnamen und -buchungen und alles, was du dort hinzugefügt hast, werden gelöscht. Deine anderen Daten bleiben unberührt.
+1386	Deleting…	حذف ہو رہا ہے…	Siliniyor…	Wird gelöscht…
+1387	Sample data deleted	نمونہ ڈیٹا حذف ہو گیا	Örnek veriler silindi	Beispieldaten gelöscht
+1388	Preparing…	تیاری ہو رہی ہے…	Hazırlanıyor…	Wird vorbereitet…
+1389	Mohammed Al-Ali (sample)	محمد العلی (نمونہ)	Muhammed El-Ali (örnek)	Mohammed Al-Ali (Beispiel)
+1390	Khalid Al-Salem (sample)	خالد السالم (نمونہ)	Halid Es-Salim (örnek)	Khalid Al-Salem (Beispiel)
+1391	Al-Noor Trading (sample)	النور ٹریڈنگ (نمونہ)	El-Nur Ticaret (örnek)	Al-Noor Handel (Beispiel)
+1392	Goods on credit	ادھار پر سامان	Veresiye mal	Ware auf Kredit
+1393	In 3 installments	3 قسطوں میں	3 taksitte	In 3 Raten
+1394	Goods purchase	سامان کی خریداری	Mal alımı	Wareneinkauf
+1395	Sample data added — you can delete it any time	نمونہ ڈیٹا شامل ہو گیا، آپ اسے کسی بھی وقت حذف کر سکتے ہیں	Örnek veriler eklendi, istediğiniz zaman silebilirsiniz	Beispieldaten hinzugefügt – du kannst sie jederzeit löschen
+1396	Add your first customer or supplier	اپنا پہلا گاہک یا سپلائر شامل کریں	İlk müşterinizi veya tedarikçinizi ekleyin	Füge deinen ersten Kunden oder Lieferanten hinzu
+1397	Just a name and number; the rest is optional	صرف نام اور نمبر، باقی اختیاری	Sadece ad ve numara; gerisi isteğe bağlı	Nur Name und Nummer, der Rest ist optional
+1398	Record a debt or payment for them	ان کے لیے قرض یا ادائیگی درج کریں	Ona bir borç veya ödeme kaydedin	Erfasse eine Schuld oder Zahlung
+1399	Owed to me, I owe, received, paid	میرا قرض، مجھ پر قرض، وصول کیا، ادا کیا	Alacağım, borcum, tahsil ettim, ödedim	Mir geschuldet, ich schulde, erhalten, bezahlt
+1400	Send them a statement	انہیں بیان بھیجیں	Ona ekstre gönderin	Sende einen Kontoauszug
+1401	PDF or image via WhatsApp	واٹس ایپ پر PDF یا تصویر	WhatsApp ile PDF veya resim	PDF oder Bild per WhatsApp
+1402	Start in 3 steps	3 مراحل میں شروع کریں	3 adımda başlayın	In 3 Schritten starten
+1403	Or try the app first	یا پہلے ایپ آزمائیں	Ya da önce uygulamayı deneyin	Oder probiere die App zuerst aus
+1404	Try with sample data	نمونہ ڈیٹا کے ساتھ آزمائیں	Örnek verilerle deneyin	Mit Beispieldaten ausprobieren
+1405	Sample data is deleted with one tap whenever you want	نمونہ ڈیٹا جب چاہیں ایک ٹیپ سے حذف ہو جاتا ہے	Örnek veriler istediğiniz zaman tek dokunuşla silinir	Beispieldaten löschst du jederzeit mit einem Tipp
+1406	Add your first person	پہلا شخص شامل کریں	İlk kişiyi ekleyin	Erste Person hinzufügen
+1407	Record your first entry	پہلا اندراج درج کریں	İlk işlemi kaydedin	Erste Buchung erfassen
+1408	Send your first statement	پہلا بیان بھیجیں	İlk ekstreyi gönderin	Ersten Kontoauszug senden
+1409	Getting started	شروع کرنے کے مراحل	Başlangıç adımları	Erste Schritte
+1410	Due dates	واجب الادا	Vadeler	Fälligkeiten
+1411	Largest balances	سب سے بڑے بیلنس	En büyük bakiyeler	Größte Salden
+1412	Overdue to you	آپ کا تاخیر شدہ	Geciken alacağınız	Dir überfällig
+1413	Next payment	اگلی ادائیگی	Sonraki ödeme	Nächste Zahlung
+1414	Other entry	دوسرا اندراج	Diğer işlem	Andere Buchung
+1415	Left	باقی	Kalan	Offen
+1416	{n} open debts	{n} کھلے قرض	{n} açık borç	{n} offene Schulden
+1417	Other	دیگر	Diğer	Andere
+1418	Exchange	تبادلہ	Döviz	Wechsel
+1419	Info	معلومات	Bilgi	Info
+1420	Open	کھلے	Açık	Offen
+1421	No entries in this filter	اس فلٹر میں کوئی اندراج نہیں	Bu filtrede işlem yok	Keine Buchungen in diesem Filter
+1422	Shared	مشترکہ	Ortak	Geteilt
+1423	Send debt notice	قرض کا نوٹس بھیجیں	Borç bildirimi gönder	Schuldmitteilung senden
+1424	Google Drive is available only in the Android app	Google Drive صرف اینڈرائیڈ ایپ میں دستیاب ہے	Google Drive yalnızca Android uygulamasında kullanılabilir	Google Drive ist nur in der Android-App verfügbar
+1425	Picking contacts is available in the Android app	رابطے منتخب کرنا اینڈرائیڈ ایپ میں دستیاب ہے	Rehberden seçim Android uygulamasında kullanılabilir	Kontaktauswahl ist in der Android-App verfügbar
+1426	Choose who paid	ادا کرنے والے کو منتخب کریں	Ödeyeni seçin	Wähle, wer bezahlt hat
+1427	Write the name	نام لکھیں	Adı yazın	Gib den Namen ein
+1428	A person with this name already exists in shared expenses	اس نام کا شخص مشترکہ اخراجات میں پہلے سے موجود ہے	Ortak masraflarda bu adda bir kişi zaten var	Eine Person mit diesem Namen gibt es schon bei den geteilten Ausgaben
+1429	Their balance is not zero. Record the settlement first.	ان کا بیلنس صفر نہیں۔ پہلے تصفیہ درج کریں۔	Bakiyesi sıfır değil. Önce ödeşmeyi kaydedin.	Der Saldo ist nicht null. Erfasse zuerst den Ausgleich.
+1430	Choose two different people	دو مختلف افراد منتخب کریں	İki farklı kişi seçin	Wähle zwei verschiedene Personen
+1431	Enter a valid amount	درست رقم درج کریں	Geçerli bir tutar girin	Gib einen gültigen Betrag ein
+1432	The result does not match the amount and exchange rate	نتیجہ رقم اور شرح تبادلہ سے مطابقت نہیں رکھتا	Sonuç, tutar ve döviz kuruyla uyuşmuyor	Das Ergebnis passt nicht zu Betrag und Wechselkurs
+1433	Enter a valid fee percentage	درست کمیشن فیصد درج کریں	Geçerli bir komisyon yüzdesi girin	Gib einen gültigen Gebührenprozentsatz ein
+1434	The fee is larger than the result	کمیشن نتیجے سے زیادہ ہے	Komisyon sonuçtan büyük	Die Gebühr ist größer als das Ergebnis
+1435	Could not find a “Name” column and an amount column in the first row of the file	فائل کی پہلی قطار میں «نام» اور رقم کا کالم نہیں ملا	Dosyanın ilk satırında «Ad» sütunu ve tutar sütunu bulunamadı	In der ersten Zeile der Datei wurde keine Spalte „Name“ und keine Betragsspalte gefunden
+1436	No name	بغیر نام	Ad yok	Kein Name
+1437	Invalid amount	غلط رقم	Geçersiz tutar	Ungültiger Betrag
+1438	Unknown currency	نامعلوم کرنسی	Bilinmeyen para birimi	Unbekannte Währung
+1439	Choose at least one person	کم از کم ایک شخص منتخب کریں	En az bir kişi seçin	Wähle mindestens eine Person
+1440	Duplicate participant	دہرایا گیا شریک	Tekrarlanan katılımcı	Doppelter Teilnehmer
+1441	Enter valid amounts	درست رقوم درج کریں	Geçerli tutarlar girin	Gib gültige Beträge ein
+1442	The amounts do not add up to the expense	رقوم کا مجموعہ خرچ کے برابر نہیں	Tutarların toplamı masrafa eşit değil	Die Beträge ergeben nicht die Ausgabe
+1443	Enter valid percentages	درست فیصد درج کریں	Geçerli yüzdeler girin	Gib gültige Prozente ein
+1444	The percentages do not add up to 100%	فیصد کا مجموعہ 100% نہیں	Yüzdelerin toplamı %100 değil	Die Prozente ergeben nicht 100 %
+1445	The file is not an encrypted backup of this app	یہ فائل اس ایپ کا خفیہ بیک اپ نہیں ہے	Dosya bu uygulamanın şifreli yedeği değil	Die Datei ist keine verschlüsselte Sicherung dieser App
+1446	Wrong password or damaged file	پاس ورڈ غلط ہے یا فائل خراب ہے	Şifre yanlış veya dosya bozuk	Falsches Passwort oder beschädigte Datei
+1447	Unknown entry type	نامعلوم اندراج کی قسم	Bilinmeyen işlem türü	Unbekannte Buchungsart
+1448	Edit a person in expenses	اخراجات میں شخص میں ترمیم	Masraflarda kişiyi düzenleme	Person bei Ausgaben bearbeiten
+1449	Archive a person in expenses	اخراجات میں شخص کو آرکائیو کرنا	Masraflarda kişiyi arşivleme	Person bei Ausgaben archivieren
+1450	Settlement in shared expenses	مشترکہ اخراجات میں تصفیہ	Ortak masraflarda ödeşme	Ausgleich bei geteilten Ausgaben
+1451	Cancel a settlement	تصفیہ منسوخ کرنا	Ödeşmeyi iptal etme	Ausgleich stornieren
+1452	Import from a file	فائل سے درآمد	Dosyadan içe aktarma	Import aus Datei
+1453	Add sample data	نمونہ ڈیٹا شامل کرنا	Örnek veri ekleme	Beispieldaten hinzufügen
+1454	Delete sample data	نمونہ ڈیٹا حذف کرنا	Örnek verileri silme	Beispieldaten löschen
+1455	Undo an operation	عمل واپس لینا	İşlemi geri alma	Vorgang rückgängig machen
+1456	Smart exchange: enter any two of amount, rate and result and the third is calculated, with your recent rates suggested and a warning for unusual rates	ذہین تبادلہ: رقم، ریٹ اور نتیجے میں سے کوئی دو لکھیں تو تیسرا حساب ہو جاتا ہے، حالیہ ریٹس کی تجویز اور غیر معمولی ریٹ پر انتباہ کے ساتھ	Akıllı döviz: tutar, kur ve sonuçtan ikisini yazın, üçüncüsü hesaplansın; son kurlar önerilir ve alışılmadık kurda uyarı verilir	Intelligenter Wechsel: Gib zwei von Betrag, Kurs und Ergebnis ein, der dritte wird berechnet – mit Vorschlägen deiner letzten Kurse und Warnung bei ungewöhnlichen Kursen
+1457	Fee and rounding of the result, and exchange profits by average cost for each currency	کمیشن اور نتیجے کی راؤنڈنگ، اور ہر کرنسی کی اوسط لاگت سے تبادلے کا منافع	Komisyon ve sonucun yuvarlanması, her para birimi için ortalama maliyetle döviz kârı	Gebühr und Rundung des Ergebnisses sowie Wechselgewinne nach Durchschnittskosten je Währung
+1458	Shared expenses: add more than one person and split each expense equally or by amounts or percentages, with each person's share and what they still owe	مشترکہ اخراجات: ایک سے زیادہ افراد شامل کریں اور ہر خرچ برابر، رقوم یا فیصد سے تقسیم کریں، ہر شخص کے حصے اور باقی کے ساتھ	Ortak masraflar: birden fazla kişi ekleyin ve her masrafı eşit, tutar veya yüzde ile bölün; her kişinin payı ve kalan borcu görünür	Geteilte Ausgaben: Füge mehrere Personen hinzu und teile jede Ausgabe gleichmäßig, nach Beträgen oder Prozenten – mit Anteil und Restschuld jeder Person
+1459	A simpler customer page: one balance card, two buttons for the main entries, and one list with filters: open, overdue and paid	آسان گاہک صفحہ: ایک بیلنس کارڈ، اہم اندراجات کے لیے دو بٹن، اور فلٹر کے ساتھ ایک فہرست: کھلے، تاخیر شدہ اور ادا شدہ	Daha sade müşteri sayfası: tek bakiye kartı, ana işlemler için iki düğme ve filtreli tek liste: açık, gecikmiş ve ödenmiş	Einfachere Kundenseite: eine Saldokarte, zwei Tasten für die wichtigsten Buchungen und eine Liste mit Filtern: offen, überfällig und bezahlt
+1460	A lighter home screen: one alert at a time, an overdue strip, and a tabbed list	ہلکی ہوم اسکرین: ایک وقت میں ایک انتباہ، تاخیر شدہ پٹی، اور ٹیبز والی فہرست	Daha hafif ana ekran: aynı anda tek uyarı, gecikme şeridi ve sekmeli liste	Leichtere Startseite: immer nur ein Hinweis, eine Leiste für Überfälliges und eine Liste mit Reitern
+1461	Shop logo and address on statements and receipts, amount in words, a “Paid in full” stamp, debt notices, and sending receipts as PDF	بیانات اور رسیدوں پر دکان کا لوگو اور پتہ، رقم الفاظ میں، «مکمل ادا» کی مہر، قرض کا نوٹس، اور رسید PDF میں بھیجنا	Ekstre ve makbuzlarda dükkan logosu ve adresi, yazıyla tutar, «Tamamen ödendi» damgası, borç bildirimi ve makbuzu PDF olarak gönderme	Logo und Adresse auf Auszügen und Belegen, Betrag in Worten, Stempel „Vollständig bezahlt“, Schuldmitteilungen und Belege als PDF senden
+1462	Import customers and their balances from an Excel or CSV file	Excel یا CSV فائل سے گاہک اور ان کے بیلنس درآمد کریں	Müşterileri ve bakiyelerini Excel veya CSV dosyasından içe aktarın	Kunden und ihre Salden aus einer Excel- oder CSV-Datei importieren
+1463	The log in one screen: operations, edits and deleted items	لاگ ایک اسکرین میں: عملیات، ترامیم اور حذف شدہ	Kayıt tek ekranda: işlemler, düzenlemeler ve silinenler	Das Protokoll auf einem Bildschirm: Vorgänge, Änderungen und Gelöschtes
+1464	A reminder for every installment, and a reminder to back up outside the phone every 14 days	ہر قسط کی یاد دہانی، اور ہر 14 دن فون سے باہر بیک اپ کی یاد دہانی	Her taksit için hatırlatma ve her 14 günde bir telefon dışına yedek alma hatırlatması	Eine Erinnerung für jede Rate und alle 14 Tage eine Erinnerung an eine Sicherung außerhalb des Handys
+1465	A calmer new look with colours close to the icon, and an easy start with removable sample data	آئیکن کے قریب رنگوں کے ساتھ پرسکون نئی شکل، اور قابلِ حذف نمونہ ڈیٹا کے ساتھ آسان آغاز	Simgeye yakın renklerle daha sakin yeni görünüm ve silinebilir örnek verilerle kolay başlangıç	Ein ruhigeres neues Aussehen in Farben nahe am Symbol und ein leichter Start mit löschbaren Beispieldaten
+1466	Lock with a PIN or fingerprint, and a log of every addition, edit and deletion	پن یا فنگر پرنٹ سے لاک، اور ہر اضافے، ترمیم اور حذف کا ریکارڈ	PIN veya parmak iziyle kilit ve her ekleme, düzenleme ve silmenin kaydı	Sperre per PIN oder Fingerabdruck und ein Protokoll jeder Ergänzung, Änderung und Löschung
+1467	The app works fully without internet. The connection is used only when you ask: sharing a statement or message via WhatsApp, saving a file to Google Drive, uploading a backup to your own Google Drive account if you enable that feature, showing the map to set a customer address (map images load from OpenStreetMap), or checking for updates via Google Play.	ایپ انٹرنیٹ کے بغیر مکمل کام کرتی ہے۔ کنکشن صرف آپ کی درخواست پر استعمال ہوتا ہے: واٹس ایپ سے بیان یا پیغام بھیجنا، Google Drive میں فائل محفوظ کرنا، اگر آپ یہ سہولت فعال کریں تو اپنے Google Drive اکاؤنٹ میں بیک اپ اپ لوڈ کرنا، گاہک کا پتہ مقرر کرنے کے لیے نقشہ دکھانا (نقشے کی تصاویر OpenStreetMap سے لوڈ ہوتی ہیں)، یا Google Play سے اپ ڈیٹ چیک کرنا۔	Uygulama internetsiz tamamen çalışır. Bağlantı yalnızca siz istediğinizde kullanılır: WhatsApp ile ekstre veya mesaj paylaşmak, Google Drive'a dosya kaydetmek, bu özelliği açarsanız kendi Google Drive hesabınıza yedek yüklemek, müşteri adresini belirlemek için haritayı göstermek (harita görüntüleri OpenStreetMap'ten yüklenir) ya da Google Play'den güncelleme denetlemek.	Die App funktioniert komplett offline. Internet wird nur auf deinen Wunsch genutzt: Auszug oder Nachricht per WhatsApp, Datei in Google Drive speichern, Sicherung in dein eigenes Google-Drive-Konto hochladen (wenn du das aktivierst), die Karte zum Festlegen einer Kundenadresse anzeigen (Kartenbilder werden von OpenStreetMap geladen) oder Updates über Google Play prüfen.
+1468	Camera: to photograph receipts and documents and attach them to entries. Notifications: to remind you of due debts. Fingerprint or face: to open the app if you enable it. File picker: to attach documents and save statements and backups where you choose. Contacts: the app does not ask for permission to read them; when you pick a person, it receives only that name and number. Location: requested only when you tap “My location” to set a customer or supplier address on the map; the address is stored on your phone only and is never sent to us. No permission is used for anything else.	کیمرہ: رسیدوں اور دستاویزات کی تصویر لے کر اندراجات سے منسلک کرنے کے لیے۔ اطلاعات: واجب الادا قرضوں کی یاد دہانی کے لیے۔ فنگر پرنٹ یا چہرہ: اگر آپ فعال کریں تو ایپ کھولنے کے لیے۔ فائلوں کا انتخاب: دستاویزات منسلک کرنے اور بیانات و بیک اپ اپنی منتخب جگہ محفوظ کرنے کے لیے۔ رابطے: ایپ انہیں پڑھنے کی اجازت نہیں مانگتی؛ جب آپ کسی شخص کو منتخب کرتے ہیں تو صرف اس کا نام اور نمبر ملتا ہے۔ مقام: صرف اس وقت مانگا جاتا ہے جب آپ نقشے پر گاہک یا سپلائر کا پتہ مقرر کرنے کے لیے «میرا مقام» دبائیں؛ پتہ صرف آپ کے فون پر محفوظ ہوتا ہے اور ہمیں کبھی نہیں بھیجا جاتا۔ کوئی اجازت کسی اور کام کے لیے استعمال نہیں ہوتی۔	Kamera: makbuz ve belgeleri çekip işlemlere eklemek için. Bildirimler: vadesi gelen borçları hatırlatmak için. Parmak izi veya yüz: etkinleştirirseniz uygulamayı açmak için. Dosya seçimi: belge eklemek, ekstre ve yedekleri seçtiğiniz yere kaydetmek için. Rehber: uygulama rehberi okuma izni istemez; bir kişi seçtiğinizde yalnızca o kişinin adı ve numarası alınır. Konum: yalnızca haritada müşteri veya tedarikçi adresini belirlemek için «Konumum» düğmesine bastığınızda istenir; adres yalnızca telefonunuzda saklanır ve bize asla gönderilmez. Hiçbir izin başka amaçla kullanılmaz.	Kamera: um Belege und Dokumente zu fotografieren und Buchungen anzuhängen. Benachrichtigungen: zur Erinnerung an fällige Schulden. Fingerabdruck oder Gesicht: zum Öffnen der App, wenn aktiviert. Dateiauswahl: zum Anhängen von Dokumenten und Speichern von Auszügen und Sicherungen am gewählten Ort. Kontakte: Die App fragt keine Leseberechtigung an; wenn du eine Person auswählst, erhält sie nur deren Namen und Nummer. Standort: wird nur abgefragt, wenn du „Mein Standort“ tippst, um die Adresse eines Kunden oder Lieferanten auf der Karte festzulegen; die Adresse wird nur auf deinem Handy gespeichert und nie an uns gesendet. Keine Berechtigung wird für etwas anderes genutzt.

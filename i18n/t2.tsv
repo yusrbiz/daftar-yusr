@@ -1,0 +1,220 @@
+220	Pay in another currency	دوسری کرنسی میں ادائیگی	Başka para biriminde ödeme	In anderer Währung zahlen
+221	Country (for WhatsApp numbers)	ملک (واٹس ایپ نمبروں کے لیے)	Ülke (WhatsApp numaraları için)	Land (für WhatsApp-Nummern)
+222	Debts	قرضے	Borçlar	Schulden
+223	New debts and payments, separated from opening balances and settlements	نئے قرضے اور ادائیگیاں، ابتدائی بیلنس اور تصفیوں سے الگ	Açılış ve mahsuplardan ayrı yeni borçlar ve ödemeler	Neue Schulden und Zahlungen, getrennt von Anfangssalden und Ausgleichen
+224	Overdue debts	تاخیر شدہ قرضے	Vadesi geçmiş borçlar	Überfällige Schulden
+225	Overdue debts and what remains of them	تاخیر شدہ قرضے اور ان کا بقایا	Vadesi geçmiş borçlar ve kalanları	Überfällige Schulden und Restbeträge
+226	Debts only	صرف قرضے	Yalnızca borçlar	Nur Schulden
+227	Balances, overdue, period activity, expenses	بیلنس، تاخیر، مدت کی سرگرمی، اخراجات	Bakiyeler, gecikenler, dönem hareketi, giderler	Salden, Überfälliges, Bewegungen, Ausgaben
+228	Home	ہوم	Ana sayfa	Start
+229	Message	پیغام	Mesaj	Nachricht
+230	Balance	بیلنس	Bakiye	Saldo
+231	Current balance	موجودہ بیلنس	Güncel bakiye	Aktueller Saldo
+232	Current balance today	آج کا موجودہ بیلنس	Bugünkü bakiye	Saldo heute
+233	Balance after saving	محفوظ کرنے کے بعد بیلنس	Kaydettikten sonra bakiye	Saldo nach dem Speichern
+234	Balance at the end of the period	مدت کے اختتام پر بیلنس	Dönem sonu bakiyesi	Saldo am Ende des Zeitraums
+235	Balance settled	بیلنس صاف	Bakiye kapalı	Saldo ausgeglichen
+236	Number	نمبر	Numara	Nummer
+237	Reference number	حوالہ نمبر	Referans numarası	Referenznummer
+238	This number belongs to another person	یہ نمبر کسی اور شخص کا ہے	Bu numara başka bir kişiye kayıtlı	Diese Nummer gehört einer anderen Person
+239	PIN (4 to 8 digits)	کوڈ (4 سے 8 ہندسے)	Şifre (4-8 rakam)	PIN (4 bis 8 Ziffern)
+240	Current PIN	موجودہ کوڈ	Mevcut şifre	Aktuelle PIN
+241	Incorrect PIN	غلط کوڈ	Şifre yanlış	Falsche PIN
+242	The PIN must be 4 to 8 digits	کوڈ 4 سے 8 ہندسوں کا ہو	Şifre 4-8 rakam olmalı	Die PIN muss 4 bis 8 Ziffern haben
+243	The PINs do not match	کوڈ ایک جیسے نہیں	Şifreler eşleşmiyor	Die PINs stimmen nicht überein
+244	Salaries	تنخواہیں	Maaşlar	Gehälter
+245	Reason	وجہ	Neden	Grund
+246	Saudi Arabia	سعودی عرب	Suudi Arabistan	Saudi-Arabien
+247	Sudan	سوڈان	Sudan	Sudan
+248	Person not found	شخص نہیں ملا	Kişi bulunamadı	Person nicht gefunden
+249	Month	مہینہ	Ay	Monat
+250	Previous month	پچھلا مہینہ	Geçen ay	Vormonat
+251	Images, PDF, Word, Excel, text files — up to 20 MB per file	تصاویر، PDF، Word، Excel، ٹیکسٹ فائلیں — فی فائل 20 MB تک	Görseller, PDF, Word, Excel, metin dosyaları — dosya başına 20 MB'a kadar	Bilder, PDF, Word, Excel, Textdateien — bis 20 MB pro Datei
+252	Maintenance	مرمت	Bakım	Wartung
+253	Iraq	عراق	Irak	Irak
+254	Currencies	کرنسیاں	Para birimleri	Währungen
+255	Available currencies and their symbols	دستیاب کرنسیاں اور ان کے نشانات	Mevcut para birimleri ve sembolleri	Verfügbare Währungen und Symbole
+256	Currency	کرنسی	Para birimi	Währung
+257	Main currency	بنیادی کرنسی	Ana para birimi	Hauptwährung
+258	Second currency (optional)	دوسری کرنسی (اختیاری)	İkinci para birimi (isteğe bağlı)	Zweite Währung (optional)
+259	Item not found	چیز نہیں ملی	Kayıt bulunamadı	Eintrag nicht gefunden
+260	Unlock with fingerprint or face	فنگر پرنٹ یا چہرے سے کھولیں	Parmak izi veya yüzle aç	Mit Fingerabdruck oder Gesicht entsperren
+261	Period	مدت	Dönem	Zeitraum
+262	Cash received and paid are counted in the actual payment currency, even when settling a debt in another currency.	وصولی اور ادائیگی اصل ادائیگی کی کرنسی میں شمار ہوتی ہیں، چاہے قرض دوسری کرنسی میں تصفیہ ہو۔	Tahsilat ve ödemeler, borç başka para biriminde kapatılsa bile fiili ödeme para biriminde sayılır.	Einnahmen und Zahlungen zählen in der tatsächlichen Zahlungswährung, auch wenn eine Schuld in anderer Währung ausgeglichen wird.
+263	Auto-lock after leaving the app	ایپ سے نکلنے کے بعد خودکار لاک	Uygulamadan çıkınca otomatik kilit	Automatische Sperre nach Verlassen
+264	Lock is off	لاک بند ہے	Kilit kapalı	Sperre aus
+265	Lock is on	لاک فعال ہے	Kilit açık	Sperre an
+266	Lock and security	لاک اور سیکیورٹی	Kilit ve güvenlik	Sperre und Sicherheit
+267	Camera: to photograph receipts and documents and attach them to entries. Notifications: to remind you of due debts. Fingerprint or face: to open the app if you enable it. File picker: to attach documents and save statements and backups where you choose. Contacts: the app does not ask for permission to read them; when you pick a person, it receives only that name and number. No permission is used for anything else.	کیمرہ: رسیدوں اور دستاویزات کی تصویر لے کر اندراجات سے منسلک کرنے کے لیے۔ اطلاعات: واجب الادا قرضوں کی یاد دہانی کے لیے۔ فنگر پرنٹ یا چہرہ: اگر آپ فعال کریں تو ایپ کھولنے کے لیے۔ فائلوں کا انتخاب: دستاویزات منسلک کرنے اور بیانات و بیک اپ اپنی منتخب جگہ محفوظ کرنے کے لیے۔ رابطے: ایپ انہیں پڑھنے کی اجازت نہیں مانگتی؛ جب آپ کسی شخص کو منتخب کرتے ہیں تو صرف اس کا نام اور نمبر ملتا ہے۔ کوئی اجازت کسی اور کام کے لیے استعمال نہیں ہوتی۔	Kamera: makbuz ve belgeleri çekip işlemlere eklemek için. Bildirimler: vadesi gelen borçları hatırlatmak için. Parmak izi veya yüz: etkinleştirirseniz uygulamayı açmak için. Dosya seçimi: belge eklemek, ekstre ve yedekleri seçtiğiniz yere kaydetmek için. Rehber: uygulama rehberi okuma izni istemez; bir kişi seçtiğinizde yalnızca o kişinin adı ve numarası alınır. Hiçbir izin başka amaçla kullanılmaz.	Kamera: um Belege und Dokumente zu fotografieren und Buchungen anzuhängen. Benachrichtigungen: zur Erinnerung an fällige Schulden. Fingerabdruck oder Gesicht: zum Öffnen der App, wenn aktiviert. Dateiauswahl: zum Anhängen von Dokumenten und Speichern von Auszügen und Sicherungen am gewählten Ort. Kontakte: Die App fragt keine Leseberechtigung an; wenn du eine Person auswählst, erhält sie nur deren Namen und Nummer. Keine Berechtigung wird für etwas anderes genutzt.
+268	All	سب	Tümü	Alle
+269	Words in brackets are replaced automatically	قوسین میں الفاظ خود بخود بدل جاتے ہیں	Köşeli parantezdeki kelimeler otomatik değiştirilir	Wörter in Klammern werden automatisch ersetzt
+270	The passwords do not match	پاس ورڈ ایک جیسے نہیں	Parolalar eşleşmiyor	Die Passwörter stimmen nicht überein
+271	Electricity	بجلی	Elektrik	Strom
+272	Kuwait	کویت	Kuveyt	Kuwait
+273	Language	زبان	Dil	Sprache
+274	Old pound	پرانا پاؤنڈ	Eski lira	Altes Pfund
+275	Amount	رقم	Tutar	Betrag
+276	Original amount	اصل رقم	Asıl tutar	Ursprünglicher Betrag
+277	Amount paid	ادا شدہ رقم	Ödenen tutar	Gezahlter Betrag
+278	Amount paid in {cur}	{cur} میں ادا شدہ رقم	{cur} ile ödenen tutar	Gezahlter Betrag in {cur}
+279	The resulting amount is too large	نتیجہ رقم بہت بڑی ہے	Sonuç tutar çok büyük	Der Ergebnisbetrag ist zu groß
+280	Amount in old pounds	پرانے پاؤنڈ میں رقم	Eski lira cinsinden tutar	Betrag in alten Pfund
+281	The amount is too large	رقم بہت بڑی ہے	Tutar çok büyük	Der Betrag ist zu groß
+282	Amount written in old Syrian pounds	رقم پرانے شامی پاؤنڈ میں لکھی ہے	Tutar eski Suriye lirası ile yazıldı	Betrag in alten syrischen Pfund
+283	The amount must be greater than zero	رقم صفر سے زیادہ ہونی چاہیے	Tutar sıfırdan büyük olmalı	Der Betrag muss größer als null sein
+284	Remaining	بقایا	Kalan	Rest
+285	Remaining owed to you	آپ کا بقایا	Kalan alacağınız	Restforderung
+286	What remains of each debt past its due date	ہر واجب الادا تاریخ گزرے قرض کا بقایا	Vadesi geçen her borcun kalanı	Rest jeder überfälligen Schuld
+287	Shop	دکان	Dükkân	Geschäft
+288	Shop, currencies, language, appearance, reminders	دکان، کرنسیاں، زبان، ظاہری شکل، یاد دہانیاں	Dükkân, para birimleri, dil, görünüm, hatırlatıcılar	Geschäft, Währungen, Sprache, Darstellung, Erinnerungen
+289	Attachment not found	منسلکہ نہیں ملا	Ek bulunamadı	Anhang nicht gefunden
+290	Attachments	منسلکات	Ekler	Anhänge
+291	More	مزید	Daha fazla	Mehr
+292	Recipient	وصول کنندہ	Alıcı	Empfänger
+293	Sharing with third parties	تیسرے فریق کے ساتھ اشتراک	Üçüncü taraflarla paylaşım	Weitergabe an Dritte
+294	Expenses	اخراجات	Giderler	Ausgaben
+295	Expenses by category, and attachments (images, PDF and documents)	زمرے کے مطابق اخراجات، اور منسلکات (تصاویر، PDF اور دستاویزات)	Kategorili giderler ve ekler (görsel, PDF ve belgeler)	Ausgaben nach Kategorien und Anhänge (Bilder, PDF, Dokumente)
+296	Expenses by month and category	مہینے اور زمرے کے لحاظ سے اخراجات	Aya ve kategoriye göre giderler	Ausgaben nach Monat und Kategorie
+297	Expense not found	خرچ نہیں ملا	Gider bulunamadı	Ausgabe nicht gefunden
+298	Appearance	ظاہری شکل	Görünüm	Darstellung
+299	Appearance and text size	ظاہری شکل اور متن کا سائز	Görünüm ve yazı boyutu	Darstellung und Schriftgröße
+300	Morocco	مراکش	Fas	Marokko
+301	Note	نوٹ	Not	Notiz
+302	Summary	خلاصہ	Özet	Übersicht
+303	The file is larger than 20 MB	فائل 20 MB سے بڑی ہے	Dosya 20 MB'tan büyük	Die Datei ist größer als 20 MB
+304	The file is damaged: it contains no data	فائل خراب ہے: اس میں ڈیٹا نہیں	Dosya bozuk: veri içermiyor	Datei beschädigt: keine Daten enthalten
+305	The file is incomplete: record counts do not match	فائل نامکمل ہے: ریکارڈ کی تعداد مطابق نہیں	Dosya eksik: kayıt sayıları eşleşmiyor	Datei unvollständig: Anzahl der Einträge stimmt nicht
+306	The file is not on this device. Restore it from a backup.	فائل اس ڈیوائس پر نہیں ہے۔ بیک اپ سے بحال کریں۔	Dosya bu cihazda yok. Yedekten geri yükleyin.	Die Datei ist nicht auf diesem Gerät. Aus einer Sicherung wiederherstellen.
+307	Subject	موضوع	Konu	Betreff
+308	Employees	ملازمین	Çalışanlar	Mitarbeiter
+309	Employees and permissions	ملازمین اور اجازتیں	Çalışanlar ve yetkiler	Mitarbeiter und Berechtigungen
+310	Website	ویب سائٹ	Web sitesi	Webseite
+311	Backup	بیک اپ	Yedekleme	Sicherung
+312	Backup and restore	بیک اپ اور بحالی	Yedekleme ve geri yükleme	Sicherung und Wiederherstellung
+313	Backups inside the phone do not protect you if the phone is lost or broken. Save a copy off the phone (Google Drive or another device) regularly.	فون کے اندر بیک اپ فون گم یا خراب ہونے پر آپ کو محفوظ نہیں رکھتے۔ باقاعدگی سے فون سے باہر (Google Drive یا کسی اور ڈیوائس پر) کاپی محفوظ کریں۔	Telefondaki yedekler telefon kaybolur veya bozulursa sizi korumaz. Düzenli olarak telefon dışına (Google Drive veya başka bir cihaz) yedek kaydedin.	Sicherungen im Telefon schützen nicht bei Verlust oder Defekt. Speichere regelmäßig eine Kopie außerhalb (Google Drive oder anderes Gerät).
+314	Daily backup is automatic: it is created when the app opens and after the first entry of the day, and the last 30 successful backups are kept. Manual backups do not use the daily slots.	روزانہ بیک اپ خودکار ہے: ایپ کھلنے اور دن کے پہلے اندراج کے بعد بنتا ہے، اور آخری 30 کامیاب بیک اپ رکھے جاتے ہیں۔ دستی بیک اپ روزانہ کی جگہیں استعمال نہیں کرتے۔	Günlük yedekleme otomatiktir: uygulama açıldığında ve günün ilk işleminden sonra oluşturulur, son 30 başarılı yedek saklanır. Elle alınan yedekler günlük yerleri kullanmaz.	Die tägliche Sicherung ist automatisch: beim Öffnen der App und nach der ersten Buchung des Tages; die letzten 30 erfolgreichen werden behalten. Manuelle Sicherungen belegen keine Tagesplätze.
+315	Daily backups available	دستیاب روزانہ بیک اپ	Mevcut günlük yedekler	Verfügbare Tagessicherungen
+316	Backups on this phone	اس فون پر بیک اپ	Bu telefondaki yedekler	Sicherungen auf diesem Telefon
+317	Original texts	اصل متن	Orijinal metinler	Originaltexte
+318	Transport	ٹرانسپورٹ	Ulaşım	Transport
+319	Type	قسم	Tür	Art
+320	Phone	فون	Telefon	Telefon
+321	Yemen	یمن	Yemen	Jemen
+322	Today	آج	Bugün	Heute
+323	Pakistan	پاکستان	Pakistan	Pakistan
+324	On date	بتاریخ	Tarihinde	Am
+325	Search	تلاش	Ara	Suchen
+326	No choice: the oldest due debt is paid first	انتخاب نہ ہو تو سب سے پرانا واجب الادا قرض پہلے ادا ہوگا	Seçim yoksa: en eski vadeli borç önce ödenir	Ohne Auswahl: die älteste fällige Schuld zuerst
+327	No number: choose the recipient inside WhatsApp	نمبر نہیں: وصول کنندہ واٹس ایپ میں منتخب کریں	Numara yok: alıcıyı WhatsApp içinde seçin	Keine Nummer: Empfänger in WhatsApp wählen
+328	None — one currency only	کوئی نہیں — صرف ایک کرنسی	Yok — tek para birimi	Keine — nur eine Währung
+329	After 5 wrong attempts input pauses for a while, and the wait grows with each attempt. Your data is kept in the app's protected space on the phone, and exported backups are encrypted.	5 غلط کوششوں کے بعد اندراج کچھ دیر رک جاتا ہے اور ہر کوشش پر وقفہ بڑھتا ہے۔ آپ کا ڈیٹا فون پر ایپ کی محفوظ جگہ میں ہے، اور برآمد شدہ بیک اپ خفیہ ہوتے ہیں۔	5 hatalı denemeden sonra giriş bir süre durur ve her denemede süre uzar. Verileriniz telefonda uygulamanın korumalı alanında tutulur; dışa aktarılan yedekler şifrelidir.	Nach 5 Fehlversuchen wird die Eingabe kurz gesperrt, mit jedem Versuch länger. Deine Daten liegen im geschützten App-Bereich, exportierte Sicherungen sind verschlüsselt.
+330	After the last settlement	آخری تصفیے کے بعد	Son kapanıştan sonra	Nach dem letzten Ausgleich
+331	When overdue	تاخیر کے بعد	Gecikince	Bei Überfälligkeit
+332	Since settlement	تصفیے کے بعد	Kapanıştan beri	Seit Ausgleich
+333	After saving	محفوظ کرنے کے بعد	Kaydettikten sonra	Nach dem Speichern
+334	No activity for	بغیر سرگرمی	Hareketsiz süre	Ohne Bewegung seit
+335	Shop details	دکان کی تفصیلات	Dükkân bilgileri	Geschäftsdaten
+336	Your data is protected	آپ کا ڈیٹا محفوظ ہے	Verileriniz korunur	Deine Daten sind geschützt
+337	Your data is yours. You can delete all of it by removing the app or clearing its data in the phone settings. Keep an exported backup first if you may want to restore it later.	آپ کا ڈیٹا آپ کا ہے۔ ایپ حذف کرکے یا فون کی ترتیبات سے اس کا ڈیٹا صاف کرکے سب حذف کر سکتے ہیں۔ بعد میں بحالی چاہیں تو پہلے برآمد شدہ بیک اپ رکھ لیں۔	Verileriniz size aittir. Uygulamayı silerek veya telefon ayarlarından verilerini temizleyerek hepsini silebilirsiniz. Sonra geri yüklemek isterseniz önce dışa aktarılmış bir yedek saklayın.	Deine Daten gehören dir. Du kannst alles löschen, indem du die App entfernst oder ihre Daten in den Einstellungen löschst. Bewahre vorher eine exportierte Sicherung auf, falls du sie wiederherstellen willst.
+338	Check the number before sending	بھیجنے سے پہلے نمبر چیک کریں	Göndermeden önce numarayı kontrol edin	Nummer vor dem Senden prüfen
+339	Confirm	تصدیق	Onayla	Bestätigen
+340	Confirm payment in a different currency	مختلف کرنسی میں ادائیگی کی تصدیق	Farklı para biriminde ödemeyi onayla	Zahlung in anderer Währung bestätigen
+341	Confirm settlement	تصفیے کی تصدیق	Mahsubu onayla	Ausgleich bestätigen
+342	Confirm enabling fingerprint	فنگر پرنٹ فعال کرنے کی تصدیق	Parmak izini etkinleştirmeyi onayla	Aktivierung des Fingerabdrucks bestätigen
+343	Confirm and save	تصدیق کریں اور محفوظ کریں	Onayla ve kaydet	Bestätigen und speichern
+344	Issue date	اجرا کی تاریخ	Düzenleme tarihi	Ausstellungsdatum
+345	Due date (optional)	واجب الادا تاریخ (اختیاری)	Vade tarihi (isteğe bağlı)	Fälligkeitsdatum (optional)
+346	The entry date is invalid	اندراج کی تاریخ غلط ہے	İşlem tarihi geçersiz	Das Buchungsdatum ist ungültig
+347	The entry date falls in a closed period for this account. Ask the shop owner to record it.	اندراج کی تاریخ اس اکاؤنٹ کی بند مدت میں ہے۔ دکان کے مالک سے درج کروائیں۔	İşlem tarihi bu hesabın kapalı dönemine denk geliyor. Dükkân sahibinden kaydetmesini isteyin.	Das Datum liegt in einem abgeschlossenen Zeitraum. Bitte den Inhaber, sie zu erfassen.
+348	Transaction date	لین دین کی تاریخ	İşlem tarihi	Vorgangsdatum
+349	Transaction date and time	لین دین کی تاریخ اور وقت	İşlem tarihi ve saati	Datum und Uhrzeit des Vorgangs
+350	Backup date	بیک اپ کی تاریخ	Yedek tarihi	Datum der Sicherung
+351	This entry's date is before the account's last settlement. This will be noted in the change log. Write the reason:	اس اندراج کی تاریخ اکاؤنٹ کے آخری تصفیے سے پہلے کی ہے۔ یہ تبدیلیوں کے ریکارڈ میں درج ہوگا۔ وجہ لکھیں:	Bu işlemin tarihi hesabın son kapanışından önce. Bu durum değişiklik kaydına yazılacak. Nedeni yazın:	Das Datum liegt vor dem letzten Ausgleich. Dies wird im Änderungsprotokoll vermerkt. Grund eingeben:
+352	The original stays in the log marked "corrected"	اصل ریکارڈ میں «درست کردہ» نشان کے ساتھ رہتا ہے	Asıl kayıt "düzeltildi" işaretiyle kalır	Das Original bleibt als „korrigiert“ im Protokoll
+353	Their earlier actions stay recorded under their name.	ان کی سابقہ کارروائیاں ان کے نام سے درج رہیں گی۔	Önceki işlemleri onun adıyla kayıtlı kalır.	Frühere Vorgänge bleiben unter seinem Namen erfasst.
+354	Update	اپ ڈیٹ	Güncelle	Aktualisieren
+355	Update now	ابھی اپ ڈیٹ کریں	Şimdi güncelle	Jetzt aktualisieren
+356	Warning: {n} balances do not match the backup	انتباہ: {n} بیلنس بیک اپ سے مطابق نہیں	Uyarı: {n} bakiye yedekle eşleşmiyor	Warnung: {n} Salden stimmen nicht mit der Sicherung überein
+357	Currency conversion is available for payments only	کرنسی تبدیلی صرف ادائیگیوں کے لیے ہے	Döviz çevirme yalnızca ödemeler için	Umrechnung nur für Zahlungen
+358	Skip for now	ابھی چھوڑیں	Şimdilik atla	Jetzt überspringen
+359	Debt reminder	قرض کی یاد دہانی	Borç hatırlatma	Schuldenerinnerung
+360	Reminder of due debts	واجب الادا قرضوں کی یاد دہانی	Vadesi gelen borç hatırlatması	Erinnerung an fällige Schulden
+361	Sort	ترتیب	Sırala	Sortieren
+362	Sort the list	فہرست ترتیب دیں	Listeyi sırala	Liste sortieren
+363	Turkey	ترکی	Türkiye	Türkei
+364	Recording entries only	صرف اندراج	Yalnızca işlem kaydı	Nur Buchungen erfassen
+365	Sign out of the employee account	ملازم اکاؤنٹ سے باہر نکلیں	Çalışan hesabından çıkış	Vom Mitarbeiterkonto abmelden
+366	Recording expenses	اخراجات کا اندراج	Gider kaydı	Ausgaben erfassen
+367	Entry recorded	اندراج درج ہوا	İşlem kaydı	Buchung erfasst
+368	Entry recorded in a closed period	بند مدت میں اندراج درج ہوا	Kapalı dönemde işlem kaydı	Buchung in abgeschlossenem Zeitraum
+369	Record a debt or payment and attach a document	قرض یا ادائیگی درج کریں اور دستاویز منسلک کریں	Borç veya ödeme kaydet ve belge ekle	Schuld oder Zahlung erfassen und Beleg anhängen
+370	Expense recorded	خرچ درج ہوا	Gider kaydı	Ausgabe erfasst
+371	Record a settlement point	تصفیہ پوائنٹ درج کریں	Kapanış noktası kaydet	Ausgleichspunkt erfassen
+372	Pay a specific debt (optional)	مخصوص قرض ادا کریں (اختیاری)	Belirli bir borcu öde (isteğe bağlı)	Bestimmte Schuld begleichen (optional)
+373	Settlement	تصفیہ	Mahsup	Ausgleich
+374	Other settlement	دیگر تصفیہ	Diğer mahsup	Sonstiger Ausgleich
+375	Settle a debt in	قرض کا تصفیہ اس کرنسی میں	Borcu şu para biriminde kapat	Schuld begleichen in
+376	Settling one currency does not fully clear the account; the other currency's balance stays visible.	ایک کرنسی کا تصفیہ پورے اکاؤنٹ کو صاف نہیں کرتا؛ دوسری کرنسی کا بیلنس نظر آتا رہے گا۔	Tek para biriminin kapatılması hesabı tamamen kapatmaz; diğer para biriminin bakiyesi görünür kalır.	Ein Ausgleich in einer Währung schließt das Konto nicht ganz; der Saldo der anderen Währung bleibt sichtbar.
+377	Settle and close the account	اکاؤنٹ کا تصفیہ اور بندش	Hesabı kapat ve mahsup et	Konto ausgleichen und schließen
+378	Account settled and closed	اکاؤنٹ کا تصفیہ اور بندش	Hesap mahsubu ve kapanışı	Kontoausgleich und Abschluss
+379	Correct	درست کریں	Düzelt	Korrigieren
+380	Correct the entry	اندراج درست کریں	İşlemi düzelt	Buchung korrigieren
+381	Correct entry no. {ref}	اندراج نمبر {ref} درست کریں	{ref} numaralı işlemi düzelt	Buchung Nr. {ref} korrigieren
+382	Entry corrected	اندراج درست کیا گیا	İşlem düzeltmesi	Buchung korrigiert
+383	Entry corrected in a closed period	بند مدت میں اندراج درست کیا گیا	Kapalı dönemde işlem düzeltmesi	Korrektur in abgeschlossenem Zeitraum
+384	Correction of entry no. {ref}	اندراج نمبر {ref} کی درستی	{ref} numaralı işlemin düzeltmesi	Korrektur der Buchung Nr. {ref}
+385	Correct expense	خرچ درست کریں	Gideri düzelt	Ausgabe korrigieren
+386	Statements and reports are issued in the chosen app language.	بیانات اور رپورٹس ایپ کی منتخب زبان میں جاری ہوتی ہیں۔	Ekstre ve raporlar seçilen uygulama dilinde oluşturulur.	Auszüge und Berichte werden in der gewählten App-Sprache erstellt.
+387	Export	برآمد	Dışa aktar	Exportieren
+388	Export Excel	Excel برآمد کریں	Excel'e aktar	Excel exportieren
+389	Export report	رپورٹ برآمد کریں	Raporu dışa aktar	Bericht exportieren
+390	Export expenses	اخراجات برآمد کریں	Giderleri dışa aktar	Ausgaben exportieren
+391	Backup exported	بیک اپ برآمد ہوا	Yedek dışa aktarıldı	Sicherung exportiert
+392	Shrink captured photos	لی گئی تصاویر چھوٹی کریں	Çekilen fotoğrafları küçült	Aufgenommene Fotos verkleinern
+393	Clear the account	اکاؤنٹ صاف کریں	Hesabı sıfırla	Konto ausgleichen
+394	New category	نیا زمرہ	Yeni kategori	Neue Kategorie
+395	Expense categories	اخراجات کے زمرے	Gider kategorileri	Ausgabenkategorien
+396	Camera	کیمرہ	Fotoğraf çek	Kamera
+397	Developed by	تیار کردہ	Geliştiren	Entwickelt von
+398	Edit	ترمیم	Düzenle	Bearbeiten
+399	Security settings changed	سیکیورٹی ترتیبات میں ترمیم	Güvenlik ayarları değiştirildi	Sicherheitseinstellungen geändert
+400	Settings changed	ترتیبات میں ترمیم	Ayarlar değiştirildi	Einstellungen geändert
+401	Edit details	تفصیلات میں ترمیم	Bilgileri düzenle	Daten bearbeiten
+402	Edit person details	شخص کی تفصیلات میں ترمیم	Kişi bilgilerini düzenle	Personendaten bearbeiten
+403	Shop details changed	دکان کی تفصیلات میں ترمیم	Dükkân bilgileri değiştirildi	Geschäftsdaten geändert
+404	Person details changed	شخص کی تفصیلات میں ترمیم	Kişi bilgileri değiştirildi	Personendaten geändert
+405	Category changed	زمرے میں ترمیم	Kategori değiştirildi	Kategorie geändert
+406	Edit employee	ملازم میں ترمیم	Çalışanı düzenle	Mitarbeiter bearbeiten
+407	Could not reach Google Play. Check the internet, or that the app was installed from the store.	Google Play سے رابطہ نہیں ہوسکا۔ انٹرنیٹ چیک کریں، یا دیکھیں کہ ایپ اسٹور سے انسٹال ہے۔	Google Play'e ulaşılamadı. İnterneti veya uygulamanın mağazadan yüklendiğini kontrol edin.	Google Play nicht erreichbar. Prüfe das Internet oder ob die App aus dem Store installiert ist.
+408	Could not save the file {name} on the phone	فائل {name} فون پر محفوظ نہیں ہوسکی	{name} dosyası telefona kaydedilemedi	Datei {name} konnte nicht gespeichert werden
+409	Could not open the database	ڈیٹا بیس نہیں کھل سکا	Veritabanı açılamadı	Datenbank konnte nicht geöffnet werden
+410	Change	تبدیل کریں	Değiştir	Ändern
+411	Change PIN	کوڈ تبدیل کریں	Şifreyi değiştir	PIN ändern
+412	Currencies changed	کرنسیاں تبدیل ہوئیں	Para birimleri değiştirildi	Währungen geändert
+413	Change folder	فولڈر تبدیل کریں	Klasörü değiştir	Ordner ändern
+414	Lock PIN changed	لاک کوڈ تبدیل ہوا	Kilit şifresi değiştirildi	Sperr-PIN geändert
+415	Expense report	اخراجات کی رپورٹ	Gider raporu	Ausgabenbericht
+416	Automatic	خودکار	Otomatik	Automatisch
+417	Automatic — oldest due first	خودکار — سب سے پرانا واجب الادا پہلے	Otomatik — en eski vade önce	Automatisch — älteste Fälligkeit zuerst
+418	A hint to help you remember it (optional)	یاد رکھنے میں مدد کے لیے اشارہ (اختیاری)	Hatırlamanıza yardımcı ipucu (isteğe bağlı)	Hinweis zur Erinnerung (optional)
+419	Done	ہوگیا	Tamam	Fertig
+420	Restored: {n} entries	بحال ہوا: {n} اندراجات	Geri yüklendi: {n} işlem	Wiederhergestellt: {n} Buchungen
+421	Saved	محفوظ ہوگیا	Kaydedildi	Gespeichert
+422	Saved on the device · No. {ref}	ڈیوائس پر محفوظ · نمبر {ref}	Cihaza kaydedildi · No. {ref}	Auf dem Gerät gespeichert · Nr. {ref}
+423	The update has been downloaded. Restart to apply it.	اپ ڈیٹ ڈاؤن لوڈ ہوگئی۔ لاگو کرنے کے لیے دوبارہ شروع کریں۔	Güncelleme indirildi. Uygulamak için yeniden başlatın.	Das Update wurde geladen. Zum Anwenden neu starten.
+424	Update downloaded, restart to apply it	اپ ڈیٹ ڈاؤن لوڈ ہوگئی، لاگو کرنے کے لیے دوبارہ شروع کریں	Güncelleme indirildi, uygulamak için yeniden başlatın	Update geladen, zum Anwenden neu starten
+425	Changes saved	تبدیلیاں محفوظ ہوگئیں	Değişiklikler kaydedildi	Änderungen gespeichert
+426	Opening balance saved	ابتدائی بیلنس محفوظ ہوگیا	Açılış bakiyesi kaydedildi	Anfangssaldo gespeichert
+427	PIN saved	کوڈ محفوظ ہوگیا	Şifre kaydedildi	PIN gespeichert
+428	Currencies saved	کرنسیاں محفوظ ہوگئیں	Para birimleri kaydedildi	Währungen gespeichert
+429	Statement saved on the phone	بیان فون پر محفوظ ہوگیا	Ekstre telefona kaydedildi	Auszug auf dem Telefon gespeichert
+430	Expense saved	خرچ محفوظ ہوگیا	Gider kaydedildi	Ausgabe gespeichert
+431	File saved	فائل محفوظ ہوگئی	Dosya kaydedildi	Datei gespeichert
+432	{name} added	{name} شامل ہوگیا	{name} eklendi	{name} hinzugefügt
+433	Archived	آرکائیو ہوگیا	Arşivlendi	Archiviert
+434	Settled	تصفیہ ہوگیا	Mahsup edildi	Ausgeglichen
+435	Settled and settlement point recorded	تصفیہ ہوگیا اور تصفیہ پوائنٹ درج ہوا	Mahsup edildi ve kapanış noktası kaydedildi	Ausgeglichen und Ausgleichspunkt erfasst
+436	Waiver of part of the debt	قرض کے کچھ حصے کی معافی	Borcun bir kısmından feragat	Teilverzicht auf die Schuld
+437	Note: {n} attachments are missing from the phone and were not included	انتباہ: {n} منسلکات فون پر موجود نہیں اور شامل نہیں ہوئے	Not: {n} ek telefonda yok ve dahil edilmedi	Hinweis: {n} Anhänge fehlen auf dem Telefon und wurden nicht aufgenommen
+438	Note: the entry is in a closed period, and this will be recorded.	انتباہ: اندراج بند مدت میں ہے، اور یہ درج ہوگا۔	Not: işlem kapalı dönemde, bu kaydedilecek.	Hinweis: Die Buchung liegt in einem abgeschlossenen Zeitraum; dies wird erfasst.
+439	Note: this is a filtered statement, not a full statement	انتباہ: یہ فلٹر شدہ بیان ہے، مکمل بیان نہیں	Not: bu filtrelenmiş bir ekstredir, tam ekstre değildir	Hinweis: gefilterter Auszug, kein vollständiger Auszug

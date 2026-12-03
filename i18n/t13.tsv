@@ -1,0 +1,28 @@
+1476	Ahmad	احمد	Ahmet	Ahmad
+1477	Payment 50 from {name}	Payment 50 from {name}	Payment 50 from {name}	Payment 50 from {name}
+1478	{name} owes 200 for sugar	{name} owes 200 for sugar	{name} owes 200 for sugar	{name} owes 200 for sugar
+1479	Paid {name} 1000	Paid {name} 1000	Paid {name} 1000	Paid {name} 1000
+1480	Expense electricity 150 yesterday	Expense electricity 150 yesterday	Expense electricity 150 yesterday	Expense electricity 150 yesterday
+1481	No amount found in the sentence. Write it in digits.	جملے میں رقم نہیں ملی۔ اسے ہندسوں میں لکھیں۔	Cümlede tutar bulunamadı. Rakamla yazın.	Kein Betrag im Satz gefunden. Schreib ihn in Ziffern.
+1482	Choose the transaction type.	لین دین کی قسم منتخب کریں۔	İşlem türünü seçin.	Wähle die Art des Vorgangs.
+1483	Choose the person.	شخص منتخب کریں۔	Kişiyi seçin.	Wähle die Person.
+1484	You don't have permission to record this type.	آپ کو اس قسم کو درج کرنے کی اجازت نہیں۔	Bu türü kaydetme yetkiniz yok.	Du darfst diese Art nicht erfassen.
+1485	Expense saved · No. {ref}	خرچ محفوظ ہو گیا · نمبر {ref}	Gider kaydedildi · No. {ref}	Ausgabe gespeichert · Nr. {ref}
+1486	Record by sentence	جملے سے درج کریں	Cümleyle kaydet	Per Satz erfassen
+1487	Example: Payment 50 from {name}	مثال: Payment 50 from {name}	Örnek: Payment 50 from {name}	Beispiel: Payment 50 from {name}
+1488	Write it as you'd say it: type, amount and name. You can dictate with your keyboard's microphone.	جیسے بولتے ہیں ویسے لکھیں: قسم، رقم اور نام۔ کی بورڈ کے مائیکروفون سے بول کر بھی لکھ سکتے ہیں۔	Konuşur gibi yazın: tür, tutar ve isim. Klavyenin mikrofonuyla sesle de yazabilirsiniz.	Schreib es, wie du es sagen würdest: Art, Betrag und Name. Du kannst auch über das Mikrofon der Tastatur diktieren.
+1489	Sentence entry currently understands Arabic and English.	جملے سے اندراج فی الحال عربی اور انگریزی سمجھتا ہے۔	Cümleyle kayıt şu an Arapça ve İngilizceyi anlıyor.	Die Satzerfassung versteht derzeit Arabisch und Englisch.
+1490	Try an example	کوئی مثال آزمائیں	Bir örnek deneyin	Probier ein Beispiel
+1491	Here's what I understood	میں نے یہ سمجھا	Şöyle anladım	So habe ich es verstanden
+1492	Please check	تصدیق کریں	Kontrol edin	Bitte prüfen
+1493	Amount?	رقم؟	Tutar?	Betrag?
+1494	The sentence has more than one number; check the amount.	جملے میں ایک سے زیادہ عدد ہیں؛ رقم کی تصدیق کریں۔	Cümlede birden fazla sayı var; tutarı kontrol edin.	Der Satz enthält mehrere Zahlen; prüfe den Betrag.
+1495	Balance now	موجودہ بیلنس	Şu anki bakiye	Saldo jetzt
+1496	New person: {name}	نیا شخص: {name}	Yeni kişi: {name}	Neue Person: {name}
+1497	Will be added on save as	محفوظ کرتے وقت شامل ہوگا بطور	Kaydederken şu olarak eklenecek:	Wird beim Speichern angelegt als
+1498	Someone else	کوئی اور	Başka biri	Jemand anderes
+1499	Which person do you mean?	آپ کس شخص کی بات کر رہے ہیں؟	Hangi kişiyi kastediyorsunuz?	Welche Person meinst du?
+1500	Edit in the full form	مکمل فارم میں ترمیم کریں	Tam formda düzenle	Im vollständigen Formular bearbeiten
+1501	Record by sentence: write “Payment 50 from Ahmad”, “Khalid owes 200 for sugar” or “Expense electricity 150 yesterday”, and the app understands the type, amount, currency, person and date	جملے سے اندراج: «Payment 50 from Ahmad»، «Khalid owes 200 for sugar» یا «Expense electricity 150 yesterday» (یا عربی میں) لکھیں، ایپ قسم، رقم، کرنسی، شخص اور تاریخ سمجھ لیتی ہے	Cümleyle kayıt: “Payment 50 from Ahmad”, “Khalid owes 200 for sugar” veya “Expense electricity 150 yesterday” yazın (ya da Arapça); uygulama türü, tutarı, para birimini, kişiyi ve tarihi anlar	Erfassen per Satz: Schreib „Payment 50 from Ahmad“, „Khalid owes 200 for sugar“ oder „Expense electricity 150 yesterday“ (oder auf Arabisch), und die App erkennt Art, Betrag, Währung, Person und Datum
+1502	A confirmation card before saving shows the balance after the transaction; you can change anything or open the full form	محفوظ کرنے سے پہلے تصدیقی کارڈ لین دین کے بعد کا بیلنس دکھاتا ہے؛ آپ کچھ بھی بدل سکتے ہیں یا مکمل فارم کھول سکتے ہیں	Kaydetmeden önce onay kartı işlem sonrası bakiyeyi gösterir; her şeyi değiştirebilir veya tam formu açabilirsiniz	Eine Bestätigungskarte vor dem Speichern zeigt den Saldo danach; du kannst alles ändern oder das vollständige Formular öffnen
+1503	A new person is added automatically when you mention a name that isn't saved, and you can dictate with your keyboard's microphone	غیر محفوظ نام لکھنے پر نیا شخص خود بخود شامل ہو جاتا ہے، اور کی بورڈ کے مائیکروفون سے بول کر لکھ سکتے ہیں	Kayıtlı olmayan bir isim yazdığınızda yeni kişi otomatik eklenir; klavyenin mikrofonuyla sesle de yazabilirsiniz	Eine neue Person wird automatisch angelegt, wenn du einen nicht gespeicherten Namen nennst, und du kannst über das Tastaturmikrofon diktieren

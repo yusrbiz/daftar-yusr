@@ -1,0 +1,27 @@
+{
+  "appId": "com.yaserh.daftar",
+  "appName": "دفتر الديون والمصاريف YUSR",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false,
+    "appendUserAgent": "DaftarYUSR/1.1 (com.yaserh.daftar)"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_daftar",
+      "iconColor": "#1F5F8B"
+    }
+  },
+  "ios": {
+    "backgroundColor": "#18191E",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "appendUserAgent": "DaftarYUSR/1.3 (com.yaserh.daftar)"
+  }
+}

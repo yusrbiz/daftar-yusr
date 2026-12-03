@@ -1,0 +1,62 @@
+870	Google Drive	Google Drive	Google Drive	Google Drive
+871	Link your Google account once, and a full encrypted copy is saved to your own Google Drive every day. No one else can see it.	اپنا Google اکاؤنٹ ایک بار منسلک کریں، پھر ہر روز ایک مکمل خفیہ نقل آپ کے اپنے Google Drive میں محفوظ ہو جائے گی، اور آپ کے سوا کوئی اسے نہیں دیکھ سکتا۔	Google hesabınızı bir kez bağlayın; her gün tam ve şifreli bir yedek kendi Google Drive'ınıza kaydedilir. Başka hiç kimse göremez.	Verknüpfe dein Google-Konto einmalig – dann wird jeden Tag eine vollständige verschlüsselte Kopie in deinem eigenen Google Drive gespeichert. Niemand sonst kann sie sehen.
+872	Restore from Google Drive	Google Drive سے بحال کریں	Google Drive'dan geri yükle	Aus Google Drive wiederherstellen
+873	Customer name	کسٹمر کا نام	Müşteri adı	Kundenname
+874	Total after payments	ادائیگیوں کے بعد کل	Ödemeler sonrası toplam	Gesamt nach Zahlungen
+875	Remaining after discount	رعایت کے بعد باقی	İndirim sonrası kalan	Rest nach Rabatt
+876	Discount	رعایت	İndirim	Rabatt
+877	Balance is zero	بیلنس صفر ہے	Bakiye sıfır	Saldo ist null
+878	Net amount due from {name}	{name} کے ذمے خالص واجب الادا رقم	{name} kişisinden alınacak net tutar	Nettobetrag, den {name} schuldet
+879	Net amount due to {name}	{name} کو واجب الادا خالص رقم	{name} kişisine ödenecek net tutar	Nettobetrag, den du {name} schuldest
+880	Backups on Google Drive	Google Drive پر بیک اپس	Google Drive'daki yedekler	Sicherungen in Google Drive
+881	The link has expired. Tap “Link Google Drive” again.	لنک کی میعاد ختم ہو گئی۔ دوبارہ «Google Drive منسلک کریں» دبائیں۔	Bağlantının süresi doldu. «Google Drive'ı bağla»ya yeniden dokunun.	Die Verknüpfung ist abgelaufen. Tippe erneut auf „Google Drive verknüpfen“.
+882	Debt date	قرض کی تاریخ	Borç tarihi	Schuldendatum
+883	Reduce part of the debt by an amount you set	آپ کی طے کردہ رقم سے قرض کا کچھ حصہ کم کریں	Borcun bir kısmını belirleyeceğiniz tutarla azaltın	Einen Teil der Schuld um einen von dir festgelegten Betrag verringern
+884	Record discount	رعایت درج کریں	İndirimi kaydet	Rabatt erfassen
+885	Record a discount	رعایت درج کریں	İndirim kaydet	Rabatt erfassen
+886	Change account	اکاؤنٹ تبدیل کریں	Hesabı değiştir	Konto wechseln
+887	Discount recorded	رعایت درج ہو گئی	İndirim kaydedildi	Rabatt erfasst
+888	Connecting to Google…	Google سے رابطہ ہو رہا ہے…	Google'a bağlanılıyor…	Verbindung zu Google wird hergestellt …
+889	Downloading backup…	بیک اپ ڈاؤن لوڈ ہو رہا ہے…	Yedek indiriliyor…	Sicherung wird heruntergeladen …
+890	Fetching backups…	بیک اپس حاصل کیے جا رہے ہیں…	Yedekler getiriliyor…	Sicherungen werden abgerufen …
+891	Uploading backup to Google Drive…	بیک اپ Google Drive پر اپ لوڈ ہو رہا ہے…	Yedek Google Drive'a yükleniyor…	Sicherung wird in Google Drive hochgeladen …
+892	Google account	Google اکاؤنٹ	Google hesabı	Google-Konto
+893	Backup saved to Google Drive	بیک اپ Google Drive میں محفوظ ہو گیا	Yedek Google Drive'a kaydedildi	Sicherung in Google Drive gespeichert
+894	Discount	رعایت	İndirim	Rabatt
+895	Credit	کریڈٹ	Alacak	Haben
+896	Payment	ادائیگی	Ödeme	Zahlung
+897	Debt	قرض	Borç	Schuld
+898	Link Google Drive	Google Drive منسلک کریں	Google Drive'ı bağla	Google Drive verknüpfen
+899	Previous balance	سابقہ بیلنس	Önceki bakiye	Vorheriger Saldo
+900	Sign in with the same Google account	اسی Google اکاؤنٹ سے سائن اِن کریں	Aynı Google hesabıyla oturum açın	Melde dich mit demselben Google-Konto an
+901	Reverse order	ترتیب الٹ دیں	Sıralamayı ters çevir	Reihenfolge umkehren
+902	No backups in this account	اس اکاؤنٹ میں کوئی بیک اپ نہیں	Bu hesapta yedek yok	Keine Sicherungen in diesem Konto
+903	There is no balance in this currency to reduce	اس کرنسی میں کم کرنے کے لیے کوئی بیلنس نہیں	Bu para biriminde düşülecek bakiye yok	In dieser Währung gibt es keinen Saldo zum Verringern
+904	There is no balance to reduce	کم کرنے کے لیے کوئی بیلنس نہیں	Düşülecek bakiye yok	Es gibt keinen Saldo zum Verringern
+905	No backup uploaded yet	ابھی تک کوئی بیک اپ اپ لوڈ نہیں ہوا	Henüz yedek yüklenmedi	Noch keine Sicherung hochgeladen
+906	The discount is larger than the balance	رعایت کی رقم بیلنس سے زیادہ ہے	İndirim tutarı bakiyeden büyük	Der Rabatt ist größer als der Saldo
+907	Example: agreed discount	مثال: طے شدہ رعایت	Örnek: anlaşılan indirim	Beispiel: vereinbarter Rabatt
+908	Debit	ڈیبٹ	Borç	Soll
+909	From Google Drive	Google Drive سے	Google Drive'dan	Aus Google Drive
+910	From a file	فائل سے	Dosyadan	Aus einer Datei
+911	Transaction type	لین دین کی قسم	İşlem türü	Vorgangsart
+912	The app keeps a daily backup on your phone for the last 30 days. A backup you export off the phone is encrypted with a password you choose and saved where you choose. Backups never contain the lock PIN or passwords. You can optionally link your own Google account so the app uploads an encrypted copy every day to the app's hidden folder in your own Google Drive (drive.appdata access only): the app cannot reach your other files, no one else can see the copy, and nothing is sent to our servers. Android may copy the app's data to your Google account if backup is enabled on your phone; that is subject to Google's privacy policy.	ایپ آپ کے فون پر آخری 30 دن کا روزانہ بیک اپ رکھتی ہے۔ فون سے باہر برآمد کردہ بیک اپ آپ کے منتخب پاس ورڈ سے خفیہ ہوتا ہے اور آپ کی منتخب جگہ محفوظ ہوتا ہے۔ بیک اپ میں لاک کوڈ یا پاس ورڈ نہیں ہوتے۔ آپ اختیاری طور پر اپنا Google اکاؤنٹ منسلک کر سکتے ہیں تاکہ ایپ ہر روز ایک خفیہ نقل آپ کے اپنے Google Drive میں ایپ کے پوشیدہ فولڈر میں اپ لوڈ کرے (صرف drive.appdata کی رسائی): ایپ آپ کی دوسری فائلوں تک نہیں پہنچ سکتی، آپ کے سوا کوئی نقل نہیں دیکھ سکتا، اور ہمارے سرورز پر کچھ نہیں بھیجا جاتا۔ اگر آپ کے فون میں بیک اپ فعال ہو تو اینڈرائیڈ ایپ کا ڈیٹا آپ کے Google اکاؤنٹ میں کاپی کر سکتا ہے، جو Google کی رازداری پالیسی کے تحت ہے۔	Uygulama telefonunuzda son 30 günün günlük yedeğini tutar. Telefon dışına aktardığınız yedek, seçtiğiniz parolayla şifrelenir ve seçtiğiniz yere kaydedilir. Yedekler kilit şifresini veya parolaları içermez. İsterseniz kendi Google hesabınızı bağlayabilirsiniz; uygulama her gün şifreli bir kopyayı kendi Google Drive'ınızdaki gizli uygulama klasörüne yükler (yalnızca drive.appdata erişimi): uygulama diğer dosyalarınıza erişemez, kopyayı sizden başka kimse göremez ve sunucularımıza hiçbir şey gönderilmez. Telefonunuzda yedekleme açıksa Android uygulama verilerini Google hesabınıza kopyalayabilir; bu Google'ın gizlilik politikasına tabidir.	Die App behält tägliche Sicherungen der letzten 30 Tage auf dem Telefon. Exportierte Sicherungen sind mit deinem Passwort verschlüsselt und liegen am gewählten Ort. Sicherungen enthalten nie die Sperr-PIN oder Passwörter. Optional kannst du dein eigenes Google-Konto verknüpfen, damit die App jeden Tag eine verschlüsselte Kopie in den versteckten App-Ordner in deinem eigenen Google Drive hochlädt (nur drive.appdata-Zugriff): Die App kommt nicht an deine anderen Dateien, niemand sonst sieht die Kopie, und nichts wird an unsere Server gesendet. Android kann App-Daten in dein Google-Konto kopieren, wenn die Sicherung aktiviert ist; dafür gilt die Datenschutzrichtlinie von Google.
+913	The app works fully without internet. The connection is used only when you ask: sharing a statement or message via WhatsApp, saving a file to Google Drive, uploading a backup to your own Google Drive account if you enable that feature, or checking for updates via Google Play.	ایپ انٹرنیٹ کے بغیر مکمل کام کرتی ہے۔ کنکشن صرف آپ کی درخواست پر استعمال ہوتا ہے: واٹس ایپ سے بیان یا پیغام بھیجنا، Google Drive میں فائل محفوظ کرنا، اگر آپ یہ سہولت فعال کریں تو اپنے Google Drive اکاؤنٹ میں بیک اپ اپ لوڈ کرنا، یا Google Play سے اپ ڈیٹ چیک کرنا۔	Uygulama internetsiz tamamen çalışır. Bağlantı yalnızca siz istediğinizde kullanılır: WhatsApp ile ekstre veya mesaj paylaşmak, Google Drive'a dosya kaydetmek, bu özelliği açarsanız kendi Google Drive hesabınıza yedek yüklemek ya da Google Play'den güncelleme denetlemek.	Die App funktioniert komplett offline. Internet wird nur auf deinen Wunsch genutzt: Auszug oder Nachricht per WhatsApp, Datei in Google Drive speichern, Sicherung in dein eigenes Google-Drive-Konto hochladen (wenn du das aktivierst) oder Updates über Google Play prüfen.
+914	Most recent activity first	تازہ ترین لین دین پہلے	En son hareket önce	Letzte Bewegung zuerst
+915	Oldest activity first	پرانا لین دین پہلے	En eski hareket önce	Älteste Bewegung zuerst
+916	Largest amount first	سب سے بڑی رقم پہلے	En büyük tutar önce	Größter Betrag zuerst
+917	Smallest amount first	سب سے چھوٹی رقم پہلے	En küçük tutar önce	Kleinster Betrag zuerst
+918	Oldest debt first	سب سے پرانا قرض پہلے	En eski borç önce	Älteste Schuld zuerst
+919	Newest debt first	سب سے نیا قرض پہلے	En yeni borç önce	Neueste Schuld zuerst
+920	Nearest due date first	سب سے قریبی مدتِ ادائیگی پہلے	En yakın vade önce	Nächste Fälligkeit zuerst
+921	Farthest due date first	سب سے دور کی مدتِ ادائیگی پہلے	En uzak vade önce	Späteste Fälligkeit zuerst
+922	Name A to Z	نام الف سے ی تک	Ad A'dan Z'ye	Name A bis Z
+923	Name Z to A	نام ی سے الف تک	Ad Z'den A'ya	Name Z bis A
+924	Google did not grant access	Google نے رسائی کی اجازت نہیں دی	Google erişim izni vermedi	Google hat den Zugriff nicht erlaubt
+925	Signing in with a Google account is required	Google اکاؤنٹ سے سائن اِن ضروری ہے	Google hesabıyla oturum açmak gerekli	Anmeldung mit einem Google-Konto erforderlich
+926	Google setup is incomplete for this app (see the Google Drive steps in the README)	اس ایپ کے لیے Google کی ترتیب نامکمل ہے (README میں Google Drive کے مراحل دیکھیں)	Bu uygulama için Google kurulumu eksik (README'deki Google Drive adımlarına bakın)	Die Google-Einrichtung für diese App ist unvollständig (siehe Google-Drive-Schritte in der README)
+927	Sign-in expired. Link Google Drive again.	سائن اِن کی میعاد ختم ہو گئی۔ Google Drive دوبارہ منسلک کریں۔	Oturumun süresi doldu. Google Drive'ı yeniden bağlayın.	Die Anmeldung ist abgelaufen. Verknüpfe Google Drive erneut.
+928	Google Drive storage is full	Google Drive کی جگہ بھر گئی ہے	Google Drive depolama alanı dolu	Der Google-Drive-Speicher ist voll
+929	Google Drive is not enabled for this app (see the Google setup in the README)	اس ایپ کے لیے Google Drive فعال نہیں ہے (README میں Google کی ترتیب دیکھیں)	Bu uygulama için Google Drive etkin değil (README'deki Google kurulumuna bakın)	Google Drive ist für diese App nicht aktiviert (siehe Google-Einrichtung in der README)
+930	No internet connection	انٹرنیٹ کنکشن نہیں ہے	İnternet bağlantısı yok	Keine Internetverbindung
+931	Cancelled	منسوخ کر دیا گیا	İptal edildi	Abgebrochen

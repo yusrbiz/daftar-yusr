@@ -1,0 +1,96 @@
+934	Remaining owed by you	آپ کے ذمے باقی	Size kalan borç	Von Ihnen noch offen
+935	Remaining owed to you	آپ کا باقی	Size kalan alacak	Ihnen noch zustehend
+936	Fully settled	مکمل طور پر بیباق	Tamamen kapandı	Vollständig ausgeglichen
+937	Payment receipt	رسیدِ وصولی	Tahsilat makbuzu	Zahlungsquittung
+938	Payment voucher	رسیدِ ادائیگی	Ödeme makbuzu	Auszahlungsbeleg
+939	No.	نمبر	No	Nr.
+940	Received from	وصول کیا از	Alındığı kişi	Erhalten von
+941	Paid to	ادا کیا بنام	Ödenen kişi	Gezahlt an
+942	Amount received	وصول شدہ رقم	Alınan tutar	Erhaltener Betrag
+943	Thank you for your business	ہمارے ساتھ لین دین کا شکریہ	Bizi tercih ettiğiniz için teşekkürler	Vielen Dank für Ihr Vertrauen
+944	Preparing the receipt…	رسید تیار ہو رہی ہے…	Makbuz hazırlanıyor…	Beleg wird erstellt …
+945	WhatsApp is not installed on this phone	اس فون پر واٹس ایپ انسٹال نہیں	Bu telefonda WhatsApp yüklü değil	WhatsApp ist auf diesem Telefon nicht installiert
+946	Not linked	منسلک نہیں	Bağlı değil	Nicht verknüpft
+947	Stop backing up to Google Drive?	Google Drive پر بیک اپ بند کریں؟	Google Drive yedeklemesi durdurulsun mu?	Sicherung in Google Drive beenden?
+948	Previous backups stay in your account; no new ones will be uploaded.	پچھلے بیک اپ آپ کے اکاؤنٹ میں رہیں گے، نئے اپ لوڈ نہیں ہوں گے۔	Önceki yedekler hesabınızda kalır; yenileri yüklenmez.	Frühere Sicherungen bleiben in deinem Konto; neue werden nicht hochgeladen.
+949	On this phone	اس فون پر	Bu telefonda	Auf diesem Telefon
+950	Backups inside the phone don't protect you if the phone is lost or broken. Link Google Drive or save a copy off the phone regularly.	فون کے اندر موجود بیک اپ فون گم یا خراب ہونے پر کام نہیں آتے۔ Google Drive منسلک کریں یا باقاعدگی سے فون کے باہر نقل محفوظ کریں۔	Telefon içindeki yedekler telefon kaybolur veya bozulursa sizi korumaz. Google Drive'ı bağlayın ya da düzenli olarak telefon dışına yedek kaydedin.	Sicherungen auf dem Telefon schützen nicht, wenn es verloren geht oder kaputt ist. Verknüpfe Google Drive oder speichere regelmäßig eine Kopie außerhalb des Telefons.
+951	Save a backup file	بیک اپ فائل محفوظ کریں	Yedek dosyası kaydet	Sicherungsdatei speichern
+952	Advanced options	مزید اختیارات	Gelişmiş seçenekler	Erweiterte Optionen
+953	Google refused to link this app because its Google Cloud setup isn't complete yet (SHA-1 fingerprint and package name). This is a one-time step for the developer.	Google نے اس ایپ کو منسلک کرنے سے انکار کیا کیونکہ Google Cloud میں اس کی ترتیب ابھی مکمل نہیں (SHA-1 فنگر پرنٹ اور پیکیج نام)۔ یہ ڈویلپر کا ایک بار کا کام ہے۔	Google bu uygulamayı bağlamayı reddetti, çünkü Google Cloud kurulumu henüz tamamlanmadı (SHA-1 parmak izi ve paket adı). Bu, geliştiricinin bir kez yapacağı bir adımdır.	Google hat die Verknüpfung abgelehnt, weil die Google-Cloud-Einrichtung dieser App noch nicht fertig ist (SHA-1-Fingerabdruck und Paketname). Das ist ein einmaliger Schritt für den Entwickler.
+954	Google Drive link wasn't completed. If you chose the account and the app came back with no result, the Google setup for this app isn't complete yet.	Google Drive کا ربط مکمل نہیں ہوا۔ اگر آپ نے اکاؤنٹ منتخب کیا اور ایپ بغیر نتیجے کے واپس آ گئی تو اس ایپ کی Google ترتیب ابھی مکمل نہیں۔	Google Drive bağlantısı tamamlanmadı. Hesabı seçtikten sonra uygulama sonuçsuz döndüyse, bu uygulamanın Google kurulumu henüz tamamlanmamıştır.	Die Google-Drive-Verknüpfung wurde nicht abgeschlossen. Wenn du das Konto gewählt hast und die App ohne Ergebnis zurückkam, ist die Google-Einrichtung dieser App noch nicht fertig.
+955	Google Drive isn't ready yet	Google Drive ابھی تیار نہیں	Google Drive henüz hazır değil	Google Drive ist noch nicht bereit
+956	OK	ٹھیک ہے	Tamam	OK
+957	Changes saved	تبدیلی محفوظ ہو گئی	Değişiklik kaydedildi	Änderung gespeichert
+958	Saved · No. {ref}	محفوظ · نمبر {ref}	Kaydedildi · No {ref}	Gespeichert · Nr. {ref}
+959	Send receipt	رسیدِ وصولی بھیجیں	Makbuz gönder	Quittung senden
+960	Send voucher	رسیدِ ادائیگی بھیجیں	Ödeme makbuzu gönder	Beleg senden
+961	Edit entry No. {ref}	لین دین نمبر {ref} میں ترمیم	{ref} numaralı işlemi düzenle	Vorgang Nr. {ref} bearbeiten
+962	Pick from contacts	رابطوں سے منتخب کریں	Rehberden seç	Aus Kontakten wählen
+963	Discount / Settle	رعایت / تصفیہ	İndirim / Kapatma	Rabatt / Ausgleich
+964	Discount part	کچھ رقم کی رعایت	Kısmi indirim	Teilrabatt
+965	Zero & close account	صفر کر کے کھاتہ بند کریں	Sıfırla ve kapat	Ausgleichen & schließen
+966	Remind all overdue via WhatsApp	تمام تاخیر والوں کو واٹس ایپ پر یاد دہانی	Tüm gecikenlere WhatsApp ile hatırlat	Alle Überfälligen per WhatsApp erinnern
+967	Search entries	لین دین میں تلاش	İşlemlerde ara	Vorgänge durchsuchen
+968	Recycle bin	ردی کی ٹوکری	Çöp kutusu	Papierkorb
+969	{n} entries · restorable for 30 days	{n} لین دین · 30 دن تک بحال ہو سکتے ہیں	{n} işlem · 30 gün içinde geri alınabilir	{n} Vorgänge · 30 Tage wiederherstellbar
+970	Empty	خالی	Boş	Leer
+971	Every add, edit and delete with its time	ہر اضافہ، ترمیم اور حذف وقت کے ساتھ	Her ekleme, düzenleme ve silme zamanıyla	Jedes Hinzufügen, Bearbeiten und Löschen mit Zeit
+972	Customers	گاہک	Müşteriler	Kunden
+973	Suppliers	سپلائرز	Tedarikçiler	Lieferanten
+974	Sort by	ترتیب بلحاظ	Sıralama ölçütü	Sortieren nach
+975	Remind all via WhatsApp	سب کو واٹس ایپ پر یاد دہانی	Hepsine WhatsApp ile hatırlat	Alle per WhatsApp erinnern
+976	Discount part of the amount, or zero and close the account	رقم کے کچھ حصے کی رعایت، یا کھاتہ صفر کر کے بند کریں	Tutarın bir kısmında indirim ya da hesabı sıfırlayıp kapatma	Teil des Betrags rabattieren oder Konto ausgleichen und schließen
+977	Remind overdue	تاخیر والوں کو یاد دہانی	Gecikenlere hatırlat	Überfällige erinnern
+978	WhatsApp opens for each person with a ready message. Send it, then come back to the app for the next one.	ہر شخص کے لیے تیار پیغام کے ساتھ واٹس ایپ کھلے گا۔ بھیجیں، پھر اگلے کے لیے ایپ پر واپس آئیں۔	Her kişi için hazır mesajla WhatsApp açılır. Gönderin, sonra sıradaki için uygulamaya dönün.	WhatsApp öffnet sich für jede Person mit einer fertigen Nachricht. Sende sie und kehre dann für die nächste zur App zurück.
+979	No number	نمبر نہیں	Numara yok	Keine Nummer
+980	Sent	بھیج دیا	Gönderildi	Gesendet
+981	Send to {name}	{name} کو بھیجیں	{name} kişisine gönder	An {name} senden
+982	Skip	چھوڑیں	Atla	Überspringen
+983	{n} sent	{n} بھیجے گئے	{n} gönderildi	{n} gesendet
+984	No one overdue owes you	کوئی تاخیر والا آپ کا مقروض نہیں	Size borcu geciken kimse yok	Niemand schuldet dir überfällig etwas
+985	Amount, note, name or entry no.	رقم، نوٹ، نام یا لین دین نمبر	Tutar, not, ad veya işlem no	Betrag, Notiz, Name oder Nr.
+986	Search all entries	تمام لین دین میں تلاش کریں	Tüm işlemlerde ara	Alle Vorgänge durchsuchen
+987	Type an amount like 350000, a word from the note, a person's name or an entry number.	350000 جیسی رقم، نوٹ کا کوئی لفظ، شخص کا نام یا لین دین نمبر لکھیں۔	350000 gibi bir tutar, nottan bir kelime, kişi adı veya işlem numarası yazın.	Gib einen Betrag wie 350000, ein Wort aus der Notiz, einen Namen oder eine Vorgangsnummer ein.
+988	{n} results	{n} نتائج	{n} sonuç	{n} Ergebnisse
+989	Show older entries ({n})	پرانے لین دین دکھائیں ({n})	Eski işlemleri göster ({n})	Ältere Vorgänge anzeigen ({n})
+990	Edit entry	لین دین میں ترمیم	İşlemi düzenle	Vorgang bearbeiten
+991	Amount, date, note, type	رقم، تاریخ، نوٹ، قسم	Tutar, tarih, not, tür	Betrag, Datum, Notiz, Art
+992	Delete entry	لین دین حذف کریں	İşlemi sil	Vorgang löschen
+993	Moves to the recycle bin; can be restored within 30 days	ردی کی ٹوکری میں جائے گا؛ 30 دن میں بحال ہو سکتا ہے	Çöp kutusuna taşınır; 30 gün içinde geri alınabilir	Kommt in den Papierkorb; 30 Tage wiederherstellbar
+994	Delete entry No. {ref}?	لین دین نمبر {ref} حذف کریں؟	{ref} numaralı işlem silinsin mi?	Vorgang Nr. {ref} löschen?
+995	It won't count in the balance or appear in statements. You can restore it from the recycle bin within 30 days.	یہ بیلنس میں شمار نہیں ہوگا اور بیانات میں نظر نہیں آئے گا۔ آپ اسے 30 دن کے اندر ردی کی ٹوکری سے بحال کر سکتے ہیں۔	Bakiyede sayılmaz ve ekstrelerde görünmez. 30 gün içinde çöp kutusundan geri alabilirsiniz.	Er zählt nicht mehr zum Saldo und erscheint nicht in Auszügen. Du kannst ihn 30 Tage lang aus dem Papierkorb wiederherstellen.
+996	Entry deleted	لین دین حذف ہو گیا	İşlem silindi	Vorgang gelöscht
+997	Edited	ترمیم شدہ	Düzenlendi	Bearbeitet
+998	In recycle bin	ردی کی ٹوکری میں	Çöp kutusunda	Im Papierkorb
+999	This entry is deleted and doesn't count in the balance.	یہ لین دین حذف شدہ ہے اور بیلنس میں شمار نہیں ہوتا۔	Bu işlem silindi ve bakiyede sayılmıyor.	Dieser Vorgang ist gelöscht und zählt nicht zum Saldo.
+1000	Entry restored	لین دین بحال ہو گیا	İşlem geri alındı	Vorgang wiederhergestellt
+1001	Permanently deleted after 30 days	30 دن بعد مستقل طور پر حذف	30 gün sonra kalıcı olarak silinir	Nach 30 Tagen endgültig gelöscht
+1002	The bin is empty	ٹوکری خالی ہے	Çöp kutusu boş	Der Papierkorb ist leer
+1003	Entries you delete appear here and can be restored within 30 days.	جو لین دین آپ حذف کرتے ہیں وہ یہاں نظر آتے ہیں اور 30 دن میں بحال ہو سکتے ہیں۔	Sildiğiniz işlemler burada görünür ve 30 gün içinde geri alınabilir.	Gelöschte Vorgänge erscheinen hier und können 30 Tage lang wiederhergestellt werden.
+1004	Deleted	حذف کیا	Silindi	Gelöscht
+1005	{n} days left	{n} دن باقی	{n} gün kaldı	Noch {n} Tage
+1006	Delete permanently	مستقل حذف	Kalıcı olarak sil	Endgültig löschen
+1007	Delete permanently?	مستقل حذف کریں؟	Kalıcı olarak silinsin mi?	Endgültig löschen?
+1008	Permanent deletion can't be undone.	مستقل حذف واپس نہیں ہو سکتا۔	Kalıcı silme geri alınamaz.	Endgültiges Löschen kann nicht rückgängig gemacht werden.
+1009	Permanently deleted	مستقل حذف ہو گیا	Kalıcı olarak silindi	Endgültig gelöscht
+1010	Edit entry	لین دین میں ترمیم	İşlem düzenleme	Vorgang bearbeitet
+1011	Delete entry (to bin)	لین دین حذف (ٹوکری میں)	İşlem silme (çöp kutusuna)	Vorgang gelöscht (Papierkorb)
+1012	Restore entry from bin	ٹوکری سے لین دین بحال	Çöp kutusundan geri alma	Vorgang aus Papierkorb wiederhergestellt
+1013	Permanent delete from bin	ٹوکری سے مستقل حذف	Çöp kutusundan kalıcı silme	Endgültig aus Papierkorb gelöscht
+1014	File not found	فائل موجود نہیں	Dosya bulunamadı	Datei nicht gefunden
+1015	WhatsApp is not installed on the phone	فون پر واٹس ایپ انسٹال نہیں	Telefonda WhatsApp yüklü değil	WhatsApp ist nicht installiert
+1016	Can't write to the chosen location	منتخب جگہ پر لکھا نہیں جا سکتا	Seçilen konuma yazılamıyor	Am gewählten Ort kann nicht geschrieben werden
+1017	Saving the file didn't complete	فائل محفوظ کرنا مکمل نہیں ہوا	Dosya kaydı tamamlanmadı	Speichern der Datei nicht abgeschlossen
+1018	No app on the phone can open this type of file	فون پر کوئی ایپ اس قسم کی فائل نہیں کھول سکتی	Telefonda bu dosya türünü açabilen uygulama yok	Keine App auf dem Telefon kann diesen Dateityp öffnen
+1019	Can't keep permission for this folder. Choose another folder on the phone.	اس فولڈر کی اجازت برقرار نہیں رکھی جا سکتی۔ فون پر کوئی دوسرا فولڈر منتخب کریں۔	Bu klasörün izni saklanamıyor. Telefonda başka bir klasör seçin.	Die Berechtigung für diesen Ordner kann nicht gespeichert werden. Wähle einen anderen Ordner.
+1020	Missing data	ڈیٹا نامکمل	Eksik veri	Fehlende Daten
+1021	The app no longer has permission to write to the folder. Choose it again.	ایپ کو فولڈر میں لکھنے کی اجازت نہیں رہی۔ اسے دوبارہ منتخب کریں۔	Uygulamanın klasöre yazma izni kalmadı. Klasörü yeniden seçin.	Die App darf nicht mehr in den Ordner schreiben. Wähle ihn erneut.
+1022	Couldn't create the file in the folder	فولڈر میں فائل نہیں بن سکی	Klasörde dosya oluşturulamadı	Datei konnte im Ordner nicht erstellt werden
+1023	Couldn't write to the folder	فولڈر میں لکھا نہیں جا سکا	Klasöre yazılamadı	In den Ordner konnte nicht geschrieben werden
+1024	Saving the backup to the folder didn't complete	فولڈر میں بیک اپ محفوظ کرنا مکمل نہیں ہوا	Yedeğin klasöre kaydı tamamlanmadı	Speichern der Sicherung im Ordner nicht abgeschlossen
+1025	No permission for the folder	فولڈر کی اجازت نہیں	Klasör izni yok	Keine Berechtigung für den Ordner
+1026	No contacts app on the phone	فون پر رابطوں کی ایپ نہیں	Telefonda rehber uygulaması yok	Keine Kontakte-App auf dem Telefon
+1027	Couldn't read the contact	رابطہ پڑھا نہیں جا سکا	Kişi okunamadı	Kontakt konnte nicht gelesen werden
+1028	Google Play services aren't available on this phone or need an update	اس فون پر Google Play سروسز دستیاب نہیں یا اپ ڈیٹ درکار ہے	Google Play hizmetleri bu telefonda yok veya güncelleme gerekiyor	Google-Play-Dienste sind auf diesem Telefon nicht verfügbar oder müssen aktualisiert werden
+1029	Google returned no result	Google نے کوئی نتیجہ نہیں دیا	Google sonuç döndürmedi	Google hat kein Ergebnis zurückgegeben

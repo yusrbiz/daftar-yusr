@@ -1,0 +1,191 @@
+1044	Location is not available on this device	اس ڈیوائس پر مقام دستیاب نہیں	Bu cihazda konum kullanılamıyor	Standort ist auf diesem Gerät nicht verfügbar
+1045	The app is not allowed to access location. Enable location permission in phone settings.	ایپ کو مقام تک رسائی کی اجازت نہیں۔ فون کی ترتیبات میں مقام کی اجازت دیں۔	Uygulamanın konuma erişimine izin verilmedi. Telefon ayarlarından konum iznini açın.	Die App darf nicht auf den Standort zugreifen. Aktivieren Sie die Standortberechtigung in den Telefoneinstellungen.
+1046	Could not get your location now. Make sure location (GPS) is on, then try again.	ابھی آپ کا مقام معلوم نہیں ہو سکا۔ مقام (GPS) آن کریں اور دوبارہ کوشش کریں۔	Konumunuz şu anda alınamadı. Konumun (GPS) açık olduğundan emin olup tekrar deneyin.	Ihr Standort konnte gerade nicht ermittelt werden. Schalten Sie den Standort (GPS) ein und versuchen Sie es erneut.
+1047	Paste location link or coordinates	مقام کا لنک یا کوآرڈینیٹس چسپاں کریں	Konum bağlantısını veya koordinatları yapıştır	Standortlink oder Koordinaten einfügen
+1048	Copy the link from Google Maps ("Share" button) or type coordinates like: 24.7136, 46.6753	گوگل میپس سے لنک کاپی کریں ("شیئر" بٹن) یا کوآرڈینیٹس لکھیں جیسے: 24.7136, 46.6753	Bağlantıyı Google Haritalar'dan kopyalayın ("Paylaş" düğmesi) veya koordinat yazın: 24.7136, 46.6753	Kopieren Sie den Link aus Google Maps (Schaltfläche „Teilen“) oder geben Sie Koordinaten ein, z. B.: 24.7136, 46.6753
+1049	This is a short link without coordinates. Open it, then copy the full link from the address bar, or type the coordinates.	یہ مختصر لنک ہے جس میں کوآرڈینیٹس نہیں۔ اسے کھولیں اور ایڈریس بار سے مکمل لنک کاپی کریں، یا کوآرڈینیٹس لکھیں۔	Bu, koordinat içermeyen kısa bir bağlantı. Açıp adres çubuğundaki tam bağlantıyı kopyalayın veya koordinatları yazın.	Das ist ein Kurzlink ohne Koordinaten. Öffnen Sie ihn und kopieren Sie den vollständigen Link aus der Adressleiste oder geben Sie die Koordinaten ein.
+1050	No coordinates found in this text	اس متن میں کوآرڈینیٹس نہیں ملے	Bu metinde koordinat bulunamadı	In diesem Text wurden keine Koordinaten gefunden
+1051	Location on the map	نقشے پر مقام	Haritadaki konum	Standort auf der Karte
+1052	The map needs an internet connection. You can use "My location" or paste a location link.	نقشے کے لیے انٹرنیٹ درکار ہے۔ آپ "میرا مقام" استعمال کر سکتے ہیں یا مقام کا لنک چسپاں کریں۔	Harita için internet bağlantısı gerekir. "Konumum"u kullanabilir veya konum bağlantısı yapıştırabilirsiniz.	Die Karte benötigt eine Internetverbindung. Sie können „Mein Standort“ verwenden oder einen Standortlink einfügen.
+1053	Tap the map to drop the pin, or drag it to adjust.	پن لگانے کے لیے نقشے پر ٹیپ کریں، یا اسے کھینچ کر جگہ درست کریں۔	İğne koymak için haritaya dokunun veya sürükleyerek ayarlayın.	Tippen Sie auf die Karte, um die Stecknadel zu setzen, oder ziehen Sie sie zum Anpassen.
+1054	Locating…	مقام معلوم کیا جا رہا ہے…	Konum bulunuyor…	Standort wird ermittelt…
+1055	My location	میرا مقام	Konumum	Mein Standort
+1056	Paste link	لنک چسپاں کریں	Bağlantı yapıştır	Link einfügen
+1057	Address description (optional)	پتے کی تفصیل (اختیاری)	Adres açıklaması (isteğe bağlı)	Adressbeschreibung (optional)
+1058	e.g. Al-Naseem district — Street 15 — next to the mosque	مثال: النسیم محلہ — گلی 15 — مسجد کے پاس	Örn: Al-Naseem mahallesi — 15. sokak — caminin yanı	z. B. Viertel Al-Naseem — Straße 15 — neben der Moschee
+1059	Remove location	مقام ہٹائیں	Konumu kaldır	Standort entfernen
+1060	Use this location	یہ مقام منتخب کریں	Bu konumu kullan	Diesen Standort übernehmen
+1061	Statistics and charts	اعداد و شمار اور چارٹس	İstatistikler ve grafikler	Statistiken und Diagramme
+1062	Month, year or range, for everyone or one person	مہینہ، سال یا مدت، سب کے لیے یا ایک شخص کے لیے	Ay, yıl veya dönem; herkes ya da tek kişi için	Monat, Jahr oder Zeitraum, für alle oder eine Person
+1063	Currency exchange	کرنسی تبادلہ	Döviz çevirme	Währungstausch
+1064	From one currency to another at the current rate	موجودہ شرح پر ایک کرنسی سے دوسری میں	Güncel kurla bir para biriminden diğerine	Von einer Währung in eine andere zum aktuellen Kurs
+1065	Operations log and undo	کارروائیوں کا ریکارڈ اور واپسی	İşlem kaydı ve geri alma	Vorgangsprotokoll und Rückgängig
+1066	Undo any of the last 50 operations	آخری 50 کارروائیوں میں سے کوئی بھی واپس لیں	Son 50 işlemden herhangi birini geri al	Einen der letzten 50 Vorgänge rückgängig machen
+1067	One currency	ایک کرنسی	Tek para birimi	Eine Währung
+1068	Two currencies	دو کرنسیاں	İki para birimi	Zwei Währungen
+1069	Local currency (main)	قومی کرنسی (بنیادی)	Yerel para birimi (ana)	Landeswährung (Haupt)
+1070	Foreign currency	غیر ملکی کرنسی	Yabancı para birimi	Fremdwährung
+1071	Installment {i} of {n}	قسط {i} از {n}	Taksit {i} / {n}	Rate {i} von {n}
+1072	Currency exchange	کرنسی تبادلہ	Döviz çevirme	Währungstausch
+1073	Confirm currency exchange	کرنسی تبادلے کی تصدیق	Döviz çevirmeyi onayla	Währungstausch bestätigen
+1074	Exchange entry no. {ref} saved	تبادلے کا اندراج نمبر {ref} محفوظ ہو گیا	{ref} numaralı döviz kaydı kaydedildi	Tauschbuchung Nr. {ref} gespeichert
+1075	From currency	کرنسی سے	Kaynak para birimi	Von Währung
+1076	Swap	تبدیل کریں	Değiştir	Tauschen
+1077	To currency	کرنسی میں	Hedef para birimi	In Währung
+1078	Filled automatically with the current rate ({r})	موجودہ شرح ({r}) خودکار طور پر بھری گئی	Güncel kurla ({r}) otomatik dolduruldu	Automatisch mit dem aktuellen Kurs ({r}) ausgefüllt
+1079	No current rate saved for these two currencies	ان دو کرنسیوں کی کوئی موجودہ شرح محفوظ نہیں	Bu iki para birimi için kayıtlı güncel kur yok	Für diese beiden Währungen ist kein aktueller Kurs gespeichert
+1080	Use this rate as the current rate	اس شرح کو موجودہ شرح بنائیں	Bu kuru güncel kur olarak kullan	Diesen Kurs als aktuellen Kurs übernehmen
+1081	Result	نتیجہ	Sonuç	Ergebnis
+1082	Note (optional) — e.g. exchanged from the cash box	نوٹ (اختیاری) — مثال: کیش باکس سے تبادلہ	Not (isteğe bağlı) — örn: kasadan çevrildi	Notiz (optional) — z. B. aus der Kasse getauscht
+1083	Save exchange entry	تبادلے کا اندراج محفوظ کریں	Döviz kaydını kaydet	Tauschbuchung speichern
+1084	Exchange history	تبادلوں کا ریکارڈ	Döviz işlemleri kaydı	Tauschverlauf
+1085	Delete exchange entry no. {ref}?	تبادلے کا اندراج نمبر {ref} حذف کریں؟	{ref} numaralı döviz kaydı silinsin mi?	Tauschbuchung Nr. {ref} löschen?
+1086	You can undo it later from the "Operations log".	آپ اسے بعد میں "کارروائیوں کا ریکارڈ" سے واپس لے سکتے ہیں۔	Daha sonra "İşlem kaydı"ndan geri alabilirsiniz.	Sie können dies später im „Vorgangsprotokoll“ rückgängig machen.
+1087	Entry deleted	اندراج حذف ہو گیا	Kayıt silindi	Buchung gelöscht
+1088	No exchange operations yet	ابھی کوئی تبادلہ نہیں	Henüz döviz işlemi yok	Noch keine Tauschvorgänge
+1089	Current rate saved	موجودہ شرح محفوظ ہو گئی	Güncel kur kaydedildi	Aktueller Kurs gespeichert
+1090	Current exchange rates	موجودہ شرح تبادلہ	Güncel döviz kurları	Aktuelle Wechselkurse
+1091	Used automatically when paying in a different currency and in currency exchange, and can be changed per operation.	مختلف کرنسی میں ادائیگی اور کرنسی تبادلے میں خودکار طور پر استعمال ہوتی ہے، اور ہر کارروائی کے لیے بدلی جا سکتی ہے۔	Farklı para birimiyle ödemede ve döviz çevirmede otomatik kullanılır; her işlem için değiştirilebilir.	Wird automatisch bei Zahlung in anderer Währung und beim Währungstausch verwendet und kann je Vorgang geändert werden.
+1092	Save rate	شرح محفوظ کریں	Kuru kaydet	Kurs speichern
+1093	Operations log	کارروائیوں کا ریکارڈ	İşlem kaydı	Vorgangsprotokoll
+1094	Undo "{x}"?	"{x}" واپس لیں؟	"{x}" geri alınsın mı?	„{x}“ rückgängig machen?
+1095	The data will return exactly as it was before this operation, and the undo is recorded in the change log.	ڈیٹا بالکل ویسا ہو جائے گا جیسا اس کارروائی سے پہلے تھا، اور واپسی تبدیلیوں کے ریکارڈ میں درج ہو گی۔	Veriler bu işlemden hemen önceki haline döner ve geri alma değişiklik kaydına yazılır.	Die Daten werden genau so wiederhergestellt wie vor diesem Vorgang, und das Rückgängigmachen wird im Änderungsprotokoll vermerkt.
+1096	Undo	واپس لیں	Geri al	Rückgängig
+1097	Undone	واپس لے لیا گیا	Geri alındı	Rückgängig gemacht
+1098	The last {n} operations on the book. You can undo any operation unless its data changed afterwards; when unsure, start with the newest.	کھاتے کی آخری {n} کارروائیاں۔ آپ کوئی بھی کارروائی واپس لے سکتے ہیں جب تک اس کے بعد اس کا ڈیٹا نہ بدلا ہو؛ شک ہو تو تازہ ترین سے شروع کریں۔	Defterdeki son {n} işlem. Verileri sonradan değişmediyse herhangi bir işlemi geri alabilirsiniz; emin değilseniz en yeniden başlayın.	Die letzten {n} Vorgänge im Buch. Sie können jeden Vorgang rückgängig machen, sofern seine Daten danach nicht geändert wurden; im Zweifel mit dem neuesten beginnen.
+1099	No operations yet	ابھی کوئی کارروائی نہیں	Henüz işlem yok	Noch keine Vorgänge
+1100	Every operation you record from now on appears here and can be undone.	اب سے آپ کی ہر کارروائی یہاں نظر آئے گی اور واپس لی جا سکے گی۔	Bundan sonra kaydettiğiniz her işlem burada görünür ve geri alınabilir.	Jeder Vorgang, den Sie ab jetzt erfassen, erscheint hier und kann rückgängig gemacht werden.
+1101	Full change log	تبدیلیوں کا مکمل ریکارڈ	Tam değişiklik kaydı	Vollständiges Änderungsprotokoll
+1102	No payment term	ادائیگی کی مدت نہیں	Ödeme vadesi yok	Kein Zahlungsziel
+1103	Remaining in debt currency	قرض کی کرنسی میں باقی	Borç para biriminde kalan	Restbetrag in Schuldwährung
+1104	Excess	زائد	Fazla	Überschuss
+1105	recorded as advance credit for {name}	{name} کے حق میں پیشگی بیلنس کے طور پر درج ہو گا	{name} lehine avans bakiye olarak kaydedilir	wird als Guthaben zugunsten von {name} erfasst
+1106	recorded as your credit with {name}	{name} کے ذمے آپ کا بیلنس درج ہو گا	{name} nezdinde sizin alacağınız olarak kaydedilir	wird als Ihr Guthaben bei {name} erfasst
+1107	Equivalent amount exceeds the remaining balance	مساوی رقم باقی سے زیادہ ہے	Karşılık gelen tutar kalan bakiyeden fazla	Gegenwert übersteigt den Restbetrag
+1108	Equivalent amount in debt currency	قرض کی کرنسی میں مساوی رقم	Borç para biriminde karşılık gelen tutar	Gegenwert in Schuldwährung
+1109	Record the excess as credit	زائد رقم بیلنس کے طور پر درج کریں	Fazlayı bakiye olarak kaydet	Überschuss als Guthaben erfassen
+1110	Refuse	مسترد کریں	Reddet	Ablehnen
+1111	Amount exceeds the remaining balance	رقم باقی سے زیادہ ہے	Tutar kalan bakiyeden fazla	Betrag übersteigt den Restbetrag
+1112	No debt in this currency	اس کرنسی میں کوئی قرض نہیں	Bu para biriminde borç yok	Keine Schuld in dieser Währung
+1113	Choose a due date for each installment	ہر قسط کے لیے مقررہ تاریخ منتخب کریں	Her taksit için vade tarihi seçin	Wählen Sie für jede Rate ein Fälligkeitsdatum
+1114	Debt currency	قرض کی کرنسی	Borç para birimi	Schuldwährung
+1115	Payment currency	ادائیگی کی کرنسی	Ödeme para birimi	Zahlungswährung
+1116	Filled automatically with the current rate ({r}); changing it here applies to this operation only.	موجودہ شرح ({r}) خودکار طور پر بھری گئی؛ یہاں تبدیلی صرف اس کارروائی پر لاگو ہو گی۔	Güncel kurla ({r}) otomatik dolduruldu; burada değiştirmek yalnızca bu işlem için geçerlidir.	Automatisch mit dem aktuellen Kurs ({r}) ausgefüllt; eine Änderung hier gilt nur für diesen Vorgang.
+1117	No current rate saved; this rate will become the current rate.	کوئی موجودہ شرح محفوظ نہیں؛ یہی شرح موجودہ شرح بن جائے گی۔	Kayıtlı güncel kur yok; bu kur güncel kur olacak.	Kein aktueller Kurs gespeichert; dieser Kurs wird zum aktuellen Kurs.
+1118	Payment term	ادائیگی کی مدت	Ödeme vadesi	Zahlungsziel
+1119	{name}'s default	{name} کی طے شدہ	{name} varsayılanı	Standard von {name}
+1120	days	دن	gün	Tage
+1121	Number of installments	اقساط کی تعداد	Taksit sayısı	Anzahl der Raten
+1122	Due date	مقررہ تاریخ	Vade tarihi	Fälligkeitsdatum
+1123	Date set for this invoice	اس بل کے لیے مقرر تاریخ	Bu fatura için belirlenen tarih	Für diese Rechnung festgelegtes Datum
+1124	Calculated from the payment term; you can change it	ادائیگی کی مدت سے خودکار حساب؛ آپ اسے بدل سکتے ہیں	Ödeme vadesinden otomatik hesaplandı; değiştirebilirsiniz	Automatisch aus dem Zahlungsziel berechnet; Sie können es ändern
+1125	No due date	کوئی مقررہ تاریخ نہیں	Vade tarihi yok	Kein Fälligkeitsdatum
+1126	Clear	صاف کریں	Temizle	Löschen
+1127	Installment {i}	قسط {i}	Taksit {i}	Rate {i}
+1128	Installments are equal, and payments settle them automatically in order.	اقساط برابر ہیں، اور ادائیگیاں انہیں خودکار طور پر ترتیب سے ادا کرتی ہیں۔	Taksitler eşittir ve ödemeler onları sırayla otomatik kapatır.	Die Raten sind gleich hoch, Zahlungen begleichen sie automatisch der Reihe nach.
+1129	Enter the amount to see the installment schedule	اقساط کا شیڈول دیکھنے کے لیے رقم درج کریں	Taksit planını görmek için tutarı girin	Geben Sie den Betrag ein, um den Ratenplan zu sehen
+1130	Operation date and other options	کارروائی کی تاریخ اور دیگر اختیارات	İşlem tarihi ve diğer seçenekler	Vorgangsdatum und weitere Optionen
+1131	Second number (optional)	دوسرا نمبر (اختیاری)	İkinci numara (isteğe bağlı)	Zweite Nummer (optional)
+1132	Add a second number	دوسرا نمبر شامل کریں	İkinci numara ekle	Zweite Nummer hinzufügen
+1133	Used automatically for the due date of every new invoice, and can be changed per invoice	ہر نئے بل کی مقررہ تاریخ کے لیے خودکار طور پر استعمال ہوتی ہے، اور ہر بل کے لیے بدلی جا سکتی ہے	Her yeni faturanın vade tarihi için otomatik kullanılır; her fatura için değiştirilebilir	Wird automatisch für das Fälligkeitsdatum jeder neuen Rechnung verwendet und kann je Rechnung geändert werden
+1134	Address on the map (optional)	نقشے پر پتہ (اختیاری)	Haritada adres (isteğe bağlı)	Adresse auf der Karte (optional)
+1135	Location set	مقام منتخب ہو گیا	Konum belirlendi	Standort festgelegt
+1136	Set location with a pin	پن کے ذریعے مقام منتخب کریں	Konumu iğneyle belirle	Standort per Stecknadel festlegen
+1137	Year {y}	سال {y}	{y} yılı	Jahr {y}
+1138	Year	سال	Yıl	Jahr
+1139	Statistics	اعداد و شمار	İstatistikler	Statistiken
+1140	Receipts	وصولیاں	Tahsilatlar	Einnahmen
+1141	Payments	ادائیگیاں	Ödemeler	Zahlungen
+1142	Balance for you	آپ کے لیے بیلنس	Alacak bakiyesi	Ihr Guthaben
+1143	Balance you owe	آپ پر بیلنس	Borç bakiyesi	Ihre Schulden
+1144	Discounts	رعایتیں	İndirimler	Rabatte
+1145	Expenses	اخراجات	Giderler	Ausgaben
+1146	Scope	دائرہ	Kapsam	Umfang
+1147	Balance for you at start	شروع میں آپ کے لیے بیلنس	Dönem başı alacak	Ihr Guthaben am Anfang
+1148	Balance for you at end	آخر میں آپ کے لیے بیلنس	Dönem sonu alacak	Ihr Guthaben am Ende
+1149	Balance you owe at start	شروع میں آپ پر بیلنس	Dönem başı borç	Ihre Schulden am Anfang
+1150	Balance you owe at end	آخر میں آپ پر بیلنس	Dönem sonu borç	Ihre Schulden am Ende
+1151	Number of transactions	لین دین کی تعداد	İşlem sayısı	Anzahl der Buchungen
+1152	Active people	فعال افراد	Aktif kişiler	Aktive Personen
+1153	Currency exchange: out	کرنسی تبادلہ: خارج	Döviz çevirme: çıkış	Währungstausch: Ausgang
+1154	Currency exchange: in	کرنسی تبادلہ: داخل	Döviz çevirme: giriş	Währungstausch: Eingang
+1155	Activity by period	مدت کے لحاظ سے سرگرمی	Döneme göre hareket	Aktivität nach Zeitraum
+1156	Balance trend	بیلنس کا رجحان	Bakiye gelişimi	Saldenverlauf
+1157	Balances by person	شخص کے لحاظ سے بیلنس	Kişiye göre bakiyeler	Salden nach Person
+1158	Start of period	مدت کا آغاز	Dönem başı	Periodenbeginn
+1159	Debts	قرض	Borçlar	Schulden
+1160	Repayments	ادائیگیاں	Geri ödemeler	Rückzahlungen
+1161	End of period	مدت کا اختتام	Dönem sonu	Periodenende
+1162	Debt for you	آپ کے لیے قرض	Alacak	Forderung
+1163	Debt you owe	آپ پر قرض	Borç	Verbindlichkeit
+1164	Receipt	وصولی	Tahsilat	Einnahme
+1165	Payment	ادائیگی	Ödeme	Zahlung
+1166	Export statistics	اعداد و شمار برآمد کریں	İstatistikleri dışa aktar	Statistiken exportieren
+1167	PDF with charts	چارٹس کے ساتھ PDF	Grafikli PDF	PDF mit Diagrammen
+1168	PDF with each person's transactions	ہر شخص کے لین دین کے ساتھ PDF	Her kişinin hareketleriyle PDF	PDF mit den Buchungen jeder Person
+1169	Currency exchange	کرنسی تبادلہ	Döviz çevirme	Währungstausch
+1170	out	خارج	çıkış	Ausgang
+1171	in	داخل	giriş	Eingang
+1172	Breakdown of activity	سرگرمی کی تقسیم	Hareket dağılımı	Verteilung der Aktivität
+1173	Account summary	کھاتے کا خلاصہ	Hesap özeti	Kontoübersicht
+1174	Full account statement for {name}	{name} کا مکمل کھاتہ گوشوارہ	{name} için tam hesap ekstresi	Vollständiger Kontoauszug für {name}
+1175	Export and send to the client, or save	برآمد کر کے گاہک کو بھیجیں یا محفوظ کریں	Dışa aktar ve müşteriye gönder ya da kaydet	Exportieren und an den Kunden senden oder speichern
+1176	Export report (PDF / Excel)	رپورٹ برآمد کریں (PDF / Excel)	Raporu dışa aktar (PDF / Excel)	Bericht exportieren (PDF / Excel)
+1177	Amounts are in the debt currency; payments in another currency count at their equivalent value.	رقوم قرض کی کرنسی میں ہیں؛ دوسری کرنسی میں ادائیگی مساوی قیمت پر شمار ہوتی ہے۔	Tutarlar borç para birimindedir; başka para birimiyle ödeme karşılık değeriyle sayılır.	Beträge sind in der Schuldwährung; Zahlungen in anderer Währung zählen zum Gegenwert.
+1178	Send to {name} via WhatsApp	{name} کو واٹس ایپ پر بھیجیں	{name} kişisine WhatsApp ile gönder	Per WhatsApp an {name} senden
+1179	Payment dates	ادائیگی کی تاریخیں	Ödeme tarihleri	Zahlungstermine
+1180	Within 7 days	7 دنوں کے اندر	7 gün içinde	Innerhalb von 7 Tagen
+1181	Nearest date	قریب ترین تاریخ	En yakın tarih	Nächster Termin
+1182	Second number	دوسرا نمبر	İkinci numara	Zweite Nummer
+1183	Address	پتہ	Adres	Adresse
+1184	Open in maps	نقشے میں کھولیں	Haritada aç	In Karten öffnen
+1185	Directions	راستہ	Yol tarifi	Route
+1186	Amounts due	واجب الادا رقوم	Vadesi gelenler	Fällige Beträge
+1187	Total due to you	آپ کو واجب الادا کل رقم	Size ödenecek toplam	Gesamt fällig an Sie
+1188	Total you owe	آپ پر واجب الادا کل رقم	Ödemeniz gereken toplam	Gesamt von Ihnen fällig
+1189	Nearest payment date	قریب ترین ادائیگی کی تاریخ	En yakın ödeme tarihi	Nächster Zahlungstermin
+1190	Open invoices	کھلے بل	Açık faturalar	Offene Rechnungen
+1191	{p} of {n} installments paid	{n} میں سے {p} اقساط ادا	{n} taksitten {p} ödendi	{p} von {n} Raten bezahlt
+1192	No due date	کوئی مقررہ تاریخ نہیں	Vadesiz	Ohne Fälligkeit
+1193	Installment schedule	اقساط کا شیڈول	Taksit planı	Ratenplan
+1194	Paid	ادا شدہ	Ödendi	Bezahlt
+1195	Paid {a} · remaining {b}	ادا {a} · باقی {b}	Ödenen {a} · kalan {b}	Bezahlt {a} · offen {b}
+1196	Unpaid	غیر ادا شدہ	Ödenmedi	Unbezahlt
+1197	Operation not found in the undo log	کارروائی واپسی کے ریکارڈ میں نہیں ملی	İşlem geri alma kaydında bulunamadı	Vorgang nicht im Rückgängig-Protokoll gefunden
+1198	This operation was already undone	یہ کارروائی پہلے ہی واپس لی جا چکی ہے	Bu işlem zaten geri alındı	Dieser Vorgang wurde bereits rückgängig gemacht
+1199	This data changed after this operation. Undo the newer related operations first.	اس کارروائی کے بعد یہ ڈیٹا بدل گیا۔ پہلے بعد کی متعلقہ کارروائیاں واپس لیں۔	Bu veriler bu işlemden sonra değişti. Önce ilgili daha yeni işlemleri geri alın.	Diese Daten wurden nach diesem Vorgang geändert. Machen Sie zuerst die neueren zugehörigen Vorgänge rückgängig.
+1200	This person has other transactions. Delete or undo them first.	اس شخص کے دیگر لین دین ہیں۔ پہلے انہیں حذف کریں یا واپس لیں۔	Bu kişinin başka hareketleri var. Önce onları silin veya geri alın.	Diese Person hat weitere Buchungen. Löschen Sie diese zuerst oder machen Sie sie rückgängig.
+1201	This category has other expenses.	اس زمرے میں دیگر اخراجات ہیں۔	Bu kategoride başka giderler var.	Diese Kategorie hat weitere Ausgaben.
+1202	Enter the payment term in days (1 to 3650)	ادائیگی کی مدت دنوں میں لکھیں (1 سے 3650)	Ödeme vadesini gün olarak yazın (1–3650)	Geben Sie das Zahlungsziel in Tagen ein (1 bis 3650)
+1203	Too many installments	اقساط بہت زیادہ ہیں	Taksit sayısı çok fazla	Zu viele Raten
+1204	Each installment must be greater than zero	ہر قسط صفر سے زیادہ ہونی چاہیے	Her taksit sıfırdan büyük olmalı	Jede Rate muss größer als null sein
+1205	Installments do not add up to the invoice amount	اقساط کا مجموعہ بل کی رقم کے برابر نہیں	Taksitlerin toplamı fatura tutarına eşit değil	Die Summe der Raten entspricht nicht dem Rechnungsbetrag
+1206	A voided or deleted transaction cannot be edited	منسوخ یا حذف شدہ لین دین میں ترمیم نہیں ہو سکتی	İptal edilmiş veya silinmiş hareket düzenlenemez	Eine stornierte oder gelöschte Buchung kann nicht bearbeitet werden
+1207	Transaction not found in the trash	لین دین ردی میں نہیں ملا	Hareket çöp kutusunda bulunamadı	Buchung nicht im Papierkorb gefunden
+1208	Choose two different currencies	دو مختلف کرنسیاں منتخب کریں	İki farklı para birimi seçin	Wählen Sie zwei verschiedene Währungen
+1209	Choose both currencies	دونوں کرنسیاں منتخب کریں	İki para birimini de seçin	Wählen Sie beide Währungen
+1210	The result is zero. Check the amount and exchange rate.	نتیجہ صفر ہے۔ رقم اور شرح تبادلہ چیک کریں۔	Sonuç sıfır. Tutarı ve kuru kontrol edin.	Das Ergebnis ist null. Prüfen Sie Betrag und Wechselkurs.
+1211	Invalid date	غلط تاریخ	Geçersiz tarih	Ungültiges Datum
+1212	Add transaction	لین دین شامل کرنا	Hareket ekleme	Buchung hinzufügen
+1213	Delete transaction	لین دین حذف کرنا	Hareket silme	Buchung löschen
+1214	Restore transaction	لین دین بحال کرنا	Hareketi geri yükleme	Buchung wiederherstellen
+1215	Unarchive person	شخص کو آرکائیو سے نکالنا	Kişiyi arşivden çıkarma	Person aus dem Archiv holen
+1216	Archive category	زمرہ آرکائیو کرنا	Kategoriyi arşivleme	Kategorie archivieren
+1217	Delete exchange entry	تبادلے کا اندراج حذف کرنا	Döviz kaydını silme	Tauschbuchung löschen
+1218	Change exchange rate	شرح تبادلہ تبدیل کرنا	Döviz kurunu değiştirme	Wechselkurs ändern
+1219	One customer	ایک گاہک	Tek müşteri	Ein Kunde
+1220	One supplier	ایک سپلائر	Tek tedarikçi	Ein Lieferant
+1221	None	کوئی نہیں	Yok	Keine
+1222	3 months	3 ماہ	3 ay	3 Monate
+1223	6 months	6 ماہ	6 ay	6 Monate
+1224	Other term	دوسری مدت	Diğer vade	Andere Frist
+1225	Month, year or range: for everyone, customers, suppliers or one person	مہینہ، سال یا مدت: سب کے لیے، گاہکوں، سپلائرز یا ایک شخص کے لیے	Ay, yıl veya dönem: herkes, müşteriler, tedarikçiler ya da tek kişi için	Monat, Jahr oder Zeitraum: für alle, Kunden, Lieferanten oder eine Person
+1226	A payment term for each customer (1 month, 3 months, 6 months or a custom term), with an automatic due date for each invoice that you can change	ہر گاہک کے لیے ادائیگی کی مدت (1 ماہ، 3 ماہ، 6 ماہ یا اپنی مدت)، اور ہر بل کی خودکار مقررہ تاریخ جو بدلی جا سکتی ہے	Her müşteri için ödeme vadesi (1 ay, 3 ay, 6 ay veya özel vade) ve her fatura için değiştirilebilir otomatik vade tarihi	Ein Zahlungsziel pro Kunde (1, 3, 6 Monate oder eigenes Ziel) mit automatischem, änderbarem Fälligkeitsdatum für jede Rechnung
+1227	Split an invoice into one or more installments, with a schedule that updates automatically with every payment	بل کو ایک یا زیادہ اقساط میں تقسیم کریں، شیڈول ہر ادائیگی کے ساتھ خودکار طور پر اپڈیٹ ہوتا ہے	Faturayı bir veya daha fazla taksite bölün; plan her ödemede otomatik güncellenir	Rechnung in eine oder mehrere Raten aufteilen; der Plan aktualisiert sich bei jeder Zahlung automatisch
+1228	In the customer's account: open invoices, total due and the nearest payment date; on the home screen: overdue amounts and what is due within 7 days	گاہک کے کھاتے میں: کھلے بل، کل واجب الادا اور قریب ترین ادائیگی کی تاریخ؛ ہوم اسکرین پر: تاخیر شدہ اور 7 دنوں میں واجب الادا	Müşteri hesabında: açık faturalar, toplam vadesi gelen ve en yakın ödeme tarihi; ana ekranda: gecikenler ve 7 gün içinde vadesi gelenler	Im Kundenkonto: offene Rechnungen, Gesamtfälliges und nächster Zahlungstermin; auf dem Startbildschirm: Überfälliges und was in 7 Tagen fällig ist
+1229	Statistics with charts for a month, a year or a range you choose, for everyone, customers, suppliers or one person, with PDF and Excel export and sending to the client	مہینے، سال یا منتخب مدت کے لیے چارٹس کے ساتھ اعداد و شمار، سب کے لیے، گاہکوں، سپلائرز یا ایک شخص کے لیے، PDF اور Excel برآمد اور گاہک کو بھیجنے کے ساتھ	Ay, yıl veya seçtiğiniz dönem için grafikli istatistikler; herkes, müşteriler, tedarikçiler veya tek kişi için, PDF ve Excel dışa aktarma ve müşteriye gönderme ile	Statistiken mit Diagrammen für einen Monat, ein Jahr oder einen gewählten Zeitraum, für alle, Kunden, Lieferanten oder eine Person, mit PDF- und Excel-Export und Versand an den Kunden
+1230	Pay in a currency other than the debt currency at the current rate (editable for that operation only), with a warning if the amount exceeds the remaining balance	قرض کی کرنسی سے مختلف کرنسی میں موجودہ شرح پر ادائیگی (صرف اس کارروائی کے لیے قابل ترمیم)، اور رقم باقی سے زیادہ ہونے پر انتباہ	Borç para biriminden farklı bir para birimiyle güncel kurdan ödeme (yalnızca o işlem için düzenlenebilir); tutar kalanı aşarsa uyarı	Zahlung in einer anderen Währung als der Schuldwährung zum aktuellen Kurs (nur für diesen Vorgang änderbar), mit Warnung, wenn der Betrag den Rest übersteigt
+1231	Currency exchange screen and current exchange rates; every exchange is saved in the log	کرنسی تبادلے کی اسکرین اور موجودہ شرح تبادلہ؛ ہر تبادلہ ریکارڈ میں محفوظ ہوتا ہے	Döviz çevirme ekranı ve güncel kurlar; her çevirme kayda alınır	Bildschirm für Währungstausch und aktuelle Wechselkurse; jeder Tausch wird protokolliert
+1232	Operations log with undo for any of the last 50 operations	آخری 50 کارروائیوں میں سے کسی کو بھی واپس لینے کے ساتھ کارروائیوں کا ریکارڈ	Son 50 işlemden herhangi birini geri alabileceğiniz işlem kaydı	Vorgangsprotokoll mit Rückgängig für jeden der letzten 50 Vorgänge
+1233	A second number for each customer or supplier, and their address on the map with a pin and directions	ہر گاہک یا سپلائر کے لیے دوسرا نمبر، اور نقشے پر پن کے ساتھ پتہ اور راستہ	Her müşteri veya tedarikçi için ikinci numara ve haritada iğneli adres ile yol tarifi	Eine zweite Nummer für jeden Kunden oder Lieferanten und die Adresse auf der Karte mit Stecknadel und Route
+1234	Fixed backup to Google Drive	گوگل ڈرائیو پر بیک اپ درست کیا گیا	Google Drive yedeklemesi düzeltildi	Sicherung auf Google Drive repariert
