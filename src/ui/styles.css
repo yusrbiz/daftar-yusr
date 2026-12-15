@@ -575,6 +575,11 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .debt_on { --tc: var(--c-debt-on); }
 .received { --tc: var(--c-rcv); }
 .paid { --tc: var(--c-pay); }
+/* زرّا الحركة: + قبض (أخضر) و − صرف (أحمر)، وكل حركة بلون زرّها */
+:root { --c-in: #00A651; --c-out: #E5392B; --in-txt: #0E7A4F; --out-txt: #C62A1E; }
+:root.dark { --c-in: #22D37A; --c-out: #FF5C4D; --in-txt: #4CC48C; --out-txt: #FF7A6E; }
+.received, .debt_on, .flow.in { --tc: var(--c-in); }
+.paid, .debt_me, .flow.out { --tc: var(--c-out); }
 .settle { --tc: var(--c-settle); }
 .opening { --tc: var(--c-open); }
 .tico.exp { --tc: var(--c-exp); }
@@ -597,7 +602,14 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .balcard { cursor: pointer; }
 .sumline { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 700; color: var(--text-2); background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
 .sumline.late { color: var(--warn); background: var(--warn-soft); }
-.actions2 { display: grid; grid-template-columns: 1fr 1fr 64px; gap: 8px; }
+.actions2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actbtn.flow { border: 1.5px solid color-mix(in srgb, var(--tc) 40%, transparent); background: color-mix(in srgb, var(--tc) 8%, var(--surface)); }
+.fsign { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--tc); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--tc) 38%, transparent); }
+.types.flows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.type-btn.flow .fsign { width: 36px; height: 36px; border-radius: 11px; }
+.type-btn.on.flow { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--surface)); box-shadow: 0 4px 14px color-mix(in srgb, var(--tc) 30%, transparent); }
+.qt.flow .fsign { width: 24px; height: 24px; border-radius: 7px; box-shadow: none; }
+.qt.on.flow { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--surface)); }
 .actions2 .actbtn { min-width: 0; min-height: 64px; padding: 12px; gap: 10px; }
 .actions2 .actbtn .a2 { display: none; }
 .actions2 .actbtn .a1 { font-size: 1.08rem; }
@@ -663,9 +675,7 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .sumbox .srow.pay{background:var(--warn-soft)}
 .sumbox .srow.pay span,.sumbox .srow.pay b{color:var(--warn);font-weight:800}
 /* رقم الحركة بلون نوعها */
-.tamt.debt_me { color: var(--me); }
-.tamt.debt_on { color: var(--on); }
-.tamt.received { color: var(--rcv); }
-.tamt.paid { color: var(--pay); }
+.tamt.received, .tamt.debt_on { color: var(--in-txt); }
+.tamt.paid, .tamt.debt_me { color: var(--out-txt); }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
 @supports (-webkit-touch-callout: none) { .input, .select, .textarea, input, textarea, select { font-size: max(16px, 1rem); } }

@@ -1164,7 +1164,7 @@ export default {
 "آخر المدة": "End of period",
 "دين لك": "Debt for you",
 "دين عليك": "Debt you owe",
-"قبض": "Receipt",
+"قبض": "Received",
 "دفع": "Payment",
 "تصدير الإحصائيات": "Export statistics",
 "PDF مع الرسوم البيانية": "PDF with charts",
@@ -1418,7 +1418,7 @@ export default {
 "متبقي": "Left",
 "{n} ديون مفتوحة": "{n} open debts",
 "أخرى": "Other",
-"صرف": "Exchange",
+"صرف": "Paid out",
 "معلومات": "Info",
 "مفتوحة": "Open",
 "لا توجد حركات بهذا التصنيف": "No entries in this filter",
@@ -1554,5 +1554,13 @@ export default {
 "قيّم التطبيق على {store}": "Rate the app on {store}",
 "هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق من المتجر ثم أعد المحاولة.": "This backup is from a newer app version. Update the app from the store and try again.",
 "يعمل التطبيق كاملًا دون إنترنت. يُستخدم الاتصال فقط عندما تطلبه أنت: مشاركة كشف أو رسالة عبر واتساب، أو حفظ ملف في Google Drive، أو رفع نسخة احتياطية إلى حساب Google Drive الخاص بك إن فعّلت هذه الميزة، أو عرض الخريطة لتحديد عنوان عميل (تُحمَّل صورها من OpenStreetMap)، أو التحقق من التحديثات عبر المتجر (Google Play أو App Store).": "The app works fully without internet. The connection is used only when you ask: sharing a statement or message via WhatsApp, saving a file to Google Drive, uploading a backup to your own Google Drive account if you enable that feature, showing the map to set a customer address (map images load from OpenStreetMap), or checking for updates via the store (Google Play or the App Store).",
-"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "The app keeps a daily backup on your phone for the last 30 days. A backup you export off the phone is saved where you choose without a password, so keep it somewhere only you can reach. On Android you can optionally link your own Google account so the app uploads a copy every day to the app's hidden folder in your own Google Drive (drive.appdata access only): the app cannot reach your other files, no one else can see the copy, and nothing is sent to our servers. Your phone's system may copy the app's data to your account (Google on Android, iCloud on iPhone) if backup is enabled on your phone; that is subject to that company's privacy policy."
+"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "The app keeps a daily backup on your phone for the last 30 days. A backup you export off the phone is saved where you choose without a password, so keep it somewhere only you can reach. On Android you can optionally link your own Google account so the app uploads a copy every day to the app's hidden folder in your own Google Drive (drive.appdata access only): the app cannot reach your other files, no one else can see the copy, and nothing is sent to our servers. Your phone's system may copy the app's data to your account (Google on Android, iCloud on iPhone) if backup is enabled on your phone; that is subject to that company's privacy policy.",
+"صرف عملة": "Exchange",
+"أعطيته": "Given to them",
+"ما استلمته من الشخص: مال أو بضاعة": "What you received from the person: money or goods",
+"ما أعطيته للشخص: مال أو بضاعة": "What you gave the person: money or goods",
+"سجّل حركته": "Record their entries",
+"زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Just two buttons: “+ Received” for what you get from them, “− Paid out” for what you give",
+"حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Simpler entries: just two buttons, “+ Received” for what you get from a person and “− Paid out” for what you give, instead of owed to me, I owe, received, paid and opening balance",
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Each entry’s amount is shown in its button’s color: received in green, paid out in red"
 };

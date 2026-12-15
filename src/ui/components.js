@@ -15,13 +15,41 @@ export function useStore() {
 
 // ---------- أنواع الحركات ----------
 export const TYPE_META = {
-  debt_me: { label: 'دين لي', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'inArrow' },
-  debt_on: { label: 'دين عليّ', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'outArrow' },
-  received: { label: 'قبضت', hint: 'استلمت مبلغًا من الشخص', icon: 'down' },
-  paid: { label: 'دفعت', hint: 'دفعت مبلغًا إلى الشخص', icon: 'up' },
+  debt_me: { label: 'صرف', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'minus' },
+  debt_on: { label: 'قبض', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
+  received: { label: 'قبض', hint: 'استلمت مبلغًا من الشخص', icon: 'plus' },
+  paid: { label: 'صرف', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
   opening: { label: 'رصيد افتتاحي', hint: 'رصيد سابق قبل استخدام التطبيق', icon: 'bookOpen' },
   settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
 };
+
+// ---------- زرّا الحركة: + قبض و − صرف ----------
+// قبض: ما يصلك من الشخص (مال أو بضاعة) فينقص ما لك عنده
+// صرف: ما تعطيه للشخص (مال أو بضاعة) فيزيد ما لك عنده
+export const FLOW_META = {
+  in: { label: 'قبض', sign: '+', hint: 'استلمت منه', icon: 'plus', cls: 'received' },
+  out: { label: 'صرف', sign: '−', hint: 'أعطيته', icon: 'minus', cls: 'debt_me' },
+};
+export const FLOWS = ['in', 'out'];
+export function flowOf(type) {
+  if (type === 'received' || type === 'debt_on') return 'in';
+  if (type === 'paid' || type === 'debt_me') return 'out';
+  return null;
+}
+/** هل الشخص في جهة الموردين؟ (يحدد النوع الداخلي للحركة) */
+export function supplierSide(contact, bal) {
+  if (!contact) return false;
+  if (contact.kind === 'supplier') return true;
+  if (contact.kind === 'customer') return false;
+  const v = Object.values(bal || {});
+  return v.some((x) => x < 0) && !v.some((x) => x > 0);
+}
+/** النوع الداخلي لزر القبض أو الصرف: للعميل صرف = دين له وقبض = تسديد منه، وللمورد قبض = دين عليك وصرف = تسديد له */
+export function typeForFlow(flow, contact, bal) {
+  const sup = supplierSide(contact, bal);
+  if (flow === 'in') return sup ? 'debt_on' : 'received';
+  return sup ? 'paid' : 'debt_me';
+}
 
 export const SETTLE_KINDS = {
   discount: 'خصم متفق عليه',
@@ -120,7 +148,8 @@ export function Avatar({ name, size = 42 }) {
 }
 
 export function TypeIcon({ type, size = 20 }) {
-  return html`<span class=${`tico ${type}`}><${Icon} name=${TYPE_META[type]?.icon || 'file'} size=${size} /></span>`;
+  const f = flowOf(type);
+  return html`<span class=${`tico ${type}`}><${Icon} name=${TYPE_META[type]?.icon || 'file'} size=${size} stroke=${f ? 3 : undefined} /></span>`;
 }
 
 // ---------- الهيكل ----------

@@ -5,9 +5,9 @@ import { S, contactsList, can, isOwner, analysis, txsOf, archiveContact, closure
 import { useStore, Header, Chips, Empty, Bal, Avatar, KIND_LABEL, useProgressive, curName, curShort, curColor, curList, Money, balWords } from '../components.js';
 import { ContactRow, TxRow, dueLabel, SectionTitle, daysText } from './common.js';
 import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
-import { openContactForm, openNewTx, openOpeningForm, openSettleForm, openDiscountForm, termText } from './forms.js';
+import { openContactForm, openNewTx, openSettleForm, openDiscountForm, termText } from './forms.js';
 import { openInMaps, openDirections } from '../map.js';
-import { TYPE_META, TypeIcon } from '../components.js';
+import { FLOW_META, FLOWS, typeForFlow } from '../components.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
 import { fmt } from '../../core/money.js';
@@ -83,7 +83,6 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed }) {
 }
 
 // ======================= صفحة الشخص =======================
-const PRIMARY_TYPES = { customer: ['debt_me', 'received'], supplier: ['debt_on', 'paid'] };
 
 export function PersonScreen({ id }) {
   useStore();
@@ -114,12 +113,10 @@ export function PersonScreen({ id }) {
   const menu = async () => {
     const v = await actionSheet(c.name, [
       owner && { value: 'edit', label: t('تعديل البيانات'), icon: 'edit' },
-      owner && { value: 'opening', label: t('رصيد افتتاحي'), sub: t('رصيد سابق قبل استخدام التطبيق'), icon: 'bookOpen' },
       owner && { value: 'archive', label: c.archived ? t('إلغاء الأرشفة') : t('أرشفة'), sub: c.archived ? '' : t('متاح فقط إذا كان الرصيد صفرًا'), icon: 'archive' },
     ]);
     try {
       if (v === 'edit') await openContactForm({ contact: c });
-      if (v === 'opening') await openOpeningForm(id);
       if (v === 'archive') {
         if (!c.archived && !(await confirmDialog({ title: t('أرشفة {name}؟', { name: c.name }), message: t('يختفي من القائمة الرئيسية وتبقى كل بياناته في الأرشيف والتقارير.'), ok: t('أرشفة') }))) return;
         await archiveContact(id, !c.archived);
@@ -154,17 +151,7 @@ export function PersonScreen({ id }) {
   const dd = nextUp ? daysBetween(dayKey(), nextUp.due) : 0;
   const nextText = !nextUp ? '' : dd === 0 ? t('يستحق اليوم') : dd === 1 ? t('يستحق غدًا') : dd <= 30 ? t('أقرب سداد بعد {n}', { n: daysText(dd) }) : `${t('أقرب سداد')}: ${fmtDate(nextUp.due)}`;
   const summaryLine = [lateParts.length ? `${t('متأخر')} ${lateParts.join(' + ')}` : '', nextText].filter(Boolean).join(' · ');
-  const prim = PRIMARY_TYPES[c.kind] || (Object.values(a.bal).some((v) => v < 0) && !Object.values(a.bal).some((v) => v > 0) ? PRIMARY_TYPES.supplier : PRIMARY_TYPES.customer);
-  const others = ['debt_me', 'debt_on', 'received', 'paid'].filter((x) => !prim.includes(x));
-  const more = async () => {
-    const v = await actionSheet(t('حركة أخرى'), [
-      ...others.map((ty) => ({ value: ty, label: t(TYPE_META[ty].label), sub: shortHint(ty), icon: TYPE_META[ty].icon })),
-      owner && { value: 'opening', label: t('رصيد افتتاحي'), sub: t('رصيد سابق قبل استخدام التطبيق'), icon: 'bookOpen' },
-    ]);
-    if (!v) return;
-    if (v === 'opening') { await openOpeningForm(id); return; }
-    openNewTx({ contactId: id, type: v });
-  };
+  const newFlow = (f) => openNewTx({ contactId: id, type: typeForFlow(f, c, a.bal) });
   const cnt = { open: a.open.length, late: a.open.filter((o) => o.overdue).length, paid: paidIds.size };
   const hasInfo = c.phone || c.phone2 || c.location || c.payTerm || (c.note && owner);
 
@@ -203,16 +190,15 @@ export function PersonScreen({ id }) {
       </div>
 
       <div class="actions2 mt12">
-        ${prim.map((ty) => html`<button class=${`actbtn ${ty}`} onClick=${() => openNewTx({ contactId: id, type: ty })}>
-          <${TypeIcon} type=${ty} size=${22} /><span class="grow"><div class="a1">${t(TYPE_META[ty].label)}</div><div class="a2">${shortHint(ty)}</div></span></button>`)}
-        <button class="actmore" aria-label=${t('أخرى')} onClick=${more}><${Icon} name="more" size=${20} /><span>${t('أخرى')}</span></button>
+        ${FLOWS.map((f) => html`<button class=${`actbtn flow ${f}`} onClick=${() => newFlow(f)}>
+          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${28} stroke=${3.2} /></span><span class="grow"><div class="a1">${t(FLOW_META[f].label)}</div><div class="a2">${t(FLOW_META[f].hint)}</div></span></button>`)}
       </div>
 
       <div class="iconrow mt12">
         <button onClick=${() => go('statement', { contactId: id })}><${Icon} name="file" size=${21} /><span>${t('كشف حساب')}</span></button>
         <button class="wa" onClick=${waReminder}><${Icon} name="whatsapp" size=${21} /><span>${t('واتساب')}</span></button>
         ${owner && html`<button onClick=${() => openDiscountForm(id)}><${Icon} name="scale" size=${21} /><span>${t('خصم')}</span></button>`}
-        ${owner && html`<button onClick=${() => go('exchange', { contactId: id })}><${Icon} name="exchange" size=${21} /><span>${t('صرف')}</span></button>`}
+        ${owner && html`<button onClick=${() => go('exchange', { contactId: id })}><${Icon} name="exchange" size=${21} /><span>${t('صرف عملة')}</span></button>`}
       </div>
 
       ${hasInfo && html`<button class="infohead mt12" onClick=${() => setInfo(!info)}><${Icon} name="info" size=${17} /><span class="grow">${t('معلومات')}</span><${Icon} name=${info ? 'chevD' : 'chevL'} size=${16} /></button>`}
@@ -236,9 +222,6 @@ export function PersonScreen({ id }) {
     </div></div>`;
 }
 
-function shortHint(ty) {
-  return { debt_me: t('مبلغ مستحق لك'), debt_on: t('مبلغ مستحق عليك'), received: t('استلمت منه'), paid: t('دفعت له') }[ty];
-}
 
 /** نص التذكير عبر واتساب لشخص */
 export function reminderText(c, a) {

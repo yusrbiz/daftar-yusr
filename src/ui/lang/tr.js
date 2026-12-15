@@ -1418,7 +1418,7 @@ export default {
 "متبقي": "Kalan",
 "{n} ديون مفتوحة": "{n} açık borç",
 "أخرى": "Diğer",
-"صرف": "Döviz",
+"صرف": "Ödeme",
 "معلومات": "Bilgi",
 "مفتوحة": "Açık",
 "لا توجد حركات بهذا التصنيف": "Bu filtrede işlem yok",
@@ -1554,5 +1554,13 @@ export default {
 "قيّم التطبيق على {store}": "Uygulamayı {store} üzerinde değerlendirin",
 "هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق من المتجر ثم أعد المحاولة.": "Bu yedek uygulamanın daha yeni bir sürümünden. Uygulamayı mağazadan güncelleyip tekrar deneyin.",
 "يعمل التطبيق كاملًا دون إنترنت. يُستخدم الاتصال فقط عندما تطلبه أنت: مشاركة كشف أو رسالة عبر واتساب، أو حفظ ملف في Google Drive، أو رفع نسخة احتياطية إلى حساب Google Drive الخاص بك إن فعّلت هذه الميزة، أو عرض الخريطة لتحديد عنوان عميل (تُحمَّل صورها من OpenStreetMap)، أو التحقق من التحديثات عبر المتجر (Google Play أو App Store).": "Uygulama internetsiz tamamen çalışır. Bağlantı yalnızca siz istediğinizde kullanılır: WhatsApp ile ekstre veya mesaj paylaşmak, Google Drive'a dosya kaydetmek, bu özelliği açarsanız kendi Google Drive hesabınıza yedek yüklemek, müşteri adresini belirlemek için haritayı göstermek (harita görüntüleri OpenStreetMap'ten yüklenir) ya da mağazadan (Google Play veya App Store) güncelleme denetlemek.",
-"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "Uygulama telefonunuzda son 30 günün günlük yedeğini tutar. Telefon dışına aktardığınız yedek parolasız olarak seçtiğiniz yere kaydedilir; bu yüzden onu yalnızca sizin erişebileceğiniz bir yerde saklayın. Android’de isterseniz kendi Google hesabınızı bağlayabilirsiniz; uygulama her gün bir kopyayı kendi Google Drive'ınızdaki gizli uygulama klasörüne yükler (yalnızca drive.appdata erişimi): uygulama diğer dosyalarınıza erişemez, kopyayı sizden başka kimse göremez ve sunucularımıza hiçbir şey gönderilmez. Telefonunuzda yedekleme açıksa telefonun sistemi uygulama verilerini hesabınıza (Android’de Google, iPhone’da iCloud) kopyalayabilir; bu ilgili şirketin gizlilik politikasına tabidir."
+"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "Uygulama telefonunuzda son 30 günün günlük yedeğini tutar. Telefon dışına aktardığınız yedek parolasız olarak seçtiğiniz yere kaydedilir; bu yüzden onu yalnızca sizin erişebileceğiniz bir yerde saklayın. Android’de isterseniz kendi Google hesabınızı bağlayabilirsiniz; uygulama her gün bir kopyayı kendi Google Drive'ınızdaki gizli uygulama klasörüne yükler (yalnızca drive.appdata erişimi): uygulama diğer dosyalarınıza erişemez, kopyayı sizden başka kimse göremez ve sunucularımıza hiçbir şey gönderilmez. Telefonunuzda yedekleme açıksa telefonun sistemi uygulama verilerini hesabınıza (Android’de Google, iPhone’da iCloud) kopyalayabilir; bu ilgili şirketin gizlilik politikasına tabidir.",
+"صرف عملة": "Döviz",
+"أعطيته": "Ona verdim",
+"ما استلمته من الشخص: مال أو بضاعة": "Kişiden aldığınız: para veya mal",
+"ما أعطيته للشخص: مال أو بضاعة": "Kişiye verdiğiniz: para veya mal",
+"سجّل حركته": "İşlemini kaydedin",
+"زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Yalnızca iki düğme: aldıklarınız için «+ Tahsilat», verdikleriniz için «− Ödeme»",
+"حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Daha basit işlemler: alacağım, borcum, tahsil ettim, ödedim ve açılış bakiyesi yerine yalnızca iki düğme; kişiden aldıklarınız için «+ Tahsilat», verdikleriniz için «− Ödeme»",
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Her işlemin tutarı düğmesinin renginde: tahsilat yeşil, ödeme kırmızı"
 };

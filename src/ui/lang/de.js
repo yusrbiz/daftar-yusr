@@ -1418,7 +1418,7 @@ export default {
 "متبقي": "Offen",
 "{n} ديون مفتوحة": "{n} offene Schulden",
 "أخرى": "Andere",
-"صرف": "Wechsel",
+"صرف": "Ausgabe",
 "معلومات": "Info",
 "مفتوحة": "Offen",
 "لا توجد حركات بهذا التصنيف": "Keine Buchungen in diesem Filter",
@@ -1554,5 +1554,13 @@ export default {
 "قيّم التطبيق على {store}": "App im {store} bewerten",
 "هذه النسخة من إصدار أحدث من التطبيق. حدّث التطبيق من المتجر ثم أعد المحاولة.": "Diese Sicherung stammt aus einer neueren Version. Aktualisiere die App über den Store und versuche es erneut.",
 "يعمل التطبيق كاملًا دون إنترنت. يُستخدم الاتصال فقط عندما تطلبه أنت: مشاركة كشف أو رسالة عبر واتساب، أو حفظ ملف في Google Drive، أو رفع نسخة احتياطية إلى حساب Google Drive الخاص بك إن فعّلت هذه الميزة، أو عرض الخريطة لتحديد عنوان عميل (تُحمَّل صورها من OpenStreetMap)، أو التحقق من التحديثات عبر المتجر (Google Play أو App Store).": "Die App funktioniert komplett offline. Internet wird nur auf deinen Wunsch genutzt: Auszug oder Nachricht per WhatsApp, Datei in Google Drive speichern, Sicherung in dein eigenes Google-Drive-Konto hochladen (wenn du das aktivierst), die Karte zum Festlegen einer Kundenadresse anzeigen (Kartenbilder werden von OpenStreetMap geladen) oder Updates über den Store prüfen (Google Play oder App Store).",
-"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "Die App behält tägliche Sicherungen der letzten 30 Tage auf dem Telefon. Exportierte Sicherungen liegen ohne Passwort am gewählten Ort, bewahre sie also dort auf, wo nur du hinkommst. Unter Android kannst du optional dein eigenes Google-Konto verknüpfen, damit die App jeden Tag eine Kopie in den versteckten App-Ordner in deinem eigenen Google Drive hochlädt (nur drive.appdata-Zugriff): Die App kommt nicht an deine anderen Dateien, niemand sonst sieht die Kopie, und nichts wird an unsere Server gesendet. Das System des Handys kann App-Daten in dein Konto kopieren (Google unter Android, iCloud auf dem iPhone), wenn die Sicherung aktiviert ist; dafür gilt die Datenschutzrichtlinie des jeweiligen Unternehmens."
+"يحتفظ التطبيق بنسخة يومية على جوالك لآخر 30 يومًا. النسخة التي تصدّرها خارج الجوال تُحفظ في المكان الذي تختاره دون كلمة سر، فاحفظها في مكان لا يصل إليه غيرك. في أندرويد يمكنك اختياريًا ربط حساب Google الخاص بك ليرفع التطبيق كل يوم نسخة إلى مجلد التطبيق المخفي في Google Drive الخاص بك (صلاحية drive.appdata فقط)، فلا يصل التطبيق إلى ملفاتك الأخرى ولا يراها أحد غيرك، ولا يُرسَل شيء إلى خوادمنا. قد ينسخ نظام الجوال بيانات التطبيق إلى حسابك (Google في أندرويد أو iCloud في الآيفون) إذا كانت ميزة النسخ الاحتياطي في جوالك مفعّلة، وتخضع لسياسة خصوصية الشركة المعنية.": "Die App behält tägliche Sicherungen der letzten 30 Tage auf dem Telefon. Exportierte Sicherungen liegen ohne Passwort am gewählten Ort, bewahre sie also dort auf, wo nur du hinkommst. Unter Android kannst du optional dein eigenes Google-Konto verknüpfen, damit die App jeden Tag eine Kopie in den versteckten App-Ordner in deinem eigenen Google Drive hochlädt (nur drive.appdata-Zugriff): Die App kommt nicht an deine anderen Dateien, niemand sonst sieht die Kopie, und nichts wird an unsere Server gesendet. Das System des Handys kann App-Daten in dein Konto kopieren (Google unter Android, iCloud auf dem iPhone), wenn die Sicherung aktiviert ist; dafür gilt die Datenschutzrichtlinie des jeweiligen Unternehmens.",
+"صرف عملة": "Wechsel",
+"أعطيته": "Ihm gegeben",
+"ما استلمته من الشخص: مال أو بضاعة": "Was du von der Person erhalten hast: Geld oder Ware",
+"ما أعطيته للشخص: مال أو بضاعة": "Was du der Person gegeben hast: Geld oder Ware",
+"سجّل حركته": "Buchung erfassen",
+"زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Nur zwei Tasten: „+ Einnahme“ für das, was du bekommst, „− Ausgabe“ für das, was du gibst",
+"حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Einfachere Buchungen: nur zwei Tasten, „+ Einnahme“ für das, was du von einer Person bekommst, und „− Ausgabe“ für das, was du gibst, statt mir geschuldet, ich schulde, erhalten, bezahlt und Anfangssaldo",
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Der Betrag jeder Buchung in der Farbe ihrer Taste: Einnahmen grün, Ausgaben rot"
 };

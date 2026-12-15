@@ -12,7 +12,7 @@ import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, 
 import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
-  TYPE_META, TypeIcon, typeLabel, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero,
+  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero,
 } from '../components.js';
 import { openSheet, toast, toastError, confirmDialog, promptDialog, SheetHead, go } from '../nav.js';
 import { AttachmentPicker, AttachmentGrid } from '../attachments.js';
@@ -62,7 +62,10 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const orig = edit || correct || null;
   const editing = !!edit;
   const [contactId, setContactId] = useState(orig?.contactId || cid0 || null);
-  const [type, setType] = useState(orig?.type && (USER_TYPES.includes(orig.type) || editing) ? orig.type : type0 || 'debt_me');
+  // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ قبض» و«− صرف»
+  const fixedType = orig && editing && !USER_TYPES.includes(orig.type) ? orig.type : null;
+  const origFlow = orig && USER_TYPES.includes(orig.type) ? flowOf(orig.type) : null;
+  const [flow, setFlow] = useState(origFlow || flowOf(type0) || 'out');
   const [currency, setCurrency] = useState(orig?.currency || pre?.currency || lastCurrency(cid0) || primaryCurrency());
   const [amount, setAmount] = useState(orig ? centsToInput(orig.payAmount || orig.amount) : pre?.amount ? centsToInput(pre.amount) : '');
   const [when, setWhen] = useState(orig ? isoToLocalInput(orig.occurredAt) : pre?.when ? isoToLocalInput(pre.when) : null);
@@ -88,6 +91,8 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
 
   const contact = contactId ? S.contacts.get(contactId) : null;
   const an = contact ? analysis(contactId) : null;
+  // النوع الداخلي: يحفظ نوع الحركة الأصلية ما دام الاتجاه نفسه، ونوع الطلب الأول قبل أي تغيير
+  const type = fixedType || (origFlow && origFlow === flow ? orig.type : !orig && type0 && flowOf(type0) === flow ? type0 : typeForFlow(flow, contact, an?.bal));
   const isPayment = type === 'received' || type === 'paid';
   const isDebt = type === 'debt_me' || type === 'debt_on';
   const payList = [...new Set([...activeCurrencies(), ...(orig?.payCurrency ? [orig.payCurrency] : [])])];
@@ -146,7 +151,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     if (self && self.remaining > 0) allocPreview.push({ credit: self.remaining });
   }
 
-  const typeHint = contact ? hintFor(type, contact.name) : t(TYPE_META[type].hint);
+  const typeHint = contact ? hintFor(type, contact.name) : flowOf(type) ? t(flow === 'in' ? 'ما استلمته من الشخص: مال أو بضاعة' : 'ما أعطيته للشخص: مال أو بضاعة') : t(TYPE_META[type].hint);
 
   const save = async (closedReason) => {
     if (saving) return;
@@ -244,11 +249,11 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
             <button class="btn ghost block mt8" onClick=${async () => { const id = await pickContact(); if (id) setContactId(id); }}>${t('اختر الشخص')}</button>`
           : html`<button class="btn outline block" style="height:58px" onClick=${async () => { const id = await pickContact(); if (id) { setContactId(id); const lc = lastCurrency(id); if (lc && !pre?.currency) setCurrency(lc); } }}><${Icon} name="user" size=${20} />${t('اختر الشخص')}</button>`}
 
-      ${USER_TYPES.includes(type) && html`<div class="types mt12">
-        ${USER_TYPES.map((ty) => html`<button class=${`type-btn ${ty} ${type === ty ? 'on' : ''}`} onClick=${() => { setType(ty); setTargetId(''); }}>
-          <${TypeIcon} type=${ty} size=${18} /><span class="a1">${t(TYPE_META[ty].label)}</span></button>`)}
+      ${!fixedType && html`<div class="types flows mt12">
+        ${FLOWS.map((f) => html`<button class=${`type-btn flow ${f} ${flow === f ? 'on' : ''}`} onClick=${() => { setFlow(f); setTargetId(''); }}>
+          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${24} stroke=${3.2} /></span><span class="a1">${t(FLOW_META[f].label)}</span></button>`)}
       </div>`}
-      ${!USER_TYPES.includes(type) && html`<div class="card flat mt12 row" style="padding:10px 14px;gap:8px"><${TypeIcon} type=${type} size=${18} /><b>${typeLabel(orig || { type })}</b></div>`}
+      ${fixedType && html`<div class="card flat mt12 row" style="padding:10px 14px;gap:8px"><${TypeIcon} type=${type} size=${18} /><b>${typeLabel(orig || { type })}</b></div>`}
       <div class="hint mt8">${typeHint}</div>
 
       <div class="amount-box mt12">
@@ -456,15 +461,6 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
       <${Field} label=${t('ملاحظة داخلية (اختياري)')} hint=${t('لا تظهر في الكشوف المرسلة')}>
         <input class="input" value=${note} onInput=${(e) => setNote(e.target.value)} placeholder=${t('مثال: الحي، المهنة')} />
       </${Field}>
-      ${!editing && isOwner() && html`<div class="card mt16" style="padding:12px 14px">
-        <div class="row between"><div><div class="bold">${t('له رصيد سابق؟')}</div><div class="tiny muted">${t('رصيد افتتاحي من قبل استخدام التطبيق — لا يُحسب قبضًا ولا مصروفًا')}</div></div><${Toggle} on=${withOpening} onChange=${setWithOpening} /></div>
-        ${withOpening && html`<div class="mt12">
-          <${Seg} small value=${opDir} onChange=${setOpDir} options=${[{ v: 'me', l: t('لك عليه') }, { v: 'on', l: t('له عليك') }]} />
-          <div class="mt8"><${CurrencySeg} small value=${opCur} onChange=${setOpCur} /></div>
-          <input class="input ltr mt8" inputmode="decimal" placeholder=${t('المبلغ')} value=${opAmt} onInput=${(e) => setOpAmt(e.target.value)} />
-          <${Field} label=${t('بتاريخ')}><input class="input" type="date" value=${opDate} onInput=${(e) => setOpDate(e.target.value)} /></${Field}>
-        </div>`}
-      </div>`}
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
     </div>
     <div class="sh-foot"><button class="btn primary block" disabled=${saving} onClick=${save}><${Icon} name="check" size=${20} />${saving ? t('جارٍ الحفظ…') : t('حفظ')}</button></div>`;

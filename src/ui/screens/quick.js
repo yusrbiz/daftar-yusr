@@ -2,16 +2,14 @@
 import { html, useState, useEffect, useMemo, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
-import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs } from '../../data/store.js';
+import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs, analysis } from '../../data/store.js';
 import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
 import { termDue } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
-import { TYPE_META, TypeIcon, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
+import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
 import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon } from './forms.js';
-
-const TX_TYPES = ['debt_me', 'debt_on', 'received', 'paid'];
 
 function exampleName() {
   const last = recentTxs(1)[0];
@@ -43,12 +41,14 @@ function QuickEntry({ close, text: text0 = '' }) {
 
   // القيم الفعلية: ما فهمه المحلل، مع ما غيّره المستخدم في البطاقة
   const kind = ov.kind || p.kind;
-  const type = kind === 'tx' ? ov.type || p.type : null;
   const picked = ov.contactId !== undefined;
   const contactId = picked ? ov.contactId : p.contactId;
   const contact = contactId ? S.contacts.get(contactId) : null;
   const newName = !picked && !contact ? p.newName : '';
   const newKind = ov.newKind || p.newKind || 'customer';
+  // زرّا «+ قبض» و«− صرف»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
+  const flowPick = ov.flow || null;
+  const type = kind !== 'tx' ? null : flowPick ? (p.type && flowOf(p.type) === flowPick && !ov.contactId ? p.type : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : p.type;
   const candidates = !picked && !contact ? p.candidates.map((id) => S.contacts.get(id)).filter(Boolean) : [];
   const currency = ov.currency || p.currency || (contact && lastCurrency(contact.id)) || primaryCurrency();
   const cats = categoriesList();
@@ -74,7 +74,7 @@ function QuickEntry({ close, text: text0 = '' }) {
   }
 
   const onText = (v) => { setText(v); setOv({}); setErr(''); };
-  const setType = (v) => setOv({ ...ov, kind: v === 'expense' ? 'expense' : 'tx', type: v === 'expense' ? null : v });
+  const setType = (v) => setOv({ ...ov, kind: v === 'expense' ? 'expense' : 'tx', flow: v === 'expense' ? null : v });
   const choose = async () => { const id = await pickContact(); if (id) setOv({ ...ov, contactId: id }); };
 
   const openFull = () => {
@@ -116,8 +116,8 @@ function QuickEntry({ close, text: text0 = '' }) {
     }
   };
 
-  const typeOpts = [...(canTx ? TX_TYPES : []), ...(canExp ? ['expense'] : [])];
-  const typeOn = kind === 'expense' ? 'expense' : type;
+  const typeOpts = [...(canTx ? FLOWS : []), ...(canExp ? ['expense'] : [])];
+  const typeOn = kind === 'expense' ? 'expense' : flowOf(type);
   const showCard = !!text.trim();
 
   return html`
@@ -133,8 +133,8 @@ function QuickEntry({ close, text: text0 = '' }) {
 
       ${showCard && html`<div class="card qcard mt12">
         <div class="flabel mb8">${t('فهمتُ العملية هكذا')}${p.sure && kind ? '' : html` <span class="qwarn">${t('تأكد منها')}</span>`}</div>
-        <div class="qtypes">${typeOpts.map((ty) => html`<button class=${`qt ${ty} ${typeOn === ty ? 'on' : ''}`} onClick=${() => setType(ty)}>
-          ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<${TypeIcon} type=${ty} size=${16} />`}<span>${ty === 'expense' ? t('مصروف') : t(TYPE_META[ty].label)}</span></button>`)}</div>
+        <div class="qtypes">${typeOpts.map((ty) => html`<button class=${`qt ${ty === 'expense' ? ty : `flow ${ty}`} ${typeOn === ty ? 'on' : ''}`} onClick=${() => setType(ty)}>
+          ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<span class="fsign"><${Icon} name=${FLOW_META[ty].icon} size=${16} stroke=${3.2} /></span>`}<span>${ty === 'expense' ? t('مصروف') : t(FLOW_META[ty].label)}</span></button>`)}</div>
 
         <div class="qamount mt12">
           ${amount ? html`<b class="num">${fmt(amount)}</b> <span class="muted">${curName(currency)} ${curShort(currency)}</span>` : html`<span class="muted">${t('المبلغ؟')}</span>`}
