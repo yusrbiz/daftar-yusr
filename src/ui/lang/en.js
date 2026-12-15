@@ -1562,5 +1562,19 @@ export default {
 "سجّل حركته": "Record their entries",
 "زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Just two buttons: “+ Received” for what you get from them, “− Paid out” for what you give",
 "حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Simpler entries: just two buttons, “+ Received” for what you get from a person and “− Paid out” for what you give, instead of owed to me, I owe, received, paid and opening balance",
-"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Each entry’s amount is shown in its button’s color: received in green, paid out in red"
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Each entry’s amount is shown in its button’s color: received in green, paid out in red",
+"الموردين": "Suppliers",
+"يتوفر تحديث جديد": "A new update is available",
+"الإصدار {v} متاح الآن على متجر {store}.": "Version {v} is now available on {store}.",
+"إصدار جديد متاح الآن على متجر {store}.": "A new version is now available on {store}.",
+"حدّث التطبيق لتحصل على آخر الميزات والإصلاحات، وتبقى بياناتك كما هي.": "Update the app to get the latest features and fixes. Your data stays as it is.",
+"لاحقًا": "Later",
+"الشريط السفلي صار فيه تبويبان: «العملاء» و«الموردين»، بدل «الأشخاص» وزر «+»": "The bottom bar now has two tabs, “Customers” and “Suppliers”, instead of “People” and the “+” button",
+"تنبيه يظهر عند صدور إصدار جديد على المتجر، مع زر للتحديث مباشرة": "An alert appears when a new version is released on the store, with a button to update right away",
+"{n} مورد": "{n} suppliers",
+"{n} عميل": "{n} customers",
+"إضافة مورد": "Add supplier",
+"إضافة عميل": "Add customer",
+"لا يوجد موردون بعد": "No suppliers yet",
+"لا يوجد عملاء بعد": "No customers yet"
 };

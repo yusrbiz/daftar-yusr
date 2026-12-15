@@ -4,7 +4,7 @@ import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
 import { business, kv, setKV } from '../../data/store.js';
 import { Header, Field, MenuItem, Seg } from '../components.js';
-import { go, toast, toastError, openSheet, SheetHead } from '../nav.js';
+import { go, toast, toastError, openSheet, SheetHead, navState } from '../nav.js';
 import { APP, setApp, useApp } from '../appstate.js';
 import { checkStoreUpdate, startStoreUpdate, completeStoreUpdate, openStorePage, shareFiles, openWhatsAppText, isNative, platform } from '../../platform/native.js';
 
@@ -31,6 +31,37 @@ export async function checkUpdates({ silent = true } = {}) {
     else toast(t('لديك أحدث إصدار'));
   }
   return r;
+}
+
+// فحص تلقائي عند فتح التطبيق وعند الرجوع إليه (كل 3 ساعات على الأكثر)،
+// ونافذة تنبيه بالإصدار الجديد تظهر مرة لكل إصدار وتتكرر بعد 3 أيام إن لم يُحدَّث
+const CHECK_EVERY = 3 * 3600e3;
+const REMIND_EVERY = 3 * 864e5;
+let lastAutoCheck = 0;
+export async function autoCheckUpdates() {
+  if (!isNative || Date.now() - lastAutoCheck < CHECK_EVERY) return;
+  lastAutoCheck = Date.now();
+  const r = await checkUpdates({ silent: true });
+  if (!r?.available || r.downloaded) return;
+  const key = String(r.version || 'new');
+  const seen = kv('updatePrompt') || {};
+  if (seen.v === key && Date.now() - (seen.at || 0) < REMIND_EVERY) return;
+  if (navState.overlays.length) return; // لا تقاطع نموذجًا مفتوحًا؛ يبقى الشريط في الرئيسية
+  setKV('updatePrompt', { v: key, at: Date.now() }).catch(() => {});
+  openSheet(UpdateSheet, { v: r.version }, {});
+}
+
+function UpdateSheet({ close, v }) {
+  return html`<${SheetHead} title=${t('يتوفر تحديث جديد')} close=${() => close()} />
+    <div class="sh-body">
+      <div class="center"><span class="updico"><${Icon} name="download" size=${34} /></span></div>
+      <p class="center mt12" style="line-height:1.9;margin-bottom:0">${v ? t('الإصدار {v} متاح الآن على متجر {store}.', { v, store: STORE }) : t('إصدار جديد متاح الآن على متجر {store}.', { store: STORE })}</p>
+      <p class="center small muted" style="line-height:1.9">${t('حدّث التطبيق لتحصل على آخر الميزات والإصلاحات، وتبقى بياناتك كما هي.')}</p>
+    </div>
+    <div class="sh-foot">
+      <button class="btn primary block" onClick=${() => { close(); startUpdateFlow(); }}><${Icon} name="download" size=${20} />${t('تحديث الآن')}</button>
+      <button class="btn ghost block mt8" onClick=${() => close()}>${t('لاحقًا')}</button>
+    </div>`;
 }
 
 export async function startUpdateFlow() {

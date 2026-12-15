@@ -19,21 +19,24 @@ function lastPeopleFilter() {
   return 'customers';
 }
 
-export function PeopleScreen({ filter: f0, sort: s0, pushed }) {
+export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   useStore();
   const [q, setQ] = useState('');
-  const [filter, setFilter0] = useState(f0 || lastPeopleFilter());
+  // تبويب العملاء أو الموردين: القائمة محصورة في جهته، والشرائح للتصفية داخلها
+  const [filter, setFilter0] = useState(f0 || (side ? 'all' : lastPeopleFilter()));
   const setFilter = (v) => { setFilter0(v); if (['customers', 'suppliers'].includes(v)) { try { localStorage.setItem('daftar.pf', v); } catch (_) { /* */ } } };
   const [sort, setSort] = useState(s0 || 'recent');
   const DEF_DIR = { recent: 'desc', balance: 'desc', debtDate: 'asc', due: 'asc', name: 'asc' };
   const [dir, setDir] = useState(DEF_DIR[s0 || 'recent']);
   // البحث يشمل العملاء والموردين معًا
-  const list = contactsList({ q, filter: q && (filter === 'customers' || filter === 'suppliers') ? 'all' : filter, sort, dir });
+  const onSide = (c) => (side === 'suppliers' ? c.kind === 'supplier' || c.kind === 'both' : c.kind !== 'supplier');
+  const list0 = contactsList({ q, filter: q && (filter === 'customers' || filter === 'suppliers') ? 'all' : filter, sort, dir });
+  const list = side && !q ? list0.filter(({ c }) => onSide(c)) : list0;
+  const newKind = side ? (side === 'suppliers' ? 'supplier' : 'customer') : filter === 'suppliers' ? 'supplier' : 'customer';
   const { visible, sentinel } = useProgressive(list, 50);
   const owner = isOwner();
   const filters = [
-    { v: 'customers', l: t('العملاء') },
-    { v: 'suppliers', l: t('الموردون') },
+    ...(side ? [{ v: 'all', l: t('الكل') }] : [{ v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردون') }]),
     { v: 'overdue', l: t('متأخر') },
     { v: 'settled', l: t('مسوّى') },
     { v: 'archived', l: t('الأرشيف') },
@@ -57,8 +60,8 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed }) {
     { v: 'name', l: t('الاسم') },
   ];
   return html`
-    <${Header} title=${t('الأشخاص')} sub=${t('{n} شخص', { n: [...S.contacts.values()].filter((c) => !c.archived).length })} backBtn=${!!pushed}
-      actions=${html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button>${can('contact.create') && html`<button class="iconbtn soft" aria-label=${t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: filter === 'suppliers' ? 'supplier' : 'customer' })}><${Icon} name="userPlus" /></button>`}`} />
+    <${Header} title=${side ? t(side === 'suppliers' ? 'الموردين' : 'العملاء') : t('الأشخاص')} sub=${side ? t(side === 'suppliers' ? '{n} مورد' : '{n} عميل', { n: [...S.contacts.values()].filter((c) => !c.archived && onSide(c)).length }) : t('{n} شخص', { n: [...S.contacts.values()].filter((c) => !c.archived).length })} backBtn=${!!pushed}
+      actions=${html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button>${can('contact.create') && html`<button class="iconbtn soft" aria-label=${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}><${Icon} name="userPlus" /></button>`}`} />
     <div class="scroll"><div class=${`page ${pushed ? '' : 'withnav'}`}>
       <div class="search"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالاسم أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} />
         ${q && html`<button class="iconbtn clear" onClick=${() => setQ('')}><${Icon} name="x" size=${18} /></button>`}</div>
@@ -75,7 +78,9 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed }) {
       <div class="mt12">
         ${list.length === 0
           ? S.contacts.size === 0
-            ? html`<${Empty} icon="userPlus" title=${t('لا يوجد أشخاص بعد')} text=${t('أضف عملاءك ومورديك لتسجيل ما لك وما عليك.')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: filter === 'suppliers' ? 'supplier' : 'customer' })}>${t('إضافة شخص')}</button>`}</${Empty}>`
+            ? html`<${Empty} icon="userPlus" title=${t('لا يوجد أشخاص بعد')} text=${t('أضف عملاءك ومورديك لتسجيل ما لك وما عليك.')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}>${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')}</button>`}</${Empty}>`
+            : side && !q && filter === 'all' && !list0.some(({ c }) => onSide(c))
+              ? html`<${Empty} icon="userPlus" title=${t(side === 'suppliers' ? 'لا يوجد موردون بعد' : 'لا يوجد عملاء بعد')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}>${t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل')}</button>`}</${Empty}>`
             : html`<${Empty} icon="search" title=${t('لا توجد نتائج')} text=${q ? t('جرّب كتابة جزء من الاسم أو آخر أرقام الهاتف.') : t('لا يوجد أشخاص ضمن هذا الفلتر.')} />`
           : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} />`)}</div>${sentinel}`}
       </div>

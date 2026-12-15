@@ -1562,5 +1562,19 @@ export default {
 "سجّل حركته": "İşlemini kaydedin",
 "زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Yalnızca iki düğme: aldıklarınız için «+ Tahsilat», verdikleriniz için «− Ödeme»",
 "حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Daha basit işlemler: alacağım, borcum, tahsil ettim, ödedim ve açılış bakiyesi yerine yalnızca iki düğme; kişiden aldıklarınız için «+ Tahsilat», verdikleriniz için «− Ödeme»",
-"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Her işlemin tutarı düğmesinin renginde: tahsilat yeşil, ödeme kırmızı"
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Her işlemin tutarı düğmesinin renginde: tahsilat yeşil, ödeme kırmızı",
+"الموردين": "Tedarikçiler",
+"يتوفر تحديث جديد": "Yeni bir güncelleme var",
+"الإصدار {v} متاح الآن على متجر {store}.": "{v} sürümü artık {store} mağazasında.",
+"إصدار جديد متاح الآن على متجر {store}.": "Yeni bir sürüm artık {store} mağazasında.",
+"حدّث التطبيق لتحصل على آخر الميزات والإصلاحات، وتبقى بياناتك كما هي.": "En yeni özellikler ve düzeltmeler için uygulamayı güncelleyin; verileriniz olduğu gibi kalır.",
+"لاحقًا": "Sonra",
+"الشريط السفلي صار فيه تبويبان: «العملاء» و«الموردين»، بدل «الأشخاص» وزر «+»": "Alt çubukta artık «Kişiler» ve «+» düğmesi yerine iki sekme var: «Müşteriler» ve «Tedarikçiler»",
+"تنبيه يظهر عند صدور إصدار جديد على المتجر، مع زر للتحديث مباشرة": "Mağazada yeni sürüm çıktığında, hemen güncelleme düğmesiyle bir uyarı görünür",
+"{n} مورد": "{n} tedarikçi",
+"{n} عميل": "{n} müşteri",
+"إضافة مورد": "Tedarikçi ekle",
+"إضافة عميل": "Müşteri ekle",
+"لا يوجد موردون بعد": "Henüz tedarikçi yok",
+"لا يوجد عملاء بعد": "Henüz müşteri yok"
 };

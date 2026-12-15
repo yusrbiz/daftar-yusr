@@ -10,7 +10,7 @@ import { navState, back, setTab, closeTopOverlay, go, openSheet, SheetHead } fro
 import { logout, security, purgeTrash, maintainTxCache } from './data/store.js';
 import { runDailyIfDue, setBackupAppVersion } from './data/backup.js';
 import { rescheduleReminders } from './ui/reminders.js';
-import { checkUpdates } from './ui/screens/about.js';
+import { autoCheckUpdates } from './ui/screens/about.js';
 import { cleanTemp } from './platform/files.js';
 import { CHANGELOG } from './ui/changelog.js';
 import { t, loadLang } from './ui/i18n.js';
@@ -35,10 +35,8 @@ async function afterUnlock() {
     cleanTemp().catch(() => {});
     purgeTrash().catch(() => {});
     setTimeout(() => maintainTxCache().catch((e) => console.warn('txcache', e)), 4000);
-    if (kv('lastUpdateCheck') !== dayKey()) {
-      checkUpdates({ silent: true }).catch(() => {});
-      setKV('lastUpdateCheck', dayKey()).catch(() => {});
-    }
+    // يُفحص المتجر عند كل فتح، ويظهر تنبيه إذا صدر إصدار جديد
+    setTimeout(() => autoCheckUpdates().catch(() => {}), 2500);
     // ما الجديد بعد التحديث
     const seen = kv('lastSeenVersion');
     const v = APP.info.version;
@@ -109,6 +107,7 @@ async function boot() {
     if (S.session) {
       runDailyIfDue().then((r) => r && setApp({ backup: { error: r.status === 'failed' ? r.error : null } })).catch(() => {});
       rescheduleReminders();
+      setTimeout(() => autoCheckUpdates().catch(() => {}), 1500);
     }
   });
 

@@ -1562,5 +1562,19 @@ export default {
 "سجّل حركته": "Buchung erfassen",
 "زرّان فقط: «+ قبض» لما يصلك منه، و«− صرف» لما تعطيه": "Nur zwei Tasten: „+ Einnahme“ für das, was du bekommst, „− Ausgabe“ für das, was du gibst",
 "حركات أبسط: زرّان فقط «+ قبض» لما يصلك من الشخص و«− صرف» لما تعطيه، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Einfachere Buchungen: nur zwei Tasten, „+ Einnahme“ für das, was du von einer Person bekommst, und „− Ausgabe“ für das, was du gibst, statt mir geschuldet, ich schulde, erhalten, bezahlt und Anfangssaldo",
-"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Der Betrag jeder Buchung in der Farbe ihrer Taste: Einnahmen grün, Ausgaben rot"
+"مبلغ كل حركة بلون زرّها: القبض بالأخضر والصرف بالأحمر": "Der Betrag jeder Buchung in der Farbe ihrer Taste: Einnahmen grün, Ausgaben rot",
+"الموردين": "Lieferanten",
+"يتوفر تحديث جديد": "Ein neues Update ist verfügbar",
+"الإصدار {v} متاح الآن على متجر {store}.": "Version {v} ist jetzt im {store} verfügbar.",
+"إصدار جديد متاح الآن على متجر {store}.": "Eine neue Version ist jetzt im {store} verfügbar.",
+"حدّث التطبيق لتحصل على آخر الميزات والإصلاحات، وتبقى بياناتك كما هي.": "Aktualisiere die App für die neuesten Funktionen und Korrekturen. Deine Daten bleiben erhalten.",
+"لاحقًا": "Später",
+"الشريط السفلي صار فيه تبويبان: «العملاء» و«الموردين»، بدل «الأشخاص» وزر «+»": "Die untere Leiste hat jetzt zwei Tabs, „Kunden“ und „Lieferanten“, statt „Personen“ und der „+“-Taste",
+"تنبيه يظهر عند صدور إصدار جديد على المتجر، مع زر للتحديث مباشرة": "Bei einer neuen Version im Store erscheint ein Hinweis mit einer Taste zum sofortigen Aktualisieren",
+"{n} مورد": "{n} Lieferanten",
+"{n} عميل": "{n} Kunden",
+"إضافة مورد": "Lieferant hinzufügen",
+"إضافة عميل": "Kunde hinzufügen",
+"لا يوجد موردون بعد": "Noch keine Lieferanten",
+"لا يوجد عملاء بعد": "Noch keine Kunden"
 };

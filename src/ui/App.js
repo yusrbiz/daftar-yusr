@@ -4,6 +4,7 @@ import { t } from './i18n.js';
 import { S, isOnboarded, hasLock, can, session } from '../data/store.js';
 import { navState, onNav, setTab, Overlays } from './nav.js';
 import { useStore } from './components.js';
+import { useApp } from './appstate.js';
 import { HomeScreen } from './screens/home.js';
 import { PeopleScreen, PersonScreen } from './screens/people.js';
 import { TxScreen } from './screens/tx.js';
@@ -16,13 +17,15 @@ import { ReportsScreen, ReportScreen } from './screens/reports.js';
 import { BackupScreen } from './screens/backup.js';
 import { AboutScreen, ContactScreen, PrivacyScreen } from './screens/about.js';
 import { LockScreen, Onboarding } from './screens/lock.js';
-import { openNewTx } from './screens/forms.js';
 import { StatsScreen } from './screens/stats.js';
 import { ExchangeScreen } from './screens/exchange.js';
 import { MembersScreen, MemberScreen } from './screens/split.js';
 import { ImportScreen } from './screens/import.js';
 
-const TABS = { home: HomeScreen, people: PeopleScreen, expenses: ExpensesScreen, more: MoreScreen };
+// تبويبا العملاء والموردين يعرضان قائمة الأشخاص نفسها، كلٌّ بجهته
+const CustomersTab = () => html`<${PeopleScreen} side="customers" />`;
+const SuppliersTab = () => html`<${PeopleScreen} side="suppliers" />`;
+const TABS = { home: HomeScreen, customers: CustomersTab, suppliers: SuppliersTab, people: CustomersTab, expenses: ExpensesScreen, more: MoreScreen };
 const ROUTES = {
   person: PersonScreen, tx: TxScreen, trash: (p) => html`<${LogScreen} tab="trash" />`, log: LogScreen, search: SearchScreen, statement: StatementScreen, expense: ExpenseScreen, people: (p) => html`<${PeopleScreen} ...${p} pushed=${true} />`,
   expenses: (p) => html`<${ExpensesScreen} ...${p} pushed=${true} />`,
@@ -34,13 +37,15 @@ const ROUTES = {
 function BottomNav() {
   const tab = navState.tab;
   const showExp = can('expense.view');
-  const item = (k, icon, label) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)} aria-label=${label}><${Icon} name=${icon} size=${23} /><span>${label}</span></button>`;
-  return html`<nav class="nav" style=${showExp ? '' : 'grid-template-columns:1fr 1fr 84px 1fr'}>
+  const app = useApp();
+  const upd = !!(app.update?.available || app.update?.downloaded);
+  const item = (k, icon, label, dot) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)} aria-label=${label}><span class="nico"><${Icon} name=${icon} size=${23} />${dot && html`<i class="ndot"></i>`}</span><span>${label}</span></button>`;
+  return html`<nav class="nav" style=${showExp ? '' : 'grid-template-columns:repeat(4,1fr)'}>
     ${item('home', 'home', t('الرئيسية'))}
-    ${item('people', 'people', t('الأشخاص'))}
-    <button class="fab" aria-label=${t('حركة جديدة')} onClick=${() => openNewTx({})}><${Icon} name="plus" size=${30} stroke=${2.6} /></button>
+    ${item('customers', 'people', t('العملاء'))}
+    ${item('suppliers', 'truck', t('الموردين'))}
     ${showExp && item('expenses', 'receipt', t('المصاريف'))}
-    ${item('more', 'more', t('المزيد'))}
+    ${item('more', 'more', t('المزيد'), upd)}
   </nav>`;
 }
 
