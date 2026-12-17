@@ -65,7 +65,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ قبض» و«− صرف»
   const fixedType = orig && editing && !USER_TYPES.includes(orig.type) ? orig.type : null;
   const origFlow = orig && USER_TYPES.includes(orig.type) ? flowOf(orig.type) : null;
-  const [flow, setFlow] = useState(origFlow || flowOf(type0) || 'out');
+  const [flow, setFlow] = useState(origFlow || flowOf(type0) || 'in');
   const [currency, setCurrency] = useState(orig?.currency || pre?.currency || lastCurrency(cid0) || primaryCurrency());
   const [amount, setAmount] = useState(orig ? centsToInput(orig.payAmount || orig.amount) : pre?.amount ? centsToInput(pre.amount) : '');
   const [when, setWhen] = useState(orig ? isoToLocalInput(orig.occurredAt) : pre?.when ? isoToLocalInput(pre.when) : null);
@@ -155,7 +155,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     if (self && self.remaining > 0) allocPreview.push({ credit: self.remaining });
   }
 
-  const typeHint = contact ? hintFor(type, contact.name) : flowOf(type) ? t(flow === 'in' ? 'ما استلمته من الشخص: مال أو بضاعة' : 'ما أعطيته للشخص: مال أو بضاعة') : t(TYPE_META[type].hint);
+  const typeHint = contact ? hintFor(type, contact.name) : flowOf(type) ? t(flow === 'in' ? 'دين جديد: بيع أو شراء بالدين' : 'سداد: مبلغ سدّده لك الشخص أو دفعته له') : t(TYPE_META[type].hint);
 
   const save = async (closedReason) => {
     if (saving) return;

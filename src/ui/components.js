@@ -15,25 +15,25 @@ export function useStore() {
 
 // ---------- أنواع الحركات ----------
 export const TYPE_META = {
-  debt_me: { label: 'صرف', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'minus' },
+  debt_me: { label: 'قبض', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'plus' },
   debt_on: { label: 'قبض', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
-  received: { label: 'قبض', hint: 'استلمت مبلغًا من الشخص', icon: 'plus' },
+  received: { label: 'صرف', hint: 'استلمت مبلغًا من الشخص', icon: 'minus' },
   paid: { label: 'صرف', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
   opening: { label: 'رصيد افتتاحي', hint: 'رصيد سابق قبل استخدام التطبيق', icon: 'bookOpen' },
   settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
 };
 
 // ---------- زرّا الحركة: + قبض و − صرف ----------
-// قبض: ما يصلك من الشخص (مال أو بضاعة) فينقص ما لك عنده
-// صرف: ما تعطيه للشخص (مال أو بضاعة) فيزيد ما لك عنده
+// + قبض: دين جديد يزيد الحساب (للعميل: بعته بالدين، وللمورد: اشتريت منه بالدين)
+// − صرف: سداد ينقص الحساب (للعميل: سدّد لك، وللمورد: دفعت له)
 export const FLOW_META = {
-  in: { label: 'قبض', sign: '+', hint: 'استلمت منه', icon: 'plus', cls: 'received' },
-  out: { label: 'صرف', sign: '−', hint: 'أعطيته', icon: 'minus', cls: 'debt_me' },
+  in: { label: 'قبض', sign: '+', icon: 'plus' },
+  out: { label: 'صرف', sign: '−', icon: 'minus' },
 };
 export const FLOWS = ['in', 'out'];
 export function flowOf(type) {
-  if (type === 'received' || type === 'debt_on') return 'in';
-  if (type === 'paid' || type === 'debt_me') return 'out';
+  if (type === 'debt_me' || type === 'debt_on') return 'in';
+  if (type === 'received' || type === 'paid') return 'out';
   return null;
 }
 /** هل الشخص في جهة الموردين؟ (يحدد النوع الداخلي للحركة) */
@@ -44,11 +44,17 @@ export function supplierSide(contact, bal) {
   const v = Object.values(bal || {});
   return v.some((x) => x < 0) && !v.some((x) => x > 0);
 }
-/** النوع الداخلي لزر القبض أو الصرف: للعميل صرف = دين له وقبض = تسديد منه، وللمورد قبض = دين عليك وصرف = تسديد له */
+/** النوع الداخلي للزر: للعميل قبض = بيع بالدين وصرف = تسديد منه، وللمورد قبض = شراء بالدين وصرف = تسديد له */
 export function typeForFlow(flow, contact, bal) {
   const sup = supplierSide(contact, bal);
-  if (flow === 'in') return sup ? 'debt_on' : 'received';
-  return sup ? 'paid' : 'debt_me';
+  if (flow === 'in') return sup ? 'debt_on' : 'debt_me';
+  return sup ? 'paid' : 'received';
+}
+/** شرح الزر تحت اسمه حسب جهة الشخص */
+export function flowHint(flow, contact, bal) {
+  const sup = supplierSide(contact, bal);
+  if (flow === 'in') return sup ? 'اشتريت منه بالدين' : 'بعته بالدين';
+  return sup ? 'دفعت له' : 'سدّد لك';
 }
 
 export const SETTLE_KINDS = {
@@ -108,7 +114,7 @@ export function Money({ cents, currency, cls = '', disc = false, type }) {
   const c = curColor(currency);
   const foreign = activeCurrencies().indexOf(currency) !== 0;
   if (disc) return html`<span class="disc-amt"><span class=${`num ${cls}`}>${fmt(Math.abs(cents))}</span> <span class="cur curtag">${curShort(currency)}</span></span>`;
-  // رقم الحركة بلون نوعها (دين لي، دين علي، قبضت، دفعت)، ورمز العملة الأجنبية يبقى بلونها
+  // رقم الحركة بلون زرّها: القبض (دين جديد) بالأخضر والصرف (سداد) بالأحمر، ورمز العملة الأجنبية يبقى بلونها
   if (type && TYPE_AMT[type]) return html`<span class=${`tamt ${type} ${foreign ? 'curx' : ''}`}><span class=${`num ${cls}`}>${fmt(cents)}</span> <span class="cur curtag" style=${foreign ? `color:${c}` : ''}>${curShort(currency)}</span></span>`;
   return html`<span class=${foreign ? 'curx' : ''} style=${`color:${c}`}><span class=${`num ${cls}`}>${fmt(cents)}</span> <span class="cur curtag">${curShort(currency)}</span></span>`;
 }

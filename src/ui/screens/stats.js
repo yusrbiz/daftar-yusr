@@ -225,7 +225,7 @@ export function StatsScreen() {
       });
     }
     if (details) {
-      const typeWord = (x) => ({ debt_me: t('دين لك'), debt_on: t('دين عليك'), received: t('قبض'), paid: t('دفع'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
+      const typeWord = (x) => ({ debt_me: t('دين لك'), debt_on: t('دين عليك'), received: t('استلمت'), paid: t('دفع'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
       for (const r of st.rows) {
         const list = [...(S.byContact.get(r.c.id) || [])].filter((x) => isActive(x) && x.currency === cur && (!st.startISO || x.occurredAt >= st.startISO) && (!st.endISO || x.occurredAt <= st.endISO));
         if (!list.length) continue;

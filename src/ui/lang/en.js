@@ -1164,7 +1164,7 @@ export default {
 "آخر المدة": "End of period",
 "دين لك": "Debt for you",
 "دين عليك": "Debt you owe",
-"قبض": "Received",
+"قبض": "Debt",
 "دفع": "Payment",
 "تصدير الإحصائيات": "Export statistics",
 "PDF مع الرسوم البيانية": "PDF with charts",
@@ -1418,7 +1418,7 @@ export default {
 "متبقي": "Left",
 "{n} ديون مفتوحة": "{n} open debts",
 "أخرى": "Other",
-"صرف": "Paid out",
+"صرف": "Payment",
 "معلومات": "Info",
 "مفتوحة": "Open",
 "لا توجد حركات بهذا التصنيف": "No entries in this filter",
@@ -1645,5 +1645,12 @@ export default {
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Choose the start screen in Settings: Home, Customers, Suppliers or Expenses",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Automatic follows the clock: dark from 6 PM to 6 AM, light the rest of the day, switching by itself.",
 "الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatic theme follows the clock: dark from 6 PM to 6 AM, switching by itself",
-"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "The confirmation message after each action now appears at the top"
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "The confirmation message after each action now appears at the top",
+"بعته بالدين": "Sold to them on credit",
+"سدّد لك": "They paid you",
+"اشتريت منه بالدين": "Bought from them on credit",
+"دين جديد: بيع أو شراء بالدين": "New debt: a sale or purchase on credit",
+"سداد: مبلغ سدّده لك الشخص أو دفعته له": "Payment: money the person paid you, or you paid them",
+"تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Fixed the customer buttons: “+ Debt” for a sale on credit and “− Payment” for what the customer pays, just like suppliers: plus increases the account and minus decreases it",
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Simpler entries: just two buttons, “+ Debt” and “− Payment”, instead of owed to me, I owe, received, paid and opening balance"
 };

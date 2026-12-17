@@ -7,7 +7,7 @@ import { ContactRow, TxRow, dueLabel, SectionTitle, daysText } from './common.js
 import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
 import { openContactForm, openNewTx, openSettleForm, openDiscountForm, termText } from './forms.js';
 import { openInMaps, openDirections } from '../map.js';
-import { FLOW_META, FLOWS, typeForFlow } from '../components.js';
+import { FLOW_META, FLOWS, typeForFlow, flowHint } from '../components.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
 import { fmt } from '../../core/money.js';
@@ -196,7 +196,7 @@ export function PersonScreen({ id }) {
 
       <div class="actions2 mt12">
         ${FLOWS.map((f) => html`<button class=${`actbtn flow ${f}`} onClick=${() => newFlow(f)}>
-          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${28} stroke=${3.2} /></span><span class="grow"><div class="a1">${t(FLOW_META[f].label)}</div><div class="a2">${t(FLOW_META[f].hint)}</div></span></button>`)}
+          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${28} stroke=${3.2} /></span><span class="grow"><div class="a1">${t(FLOW_META[f].label)}</div><div class="a2">${t(flowHint(f, c, a.bal))}</div></span></button>`)}
       </div>
 
       <div class="iconrow mt12">

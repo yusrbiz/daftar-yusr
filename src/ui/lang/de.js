@@ -1164,7 +1164,7 @@ export default {
 "آخر المدة": "Periodenende",
 "دين لك": "Forderung",
 "دين عليك": "Verbindlichkeit",
-"قبض": "Einnahme",
+"قبض": "Schuld",
 "دفع": "Zahlung",
 "تصدير الإحصائيات": "Statistiken exportieren",
 "PDF مع الرسوم البيانية": "PDF mit Diagrammen",
@@ -1418,7 +1418,7 @@ export default {
 "متبقي": "Offen",
 "{n} ديون مفتوحة": "{n} offene Schulden",
 "أخرى": "Andere",
-"صرف": "Ausgabe",
+"صرف": "Zahlung",
 "معلومات": "Info",
 "مفتوحة": "Offen",
 "لا توجد حركات بهذا التصنيف": "Keine Buchungen in diesem Filter",
@@ -1645,5 +1645,12 @@ export default {
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Startbildschirm in den Einstellungen wählen: Start, Kunden, Lieferanten oder Aufwände",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Automatisch nach Uhrzeit: dunkel von 18 bis 6 Uhr, sonst hell, wechselt von selbst.",
 "الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatisches Design nach Uhrzeit: dunkel von 18 bis 6 Uhr, wechselt von selbst",
-"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Die Bestätigung nach jeder Aktion erscheint jetzt oben"
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Die Bestätigung nach jeder Aktion erscheint jetzt oben",
+"بعته بالدين": "Auf Kredit verkauft",
+"سدّد لك": "Hat dir bezahlt",
+"اشتريت منه بالدين": "Bei ihm auf Kredit gekauft",
+"دين جديد: بيع أو شراء بالدين": "Neue Schuld: Verkauf oder Kauf auf Kredit",
+"سداد: مبلغ سدّده لك الشخص أو دفعته له": "Zahlung: Betrag, den die Person dir gezahlt hat oder du ihr",
+"تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Kundentasten korrigiert: „+ Schuld“ für einen Verkauf auf Kredit und „− Zahlung“ für das, was der Kunde zahlt, genau wie bei Lieferanten: Plus erhöht das Konto, Minus verringert es",
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Einfachere Buchungen: nur zwei Tasten, „+ Schuld“ und „− Zahlung“, statt mir geschuldet, ich schulde, erhalten, bezahlt und Anfangssaldo"
 };

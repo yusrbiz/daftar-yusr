@@ -1164,7 +1164,7 @@ export default {
 "آخر المدة": "Dönem sonu",
 "دين لك": "Alacak",
 "دين عليك": "Borç",
-"قبض": "Tahsilat",
+"قبض": "Borç",
 "دفع": "Ödeme",
 "تصدير الإحصائيات": "İstatistikleri dışa aktar",
 "PDF مع الرسوم البيانية": "Grafikli PDF",
@@ -1645,5 +1645,12 @@ export default {
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Ayarlardan başlangıç ekranını seçin: Ana sayfa, Müşteriler, Tedarikçiler veya Giderler",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Otomatik saate göre: akşam 6’dan sabah 6’ya kadar koyu, günün geri kalanında açık; kendiliğinden değişir.",
 "الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Otomatik tema saate göre: akşam 6’dan sabah 6’ya kadar koyu, kendiliğinden değişir",
-"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Her işlemden sonraki onay mesajı artık sayfanın üstünde görünür"
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Her işlemden sonraki onay mesajı artık sayfanın üstünde görünür",
+"بعته بالدين": "Ona veresiye sattım",
+"سدّد لك": "Size ödeme yaptı",
+"اشتريت منه بالدين": "Ondan veresiye aldım",
+"دين جديد: بيع أو شراء بالدين": "Yeni borç: veresiye satış veya alış",
+"سداد: مبلغ سدّده لك الشخص أو دفعته له": "Ödeme: kişinin size ödediği ya da sizin ona ödediğiniz tutar",
+"تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Müşteri düğmeleri düzeltildi: veresiye satış için «+ Borç», müşterinin ödemesi için «− Ödeme»; tedarikçide olduğu gibi artı hesabı artırır, eksi azaltır",
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Daha basit kayıtlar: alacağım, borcum, tahsilat, ödeme ve açılış bakiyesi yerine yalnızca iki düğme: «+ Borç» ve «− Ödeme»"
 };

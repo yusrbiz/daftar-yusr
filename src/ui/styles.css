@@ -587,8 +587,8 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 /* زرّا الحركة: + قبض (أخضر) و − صرف (أحمر)، وكل حركة بلون زرّها */
 :root { --c-in: #00A651; --c-out: #E5392B; --in-txt: #0E7A4F; --out-txt: #C62A1E; }
 :root.dark { --c-in: #22D37A; --c-out: #FF5C4D; --in-txt: #4CC48C; --out-txt: #FF7A6E; }
-.received, .debt_on, .flow.in { --tc: var(--c-in); }
-.paid, .debt_me, .flow.out { --tc: var(--c-out); }
+.debt_me, .debt_on, .flow.in { --tc: var(--c-in); }
+.received, .paid, .flow.out { --tc: var(--c-out); }
 .settle { --tc: var(--c-settle); }
 .opening { --tc: var(--c-open); }
 .tico.exp { --tc: var(--c-exp); }
@@ -684,8 +684,8 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .sumbox .srow.pay{background:var(--warn-soft)}
 .sumbox .srow.pay span,.sumbox .srow.pay b{color:var(--warn);font-weight:800}
 /* رقم الحركة بلون نوعها */
-.tamt.received, .tamt.debt_on { color: var(--in-txt); }
-.tamt.paid, .tamt.debt_me { color: var(--out-txt); }
+.tamt.debt_me, .tamt.debt_on { color: var(--in-txt); }
+.tamt.received, .tamt.paid { color: var(--out-txt); }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
 @supports (-webkit-touch-callout: none) { .input, .select, .textarea, input, textarea, select { font-size: max(16px, 1rem); } }
 
