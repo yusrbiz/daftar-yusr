@@ -67,6 +67,11 @@ export function SettingsScreen() {
         <${MenuItem} icon="globe" title=${t('اللغة')} sub=${LANGS.find((l) => l.code === lang())?.name} onClick=${() => go('language')} />
         <${MenuItem} icon="sun" title=${t('المظهر وحجم الخط')} sub=${{ auto: t('تلقائي'), light: t('نهاري'), dark: t('ليلي') }[st.theme]} onClick=${() => go('appearance')} />
       </div>
+      <div class="card mt12">
+        <div class="bold">${t('شاشة البداية')}</div>
+        <div class="tiny muted mb8">${t('الشاشة التي يفتح عليها التطبيق')}</div>
+        <${Seg} small value=${st.startTab || 'home'} onChange=${(v) => saveSettings({ startTab: v }).then(() => toast(t('تم الحفظ'))).catch(toastError)} options=${[{ v: 'home', l: t('الرئيسية') }, { v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردين') }, { v: 'expenses', l: t('المصاريف') }]} />
+      </div>
       <div class="list mt12">
         <${MenuItem} icon="bell" title=${t('التذكيرات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: `${st.reminders.hour}:00` }) : t('متوقفة')} onClick=${() => go('reminders')} />
         <${MenuItem} icon="whatsapp" title=${t('رسائل واتساب')} sub=${t('نصوص الكشف والتذكير قابلة للتعديل')} onClick=${() => go('watemplates')} />
@@ -190,9 +195,9 @@ export function AppearanceScreen() {
       <div class="card">
         <div class="flabel mb8">${t('المظهر')}</div>
         <div class="types" style="grid-template-columns:1fr 1fr 1fr">
-          ${[['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['auto', 'phoneDev', 'تلقائي']].map(([v, ic, l]) => html`<button class=${`type-btn ${st.theme === v ? 'on received' : ''}`} style="flex-direction:column;justify-content:center" onClick=${() => set({ theme: v })}><${Icon} name=${ic} /><span class="a1" style="font-size:.9rem">${t(l)}</span></button>`)}
+          ${[['light', 'sun', 'نهاري'], ['dark', 'moon', 'ليلي'], ['auto', 'clock', 'تلقائي']].map(([v, ic, l]) => html`<button class=${`type-btn ${st.theme === v ? 'on received' : ''}`} style="flex-direction:column;justify-content:center" onClick=${() => set({ theme: v })}><${Icon} name=${ic} /><span class="a1" style="font-size:.9rem">${t(l)}</span></button>`)}
         </div>
-        <div class="hint mt8">${t('التلقائي يتبع إعداد الجوال: نهاري في النهار وليلي عند تفعيل الوضع الداكن.')}</div>
+        <div class="hint mt8">${t('التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.')}</div>
       </div>
       <div class="card mt12">
         <div class="flabel mb8">${t('حجم الخط')}</div>

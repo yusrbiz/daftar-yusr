@@ -5,7 +5,7 @@ import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
   S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner,
-  addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf,
+  addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
 } from '../../data/store.js';
 import { parseAmount, centsToInput, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
 import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey } from '../../core/util.js';
@@ -82,6 +82,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const [dueEdits, setDueEdits] = useState(() => (orig?.installments ? Object.fromEntries(orig.installments.map((x, i) => [i, x.due])) : {}));
   const [dueTouched, setDueTouched] = useState(!!orig);
   const [targetId, setTargetId] = useState(orig?.targetId || '');
+  const [cashOv, setCashOv] = useState(null);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const saved = useRef(false);
@@ -93,6 +94,9 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const an = contact ? analysis(contactId) : null;
   // النوع الداخلي: يحفظ نوع الحركة الأصلية ما دام الاتجاه نفسه، ونوع الطلب الأول قبل أي تغيير
   const type = fixedType || (origFlow && origFlow === flow ? orig.type : !orig && type0 && flowOf(type0) === flow ? type0 : typeForFlow(flow, contact, an?.bal));
+  // هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والدين بضاعة أو قرض لا يمرّ به
+  const boxOn = !!cashbox() && !!flowOf(type);
+  const cashVal = cashOv ?? (orig && typeof orig.cash === 'boolean' && orig.type === type ? orig.cash : type === 'received' || type === 'paid');
   const isPayment = type === 'received' || type === 'paid';
   const isDebt = type === 'debt_me' || type === 'debt_on';
   const payList = [...new Set([...activeCurrencies(), ...(orig?.payCurrency ? [orig.payCurrency] : [])])];
@@ -196,6 +200,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
         installments: isDebt ? (schedule || (editing ? [] : undefined)) : undefined,
         targetId: isPayment && targetId ? targetId : undefined,
         pay: xc ? { currency: payCurrency, amount: cents, rate } : null,
+        cash: boxOn ? cashVal : undefined,
         closedReason,
       };
       let tx;
@@ -250,7 +255,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
           : html`<button class="btn outline block" style="height:58px" onClick=${async () => { const id = await pickContact(); if (id) { setContactId(id); const lc = lastCurrency(id); if (lc && !pre?.currency) setCurrency(lc); } }}><${Icon} name="user" size=${20} />${t('اختر الشخص')}</button>`}
 
       ${!fixedType && html`<div class="types flows mt12">
-        ${FLOWS.map((f) => html`<button class=${`type-btn flow ${f} ${flow === f ? 'on' : ''}`} onClick=${() => { setFlow(f); setTargetId(''); }}>
+        ${FLOWS.map((f) => html`<button class=${`type-btn flow ${f} ${flow === f ? 'on' : ''}`} onClick=${() => { setFlow(f); setTargetId(''); setCashOv(null); }}>
           <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${24} stroke=${3.2} /></span><span class="a1">${t(FLOW_META[f].label)}</span></button>`)}
       </div>`}
       ${fixedType && html`<div class="card flat mt12 row" style="padding:10px 14px;gap:8px"><${TypeIcon} type=${type} size=${18} /><b>${typeLabel(orig || { type })}</b></div>`}
@@ -297,6 +302,11 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
         ${parts > 1 && !cents && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
       </div>`}
 
+      ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">
+        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${t(flow === 'in' ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
+          <div class="tiny muted">${cashVal ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
+        <${Toggle} on=${cashVal} onChange=${(v) => setCashOv(v)} />
+      </div>`}
       <div class="field mt12">
         <input class="input" placeholder=${t('ملاحظة (اختياري) — مثال: بضاعة، فاتورة 15')} value=${note} onInput=${(e) => setNote(e.target.value)} />
       </div>
@@ -647,6 +657,8 @@ function ExpenseForm({ close, correct, pre }) {
   const [when, setWhen] = useState(orig ? isoToLocalInput(orig.occurredAt) : pre?.when ? isoToLocalInput(pre.when) : null);
   const [atts, setAtts] = useState([]);
   const [split, setSplit] = useState(() => (orig && splitFromExpense(orig)) || emptySplit());
+  const boxOn = !!cashbox();
+  const [cashOn, setCashOn] = useState(orig ? orig.cash !== false : true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const saved = useRef(false);
@@ -661,7 +673,7 @@ function ExpenseForm({ close, correct, pre }) {
     if (!parsed.ok) { setErr(t(parsed.error)); return; }
     setSaving(true);
     try {
-      const input = { id: formId, amount: cents, currency, categoryId: cat, note, occurredAt: when ? localInputToISO(when) : undefined, attachments: atts, split: splitInput(split) };
+      const input = { id: formId, amount: cents, currency, categoryId: cat, note, occurredAt: when ? localInputToISO(when) : undefined, attachments: atts, split: splitInput(split), cash: boxOn ? cashOn : undefined };
       let e;
       if (orig) {
         const reason = await promptDialog({ title: t('سبب التصحيح'), placeholder: t('مثال: خطأ في المبلغ') });
@@ -687,6 +699,11 @@ function ExpenseForm({ close, correct, pre }) {
         ${cats.map((c) => html`<button class=${`chip ${cat === c.id ? 'on' : ''}`} onClick=${() => setCat(c.id)}><${Icon} name=${catIcon(c.icon)} size=${16} />${c.name}</button>`)}
       </div>
       <div class="field mt16"><input class="input" placeholder=${t('ملاحظة (اختياري)')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
+      ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">
+        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${t('دُفع من الصندوق')}</b>
+          <div class="tiny muted">${cashOn ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')}</div></span></span>
+        <${Toggle} on=${cashOn} onChange=${setCashOn} />
+      </div>`}
       <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><input class="input" type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
       <div class="mt12"><${AttachmentPicker} count=${atts.length} onAdd=${(m) => setAtts([...atts, ...m])} /></div>
       <${SplitEditor} amount=${cents} currency=${currency} value=${split} onChange=${setSplit} />

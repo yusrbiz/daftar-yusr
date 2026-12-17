@@ -53,6 +53,9 @@ function WhatsNew({ close, v }) {
     <div class="sh-foot"><button class="btn primary block" onClick=${() => close()}>${t('رائع')}</button></div>`;
 }
 
+const START_TABS = ['home', 'customers', 'suppliers', 'expenses'];
+function startTab() { const v = settings().startTab; return START_TABS.includes(v) ? v : 'home'; }
+
 async function boot() {
   try {
     performance.mark('boot');
@@ -70,6 +73,8 @@ async function boot() {
   try { await migrateDeviceLock(); } catch (_) { /* ignore */ }
   if (!hasLock()) startOpenSession();
   setSecureScreen(!!security().secureScreen);
+  // شاشة البداية التي اختارها المستخدم من الإعدادات
+  navState.tab = startTab();
   render(html`<${App} />`, document.getElementById('app'));
   performance.mark('rendered');
   document.getElementById('splash')?.remove();
@@ -91,7 +96,7 @@ async function boot() {
   onBackButton(() => {
     if (closeTopOverlay()) return;
     if (back()) return;
-    if (navState.tab !== 'home') { setTab('home'); return; }
+    if (navState.tab !== startTab()) { setTab(startTab()); return; }
     minimizeApp();
   });
 

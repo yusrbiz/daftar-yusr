@@ -220,6 +220,12 @@ a { color: var(--primary); }
 .item .end { text-align: end; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; max-width: 52%; }
 .item.void .t1, .item.void .amt { text-decoration: line-through; color: var(--text-3); }
 .item .chev { color: var(--text-3); }
+/* زرّا + و − بجانب اسم العميل أو المورد */
+.item.quick { cursor: pointer; gap: 10px; padding-inline-end: 10px; }
+.item.quick .end { max-width: 40%; }
+.qflows { display: flex; gap: 6px; flex: none; }
+.qflow { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--tc); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--tc) 35%, transparent); }
+.qflow:active { transform: scale(.94); }
 
 .avatar {
   width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none;
@@ -682,3 +688,20 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .tamt.paid, .tamt.debt_me { color: var(--out-txt); }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
 @supports (-webkit-touch-callout: none) { .input, .select, .textarea, input, textarea, select { font-size: max(16px, 1rem); } }
+
+/* ---------- الصندوق ---------- */
+.cashcard { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; padding: 14px 16px; }
+.cashcard.empty { border: 1.5px dashed var(--line-2, var(--line)); }
+.cashico { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: color-mix(in srgb, var(--c-in) 14%, var(--surface)); color: var(--in-txt); }
+.cashbal { font-size: 1.45rem; font-weight: 800; line-height: 1.3; color: var(--text); }
+.cashbal .cur, .cashbig .cur { font-size: .85rem; font-weight: 700; color: var(--text-2); }
+.cashbal.neg, .cashbig.neg { color: var(--out-txt); }
+.cashhead { padding: 16px; text-align: center; }
+.cashbig { font-size: 2rem; font-weight: 800; line-height: 1.3; }
+.cashacts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.cashacts .btn { gap: 6px; padding-inline: 8px; }
+.cashacts .btn.flow { border: 1.5px solid color-mix(in srgb, var(--tc) 40%, transparent); background: color-mix(in srgb, var(--tc) 9%, var(--surface)); color: var(--tc); font-weight: 800; }
+.cashacts .btn.flow .fsign { width: 28px; height: 28px; border-radius: 9px; box-shadow: none; }
+.cin { color: var(--in-txt); font-weight: 700; }
+.cout { color: var(--out-txt); font-weight: 700; }
+.item.daysep { min-height: 0; padding: 8px 14px 4px; background: var(--surface-2); }

@@ -11,6 +11,7 @@ import { fmt, activeCurrencies } from '../../core/money.js';
 import { exportReport } from './reports.js';
 import { NotAllowed } from './common.js';
 import { SharedCard, SplitDetail } from './split.js';
+import { CashCard } from './cashbox.js';
 
 export function catName(c) {
   if (!c) return t('مصاريف أخرى');
@@ -53,7 +54,8 @@ export function ExpensesScreen({ pushed }) {
       ${isOwner() && html`<button class="iconbtn" aria-label=${t('تصدير')} onClick=${exp}><${Icon} name="share" /></button>`}
       <button class="iconbtn soft" aria-label=${t('إضافة مصروف')} onClick=${() => openExpenseForm({})}><${Icon} name="plus" /></button>`} />
     <div class="scroll"><div class=${`page ${pushed ? '' : 'withnav'}`}>
-      <div class="monthnav">
+      <${CashCard} />
+      <div class="monthnav mt12">
         <button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button>
         <span class="m">${monthLabel(ym.y, ym.m)}</span>
         <button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button>

@@ -51,6 +51,7 @@ export const DEFAULT_SETTINGS = {
   currencies: ['SAR', 'USD'],
   inactiveDays: 60,
   compressPhotos: true,
+  startTab: 'home', // الشاشة التي يبدأ عليها التطبيق: home | customers | suppliers | expenses
   reminders: { enabled: true, hour: 9, dayBefore: true, overdue: true, hideDetails: false },
   waTemplates: {
     statement: 'مرحبًا [الاسم]، نرسل لك كشف حسابك لدى [اسم المحل] عن الفترة [الفترة]. يُرجى الاطلاع، وشكرًا لتعاملك معنا.',
@@ -314,7 +315,7 @@ const kvOp = (k, v) => ({ store: 'kv', op: 'put', value: { k, v } });
 // ---------- سجل التراجع: آخر 50 عملية ----------
 export const UNDO_MAX = 50;
 const UNDO_STORES = new Set(['contacts', 'txs', 'expenses', 'categories', 'closures', 'attachments', 'exchanges', 'kv']);
-const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles']);
+const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles', 'cashbox', 'cashMoves']);
 const opKey = (op) => (op.op === 'delete' ? op.key : op.store === 'kv' ? op.value.k : op.value.id);
 
 /** يحفظ صورة كل سجل قبل التعديل وبعده، ليمكن التراجع عن العملية لاحقًا */
@@ -649,6 +650,7 @@ export function addTx(input) {
       attachmentCount: (input.attachments || []).length,
     };
     if (p.pay) { t.payCurrency = p.pay.currency; t.payAmount = p.pay.amount; t.rate = p.pay.rate; }
+    if (typeof input.cash === 'boolean') t.cash = input.cash;
     const sched = cleanSchedule(input.installments, p.amount, p.type);
     if (sched) { t.installments = sched; t.dueDate = sched[0].due; }
     if (input.targetId) t.targetId = input.targetId;
@@ -750,6 +752,7 @@ export function editTx(id, input) {
     if (p.pay) { next.payCurrency = p.pay.currency; next.payAmount = p.pay.amount; next.rate = p.pay.rate; }
     if (input.targetId !== undefined) { if (input.targetId) next.targetId = input.targetId; else delete next.targetId; }
     if (p.type !== 'received' && p.type !== 'paid') delete next.targetId;
+    if (typeof input.cash === 'boolean') next.cash = input.cash;
     if (input.installments !== undefined) {
       const sched = cleanSchedule(input.installments, p.amount, p.type);
       if (sched) { next.installments = sched; next.dueDate = sched[0].due; } else delete next.installments;
@@ -854,6 +857,7 @@ export function correctTx(id, input, reason) {
       createdBy: a.by, device: a.device, correctionOf: id, attachmentCount: orig.attachmentCount || 0,
     };
     if (p.pay) { t.payCurrency = p.pay.currency; t.payAmount = p.pay.amount; t.rate = p.pay.rate; }
+    if (typeof input.cash === 'boolean') t.cash = input.cash; else if (typeof orig.cash === 'boolean') t.cash = orig.cash;
     if (orig.direction) t.direction = input.direction || orig.direction;
     if (orig.settleKind) { t.settleKind = orig.settleKind; t.reason = orig.reason; }
     voided.correctedBy = t.id;
@@ -1192,6 +1196,7 @@ export function addExpense(input) {
     };
     if (input.oldSyp) e.oldSyp = input.oldSyp;
     if (input.correctionOf) e.correctionOf = input.correctionOf;
+    if (input.cash === false) e.cash = false;
     const split = cleanSplit(input.split, e.amount);
     if (split) e.split = split;
     const ops = [kvOp('counters', counters), { store: 'expenses', op: 'add', value: e }, ...attachmentOps(input.attachments, 'expense', e.id), auditOp('expense.create', 'expense', e.id, { after: e })];
@@ -1228,6 +1233,7 @@ export function correctExpense(id, input, reason) {
       id: uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId, note: (input.note || '').trim(),
       occurredAt: input.occurredAt || orig.occurredAt, createdAt: nowISO(), status: 'active', createdBy: a.by, device: a.device, correctionOf: id, attachmentCount: orig.attachmentCount || 0,
     };
+    if ((input.cash !== undefined ? input.cash : orig.cash) === false) e.cash = false;
     const split = cleanSplit(input.split, e.amount);
     if (split) e.split = split;
     const voided = { ...orig, status: 'void', voidReason: `تصحيح: ${reason.trim()}`, voidedAt: nowISO(), voidedBy: a.by, correctedBy: e.id };
@@ -1422,6 +1428,106 @@ export function deleteExchange(id) {
 }
 
 // ---------- إصدارات الكشوف ----------
+// ======================= الصندوق =======================
+// رصيد النقد الموجود في المحل لكل عملة: يبدأ بمبلغ يعدّه المستخدم، ثم تُضاف إليه كل حركة نقدية بعد ذلك:
+// قبض نقدي (+)، صرف نقدي (−)، المصاريف (−)، تحويل العملة (− من عملة و+ للأخرى)، والإيداع والسحب والجرد اليدوي.
+const IN_TYPES = new Set(['received', 'debt_on']);
+const OUT_TYPES = new Set(['paid', 'debt_me']);
+export function cashbox() { return S.kv.cashbox && S.kv.cashbox.startedAt ? S.kv.cashbox : null; }
+export function cashMoves() { return S.kv.cashMoves || []; }
+/** هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والديون (بضاعة أو قرض) لا، ما لم يغيّرها المستخدم */
+export function txCash(t) { return typeof t.cash === 'boolean' ? t.cash : t.type === 'received' || t.type === 'paid'; }
+export function expenseCash(e) { return e.cash !== false; }
+
+let cashCache = { ver: -1, data: null };
+export function cashLedger() {
+  if (cashCache.ver === S.ver && cashCache.data) return cashCache.data;
+  const box = cashbox();
+  const bal = {};
+  const entries = [];
+  if (box) {
+    const from = box.startedAt;
+    const add = (e) => { if (!e.amount) return; bal[e.currency] = (bal[e.currency] || 0) + e.amount; entries.push(e); };
+    for (const [cur, v] of Object.entries(box.opening || {})) bal[cur] = (bal[cur] || 0) + (v || 0);
+    for (const t of S.txs.values()) {
+      if (t.status !== 'active' || t.occurredAt < from || !txCash(t)) continue;
+      const sign = IN_TYPES.has(t.type) ? 1 : OUT_TYPES.has(t.type) ? -1 : 0;
+      if (!sign) continue;
+      add({ src: 'tx', id: t.id, at: t.occurredAt, currency: t.payCurrency || t.currency, amount: sign * (t.payAmount || t.amount), contactId: t.contactId, type: t.type, note: t.note });
+    }
+    for (const e of S.expenses.values()) {
+      if (e.status !== 'active' || e.occurredAt < from || !expenseCash(e)) continue;
+      add({ src: 'expense', id: e.id, at: e.occurredAt, currency: e.currency, amount: -e.amount, categoryId: e.categoryId, note: e.note });
+    }
+    for (const x of S.exchanges.values()) {
+      if (x.status === 'deleted' || x.occurredAt < from) continue;
+      add({ src: 'exchange', id: x.id, at: x.occurredAt, currency: x.from, amount: -x.amount, other: x.to, note: x.note });
+      add({ src: 'exchange', id: x.id, at: x.occurredAt, currency: x.to, amount: x.result, other: x.from, note: x.note });
+    }
+    for (const m of cashMoves()) {
+      if (m.status === 'void' || m.occurredAt < from) continue;
+      add({ src: 'move', id: m.id, at: m.occurredAt, currency: m.currency, amount: m.amount, kind: m.kind, note: m.note });
+    }
+    entries.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  }
+  cashCache = { ver: S.ver, data: { box, bal, entries } };
+  return cashCache.data;
+}
+
+/** بدء الصندوق (أو البدء من جديد) بالمبلغ الموجود فعلًا الآن لكل عملة */
+export function startCashbox(opening) {
+  return serial(async () => {
+    assertCan('settings');
+    const clean = {};
+    for (const [cur, v] of Object.entries(opening || {})) {
+      if (!CUR[cur]) continue;
+      if (!Number.isSafeInteger(v) || v < 0) fail('أدخل مبلغًا صحيحًا');
+      clean[cur] = v;
+    }
+    const before = S.kv.cashbox || null;
+    const next = { startedAt: nowISO(), opening: clean };
+    await commit([kvOp('cashbox', next), auditOp('cash.start', 'settings', 'cashbox', { before, after: next })], () => { S.kv.cashbox = next; }, { kind: 'cash.start', amounts: clean });
+    return next;
+  });
+}
+
+/** إيداع أو سحب يدوي، أو تسوية جرد (kind: in | out | adjust) */
+export function addCashMove({ kind, amount, currency, note, occurredAt }) {
+  return serial(async () => {
+    assertCan('expense.create');
+    if (!cashbox()) fail('ابدأ الصندوق أولًا');
+    if (!['in', 'out', 'adjust'].includes(kind)) fail('نوع العملية غير صحيح');
+    if (!CUR[currency]) fail('اختر العملة');
+    if (!Number.isSafeInteger(amount) || amount === 0 || (kind !== 'adjust' && amount < 0)) fail('أدخل مبلغًا أكبر من صفر');
+    const at = occurredAt || nowISO();
+    if (isNaN(new Date(at))) fail('التاريخ غير صحيح');
+    const a = actor();
+    const m = { id: uid(), kind, amount: kind === 'out' ? -Math.abs(amount) : kind === 'in' ? Math.abs(amount) : amount, currency, note: (note || '').trim(), occurredAt: at, createdAt: nowISO(), createdBy: a.by, status: 'active' };
+    const next = [...cashMoves(), m];
+    await commit([kvOp('cashMoves', next), auditOp(`cash.${kind}`, 'settings', m.id, { after: m })], () => { S.kv.cashMoves = next; }, { kind: `cash.${kind}`, amount: Math.abs(m.amount), currency });
+    return m;
+  });
+}
+
+/** جرد الصندوق: يُدخل المستخدم المبلغ الموجود فعلًا، فيُسجَّل الفرق تسوية */
+export function countCash(currency, actual) {
+  if (!Number.isSafeInteger(actual) || actual < 0) return Promise.reject(new Error('أدخل المبلغ الموجود فعلًا'));
+  const diff = actual - (cashLedger().bal[currency] || 0);
+  if (!diff) return Promise.resolve(null);
+  return addCashMove({ kind: 'adjust', amount: diff, currency, note: 'جرد الصندوق' });
+}
+
+export function voidCashMove(id) {
+  return serial(async () => {
+    assertCan('expense.void');
+    const list = cashMoves();
+    const m = list.find((x) => x.id === id);
+    if (!m) fail('العملية غير موجودة');
+    const next = list.map((x) => (x.id === id ? { ...x, status: 'void', voidedAt: nowISO() } : x));
+    await commit([kvOp('cashMoves', next), auditOp('cash.void', 'settings', id, { before: m })], () => { S.kv.cashMoves = next; }, { kind: 'cash.void', amount: Math.abs(m.amount), currency: m.currency });
+  });
+}
+
 export function logStatement(meta) {
   return serial(async () => {
     assertCan('statement.export');

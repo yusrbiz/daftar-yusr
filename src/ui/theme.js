@@ -3,16 +3,23 @@ import { settings } from '../data/store.js';
 import { setLang } from './i18n.js';
 import { setBarsStyle } from '../platform/native.js';
 
-let mq = null;
+// الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً حتى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده
+export const NIGHT_FROM = 18;
+export const NIGHT_TO = 6;
+export function isNightNow(d = new Date()) { const h = d.getHours(); return h >= NIGHT_FROM || h < NIGHT_TO; }
+let timer = null;
+function watchClock() {
+  if (timer) return;
+  const f = () => { if (settings().theme === 'auto' && document.documentElement.classList.contains('dark') !== isNightNow()) applyAppearance(); };
+  timer = setInterval(f, 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) f(); });
+}
+
 export function applyAppearance() {
   const st = settings();
   setLang(st.lang);
-  if (!mq && window.matchMedia) {
-    mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const f = () => { if (settings().theme === 'auto') applyAppearance(); };
-    if (mq.addEventListener) mq.addEventListener('change', f); else if (mq.addListener) mq.addListener(f);
-  }
-  const dark = st.theme === 'dark' || (st.theme === 'auto' && !!mq?.matches);
+  watchClock();
+  const dark = st.theme === 'dark' || (st.theme === 'auto' && isNightNow());
   const root = document.documentElement;
   root.classList.toggle('dark', dark);
   root.style.setProperty('--fs', `${16 * (st.fontScale || 1)}px`);

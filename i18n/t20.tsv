@@ -1,0 +1,66 @@
+1577	Start screen	آغاز کی اسکرین	Başlangıç ekranı	Startbildschirm
+1578	The screen the app opens on	وہ اسکرین جس پر ایپ کھلتی ہے	Uygulamanın açıldığı ekran	Der Bildschirm, mit dem die App startet
+1579	Cash, counted in the cash box balance	نقد رقم، کیش باکس بیلنس میں شمار	Nakit, kasa bakiyesine sayılır	Bargeld, zählt zum Kassenstand
+1580	Goods or bank transfer, does not change the cash box	سامان یا بینک ٹرانسفر، کیش باکس نہیں بدلتا	Mal veya banka havalesi, kasayı değiştirmez	Ware oder Überweisung, ändert die Kasse nicht
+1581	Paid from the cash box	کیش باکس سے ادا کیا	Kasadan ödendi	Aus der Kasse bezahlt
+1582	Deducted from the cash box balance	کیش باکس بیلنس سے کٹتا ہے	Kasa bakiyesinden düşülür	Wird vom Kassenstand abgezogen
+1583	Paid by card or transfer, does not change the cash box	کارڈ یا ٹرانسفر سے ادا، کیش باکس نہیں بدلتا	Kart veya havale ile ödendi, kasayı değiştirmez	Per Karte oder Überweisung bezahlt, ändert die Kasse nicht
+1584	Cash box balance	کیش باکس بیلنس	Kasa bakiyesi	Kassenstand
+1585	Know how much cash is in your shop: enter the amount you have now, and every receipt, payment and expense is counted automatically.	جانیں دکان میں ابھی کتنا نقد ہے: موجودہ رقم درج کریں، پھر ہر وصولی، ادائیگی اور خرچ خود بخود شمار ہوگا۔	Dükkânınızda ne kadar nakit olduğunu bilin: şu anki tutarı girin, sonra her tahsilat, ödeme ve gider otomatik sayılır.	Wissen, wie viel Bargeld im Laden ist: aktuellen Betrag eingeben, danach wird jede Einnahme, Ausgabe und jeder Aufwand automatisch gezählt.
+1586	Received from {n}	{n} سے وصولی	{n} kişisinden tahsilat	Einnahme von {n}
+1587	Paid out to {n}	{n} کو ادائیگی	{n} kişisine ödeme	Ausgabe an {n}
+1588	Expense: {c}	خرچ: {c}	Gider: {c}	Aufwand: {c}
+1589	Currency exchange: {a} → {b}	کرنسی تبادلہ: {a} ← {b}	Döviz çevirme: {a} → {b}	Währungstausch: {a} → {b}
+1590	Deposit to cash box	کیش باکس میں جمع	Kasaya yatırma	Einlage in die Kasse
+1591	Withdrawal from cash box	کیش باکس سے نکالنا	Kasadan çekme	Entnahme aus der Kasse
+1592	Count adjustment	گنتی کی تصحیح	Sayım düzeltmesi	Zählkorrektur
+1593	Cancel this entry	یہ اندراج منسوخ کریں	Bu işlemi iptal et	Diesen Eintrag stornieren
+1594	Cancel the entry?	اندراج منسوخ کریں؟	İşlem iptal edilsin mi?	Eintrag stornieren?
+1595	Cancel entry	اندراج منسوخ کریں	İşlemi iptal et	Eintrag stornieren
+1596	Entry cancelled	اندراج منسوخ ہو گیا	İşlem iptal edildi	Eintrag storniert
+1597	Cash box	کیش باکس	Kasa	Kasse
+1598	You haven't started the cash box yet	آپ نے ابھی کیش باکس شروع نہیں کیا	Kasayı henüz başlatmadınız	Du hast die Kasse noch nicht gestartet
+1599	Enter the amount in the cash box now; after that every cash receipt, payment and expense is counted automatically.	ابھی کیش باکس میں موجود رقم درج کریں، پھر ہر نقد وصولی، ادائیگی اور خرچ خود بخود شمار ہوگا۔	Şu an kasadaki tutarı girin; sonra her nakit tahsilat, ödeme ve gider otomatik sayılır.	Gib den aktuellen Kassenbetrag ein; danach wird jede Bareinnahme, -ausgabe und jeder Aufwand automatisch gezählt.
+1600	Start the cash box	کیش باکس شروع کریں	Kasayı başlat	Kasse starten
+1601	Count the cash box	کیش باکس کی گنتی	Kasa sayımı	Kasse zählen
+1602	Enter the actual amount; the difference is recorded	اصل موجود رقم درج کریں، فرق درج ہو جائے گا	Gerçek tutarı girin; fark kaydedilir	Tatsächlichen Betrag eingeben; die Differenz wird gebucht
+1603	Start over	دوبارہ شروع کریں	Yeniden başlat	Neu beginnen
+1604	A new balance from now; earlier entries are not counted	ابھی سے نیا بیلنس، پچھلے اندراج شمار نہیں ہوں گے	Şu andan itibaren yeni bakiye; önceki işlemler sayılmaz	Neuer Stand ab jetzt; frühere Einträge zählen nicht
+1605	In the cash box now	ابھی کیش باکس میں موجود	Şu an kasada olan	Jetzt in der Kasse
+1606	Negative balance: usually a receipt was not recorded or a payment was recorded twice. Do a count to correct it.	منفی بیلنس: عام طور پر کوئی وصولی درج نہیں ہوئی یا ادائیگی دو بار درج ہوئی۔ درست کرنے کے لیے گنتی کریں۔	Eksi bakiye: genellikle bir tahsilat kaydedilmemiş veya bir ödeme iki kez kaydedilmiştir. Düzeltmek için sayım yapın.	Negativer Stand: meist fehlt eine Einnahme oder eine Ausgabe wurde doppelt gebucht. Zähle die Kasse, um es zu korrigieren.
+1607	Since {d}	{d} سے	{d} tarihinden beri	Seit {d}
+1608	Deposit	جمع	Yatır	Einlage
+1609	Withdraw	نکالیں	Çek	Entnahme
+1610	Count	گنتی	Sayım	Zählen
+1611	Counted automatically: cash receipts and payments, expenses and currency exchange. Debts (goods or loans) do not go through the cash box unless you turn it on in the entry form.	خود بخود شمار: نقد وصولی اور ادائیگی، اخراجات اور کرنسی تبادلہ۔ قرض (سامان یا ادھار) کیش باکس سے نہیں گزرتا جب تک آپ اندراج فارم میں اسے آن نہ کریں۔	Otomatik sayılır: nakit tahsilat ve ödemeler, giderler ve döviz çevirme. Borçlar (mal veya kredi), işlem formunda açmadıkça kasadan geçmez.	Automatisch gezählt: Bareinnahmen und -zahlungen, Aufwände und Währungstausch. Schulden (Ware oder Darlehen) laufen nur über die Kasse, wenn du es im Buchungsformular aktivierst.
+1612	No cash entries yet	ابھی کوئی نقد اندراج نہیں	Henüz nakit işlem yok	Noch keine Barbuchungen
+1613	Every cash receipt, payment or expense you record appears here.	ہر نقد وصولی، ادائیگی یا خرچ جو آپ درج کریں یہاں نظر آئے گا۔	Kaydettiğiniz her nakit tahsilat, ödeme veya gider burada görünür.	Jede Bareinnahme, -ausgabe oder jeder Aufwand, den du buchst, erscheint hier.
+1614	Start over?	دوبارہ شروع کریں؟	Yeniden başlatılsın mı?	Neu beginnen?
+1615	The cash box starts with a new balance from now, and earlier entries are not counted in it. Your entries themselves are not deleted.	کیش باکس ابھی سے نئے بیلنس سے شروع ہوگا اور پچھلے اندراج اس میں شمار نہیں ہوں گے۔ آپ کے اندراج حذف نہیں ہوں گے۔	Kasa şu andan itibaren yeni bakiyeyle başlar ve önceki işlemler sayılmaz. İşlemleriniz silinmez.	Die Kasse beginnt ab jetzt mit neuem Stand; frühere Einträge zählen nicht. Deine Einträge selbst werden nicht gelöscht.
+1616	Cash box started	کیش باکس شروع ہو گیا	Kasa başlatıldı	Kasse gestartet
+1617	Count the cash in the box now and enter it here. From this moment every cash receipt is added and every payment and expense is deducted automatically.	ابھی کیش باکس کا نقد گنیں اور یہاں لکھیں۔ اس لمحے سے ہر نقد وصولی جمع اور ہر ادائیگی اور خرچ خود بخود منہا ہوگا۔	Kasadaki nakdi şimdi sayın ve buraya yazın. Bu andan itibaren her nakit tahsilat eklenir, her ödeme ve gider otomatik düşülür.	Zähle jetzt das Bargeld in der Kasse und trage es hier ein. Ab jetzt wird jede Bareinnahme addiert und jede Ausgabe automatisch abgezogen.
+1618	Deposit recorded	جمع درج ہو گیا	Yatırma kaydedildi	Einlage gebucht
+1619	Withdrawal recorded	نکالنا درج ہو گیا	Çekme kaydedildi	Entnahme gebucht
+1620	e.g. added capital, cash sales	مثال: سرمایہ شامل کیا، نقد فروخت	örn. sermaye ekleme, nakit satış	z. B. Kapitaleinlage, Barverkäufe
+1621	e.g. personal withdrawal, bank deposit	مثال: ذاتی نکاسی، بینک میں جمع	örn. kişisel çekim, bankaya yatırma	z. B. Privatentnahme, Bankeinzahlung
+1622	Count difference recorded	گنتی کا فرق درج ہو گیا	Sayım farkı kaydedildi	Zähldifferenz gebucht
+1623	Cash box matches	کیش باکس مطابق ہے	Kasa tutuyor	Kasse stimmt
+1624	Count the cash you actually have and enter it. If it differs from the calculated balance, the difference is recorded as a “count adjustment”.	اصل موجود نقد گنیں اور لکھیں۔ اگر حساب شدہ بیلنس سے مختلف ہو تو فرق «گنتی کی تصحیح» درج ہوگا۔	Elinizdeki nakdi sayıp yazın. Hesaplanan bakiyeden farklıysa fark «sayım düzeltmesi» olarak kaydedilir.	Zähle das tatsächliche Bargeld und trage es ein. Weicht es vom berechneten Stand ab, wird die Differenz als „Zählkorrektur“ gebucht.
+1625	Calculated balance	حساب شدہ بیلنس	Hesaplanan bakiye	Berechneter Stand
+1626	Actually on hand	اصل موجود	Gerçekte olan	Tatsächlich vorhanden
+1627	Matches the calculated balance	حساب شدہ بیلنس سے مطابق	Hesaplanan bakiyeyle aynı	Entspricht dem berechneten Stand
+1628	{v} more than calculated	حساب سے {v} زیادہ	Hesaplanandan {v} fazla	{v} mehr als berechnet
+1629	{v} less than calculated	حساب سے {v} کم	Hesaplanandan {v} eksik	{v} weniger als berechnet
+1630	Save count	گنتی محفوظ کریں	Sayımı kaydet	Zählung speichern
+1631	Start the cash box first	پہلے کیش باکس شروع کریں	Önce kasayı başlatın	Starte zuerst die Kasse
+1632	Invalid entry type	اندراج کی قسم درست نہیں	Geçersiz işlem türü	Ungültige Buchungsart
+1633	Enter the amount actually on hand	اصل موجود رقم درج کریں	Gerçekte olan tutarı girin	Tatsächlich vorhandenen Betrag eingeben
+1634	Cash box start	کیش باکس کا آغاز	Kasa başlangıcı	Kassenstart
+1635	Cash box entry cancelled	کیش باکس اندراج منسوخ	Kasa işlemi iptali	Kassenbuchung storniert
+1636	Goes into the cash box	کیش باکس میں آتا ہے	Kasaya girer	Geht in die Kasse
+1637	Comes out of the cash box	کیش باکس سے نکلتا ہے	Kasadan çıkar	Kommt aus der Kasse
+1638	Cash box balance on the Expenses page: enter the cash you have now, and every cash receipt, payment, expense and currency exchange is counted automatically	اخراجات کے صفحے پر کیش باکس بیلنس: ابھی کا نقد درج کریں، پھر ہر نقد وصولی، ادائیگی، خرچ اور کرنسی تبادلہ خود بخود شمار ہوگا	Giderler sayfasında kasa bakiyesi: şu anki nakdi girin; her nakit tahsilat, ödeme, gider ve döviz çevirme otomatik sayılır	Kassenstand auf der Aufwandsseite: aktuelles Bargeld eingeben, danach werden alle Bareinnahmen, Zahlungen, Aufwände und Währungstausche automatisch gezählt
+1639	Manual deposits and withdrawals, and a cash count that records the difference between calculated and actual	کیش باکس میں دستی جمع اور نکاسی، اور گنتی جو حساب شدہ اور اصل کے فرق کو درج کرتی ہے	Kasaya elle yatırma ve çekme, hesaplanan ile gerçek arasındaki farkı kaydeden sayım	Manuelle Einlagen und Entnahmen sowie eine Zählung, die die Differenz zwischen berechnet und tatsächlich bucht
+1640	In the entry and expense forms, choose whether it goes in or out of the cash box, or not (goods or bank transfer)	اندراج اور خرچ فارم میں انتخاب: کیش باکس میں آئے یا نکلے، یا نہیں (سامان یا بینک ٹرانسفر)	İşlem ve gider formunda seçenek: kasaya girer veya çıkar ya da hiç (mal veya banka havalesi)	In Buchungs- und Aufwandsformular wählbar: in die Kasse, aus der Kasse oder nicht (Ware oder Überweisung)
+1641	“+” and “−” buttons next to each customer and supplier to record an entry right away	ہر گاہک اور سپلائر کے نام کے ساتھ «+» اور «−» بٹن، فوراً اندراج کے لیے	Her müşteri ve tedarikçinin yanında hemen işlem kaydı için «+» ve «−» düğmeleri	„+“ und „−“ neben jedem Kunden und Lieferanten, um sofort zu buchen
+1642	Choose the start screen in Settings: Home, Customers, Suppliers or Expenses	ترتیبات میں آغاز کی اسکرین منتخب کریں: ہوم، گاہک، سپلائرز یا اخراجات	Ayarlardan başlangıç ekranını seçin: Ana sayfa, Müşteriler, Tedarikçiler veya Giderler	Startbildschirm in den Einstellungen wählen: Start, Kunden, Lieferanten oder Aufwände

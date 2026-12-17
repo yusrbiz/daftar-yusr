@@ -82,7 +82,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
             : side && !q && filter === 'all' && !list0.some(({ c }) => onSide(c))
               ? html`<${Empty} icon="userPlus" title=${t(side === 'suppliers' ? 'لا يوجد موردون بعد' : 'لا يوجد عملاء بعد')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}>${t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل')}</button>`}</${Empty}>`
             : html`<${Empty} icon="search" title=${t('لا توجد نتائج')} text=${q ? t('جرّب كتابة جزء من الاسم أو آخر أرقام الهاتف.') : t('لا يوجد أشخاص ضمن هذا الفلتر.')} />`
-          : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} />`)}</div>${sentinel}`}
+          : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} quick=${can('tx.create')} />`)}</div>${sentinel}`}
       </div>
     </div></div>`;
 }

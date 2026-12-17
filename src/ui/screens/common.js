@@ -3,7 +3,8 @@ import { html } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
 import { S, analysis, isOwner } from '../../data/store.js';
-import { TypeIcon, typeLabel, Money, Bal, Avatar, KIND_LABEL, curShort, nonZero, isDiscount } from '../components.js';
+import { TypeIcon, typeLabel, Money, Bal, Avatar, KIND_LABEL, curShort, nonZero, isDiscount, FLOW_META, typeForFlow } from '../components.js';
+import { openNewTx } from './forms.js';
 import { fmtRelative, fmtDate, daysBetween, dayKey } from '../../core/util.js';
 import { fmt } from '../../core/money.js';
 import { go } from '../nav.js';
@@ -27,12 +28,16 @@ export function TxRow({ tx, showName = true, onClick, extra = null }) {
   </button>`;
 }
 
-export function ContactRow({ c, a, onClick, hideBalance }) {
+export function ContactRow({ c, a, onClick, hideBalance, quick }) {
   const an = a || analysis(c.id);
   const overdue = an.open.filter((o) => o.overdue);
   const bals = nonZero(an.bal);
   const sub = [c.phone, an.last ? fmtRelative(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
-  return html`<button class="item" onClick=${onClick || (() => go('person', { id: c.id }))}>
+  const open = onClick || (() => go('person', { id: c.id }));
+  // زرّا «+ قبض» و«− صرف» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
+  const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(FLOW_META[f].label)} — ${c.name}`}
+    onClick=${(e) => { e.stopPropagation(); openNewTx({ contactId: c.id, type: typeForFlow(f, c, an.bal) }); }}><${Icon} name=${FLOW_META[f].icon} size=${18} stroke=${3.2} /></button>`;
+  const body = html`
     <${Avatar} name=${c.name} />
     <div class="grow">
       <div class="t1 wrapname">${c.name}</div>
@@ -41,8 +46,12 @@ export function ContactRow({ c, a, onClick, hideBalance }) {
     </div>
     ${!hideBalance && html`<div class="end">
       ${bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`)}
-    </div>`}
-  </button>`;
+    </div>`}`;
+  if (!quick) return html`<button class="item" onClick=${open}>${body}</button>`;
+  return html`<div class="item quick" role="button" tabindex="0" onClick=${open} onKeyDown=${(e) => { if (e.key === 'Enter') open(); }}>
+    ${body}
+    <div class="qflows">${flowBtn('in')}${flowBtn('out')}</div>
+  </div>`;
 }
 
 /** عدد الأيام بصياغة عربية صحيحة */

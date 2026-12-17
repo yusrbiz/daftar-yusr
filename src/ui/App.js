@@ -12,6 +12,7 @@ import { LogScreen } from './screens/log.js';
 import { SearchScreen } from './screens/search.js';
 import { StatementScreen } from './screens/statement.js';
 import { ExpensesScreen, ExpenseScreen } from './screens/expenses.js';
+import { CashboxScreen } from './screens/cashbox.js';
 import { MoreScreen, SettingsScreen, ShopScreen, CurrenciesScreen, LanguageScreen, AppearanceScreen, SecurityScreen, RemindersScreen, WaTemplatesScreen, CategoriesScreen } from './screens/more.js';
 import { ReportsScreen, ReportScreen } from './screens/reports.js';
 import { BackupScreen } from './screens/backup.js';
@@ -29,6 +30,7 @@ const TABS = { home: HomeScreen, customers: CustomersTab, suppliers: SuppliersTa
 const ROUTES = {
   person: PersonScreen, tx: TxScreen, trash: (p) => html`<${LogScreen} tab="trash" />`, log: LogScreen, search: SearchScreen, statement: StatementScreen, expense: ExpenseScreen, people: (p) => html`<${PeopleScreen} ...${p} pushed=${true} />`,
   expenses: (p) => html`<${ExpensesScreen} ...${p} pushed=${true} />`,
+  cashbox: CashboxScreen,
   reports: ReportsScreen, report: ReportScreen, backup: BackupScreen, settings: SettingsScreen, shop: ShopScreen, currencies: CurrenciesScreen,
   language: LanguageScreen, appearance: AppearanceScreen, security: SecurityScreen, reminders: RemindersScreen,
   watemplates: WaTemplatesScreen, stats: StatsScreen, exchange: ExchangeScreen, members: MembersScreen, member: MemberScreen, import: ImportScreen, undo: (p) => html`<${LogScreen} tab="ops" />`, categories: CategoriesScreen, audit: (p) => html`<${LogScreen} tab="audit" />`, about: AboutScreen, contact: ContactScreen, privacy: PrivacyScreen,
