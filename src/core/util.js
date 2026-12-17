@@ -94,7 +94,9 @@ export function fmtTime(iso) {
 /** التاريخ والوقت بالأرقام للقوائم: 24/11/2026  16:05 */
 export function fmtRelative(iso) {
   if (!iso) return '';
-  return fmtDate(iso, { time: true });
+  // عزل الاتجاه (من اليسار لليمين) حتى يبقى التاريخ قبل الوقت في الواجهة العربية
+  const s = fmtDate(iso);
+  return s ? `\u2066${s}  ${fmtTime(iso)}\u2069` : '';
 }
 
 /** تحويل قيمة حقل datetime-local إلى ISO */

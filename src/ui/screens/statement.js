@@ -6,7 +6,7 @@ import { S, txsOf, closuresOf, business, settings, logStatement, peekStatementRe
 import { buildStatement, sectionHasContent } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
 import { fmtDate, fmtTime, monthLabel, dayKey, intlPhone, prettyIntl, safeFileName, norm, nowISO } from '../../core/util.js';
-import { useStore, Header, Chips, Seg, Empty, Bal, Money, TypeIcon, typeLabel, curShort, curName, curColor, curHex, Toggle, Field, rateText, curList, isDiscount } from '../components.js';
+import { useStore, Header, Chips, Seg, Empty, Bal, Money, TypeIcon, typeLabel, curShort, curName, curColor, curHex, Toggle, Field, rateText, curList, isDiscount, DateInput } from '../components.js';
 import { go, openSheet, SheetHead, toast, toastError, actionSheet, withBusy } from '../nav.js';
 import { writeTemp, writeBytes, makeShareable, DATA } from '../../platform/files.js';
 import { shareToWhatsApp, shareFiles, saveFileAs, printPdf, openFileExternal, openWhatsAppText } from '../../platform/native.js';
@@ -237,8 +237,8 @@ export function StatementScreen({ contactId }) {
       </div>`}
       ${kind === 'range' && html`<div class="mt8"><${Chips} options=${shortcuts} value=${null} onChange=${applyShortcut} /></div>`}
       ${kind === 'range' && html`<div class="row mt8">
-        <div class="grow"><div class="flabel">${t('من')}</div><input class="input" type="date" value=${from} onInput=${(e) => setFrom(e.target.value)} /></div>
-        <div class="grow"><div class="flabel">${t('إلى')}</div><input class="input" type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></div>
+        <div class="grow"><div class="flabel">${t('من')}</div><${DateInput} type="date" value=${from} onInput=${(e) => setFrom(e.target.value)} /></div>
+        <div class="grow"><div class="flabel">${t('إلى')}</div><${DateInput} type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></div>
       </div>`}
       ${curs.length > 1 && html`<div class="mt8"><${Chips} value=${currency} onChange=${setCurrency} options=${[{ v: 'all', l: t('كل العملات') }, ...curs.map((x) => ({ v: x, l: curName(x) }))]} /></div>`}
       ${showSearch && html`<div class="mt8">

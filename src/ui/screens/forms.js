@@ -12,8 +12,7 @@ import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, 
 import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
-  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero,
-} from '../components.js';
+  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput } from '../components.js';
 import { openSheet, toast, toastError, confirmDialog, promptDialog, SheetHead, go } from '../nav.js';
 import { AttachmentPicker, AttachmentGrid } from '../attachments.js';
 import { remove as removeFile } from '../../platform/files.js';
@@ -292,11 +291,11 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
           <b class="num" style="min-width:28px;text-align:center">${parts}</b>
           <button class="iconbtn" aria-label="+" disabled=${parts >= 24} onClick=${() => { setParts(Math.min(24, parts + 1)); setDueEdits({}); }}><${Icon} name="plus" size=${18} /></button></div></div>
         ${parts === 1 && html`<${Field} label=${t('تاريخ الاستحقاق')} hint=${effDue ? (dueTouched ? t('تاريخ محدد لهذه الفاتورة') : t('محسوب تلقائيًا من مدة السداد، ويمكنك تغييره')) : t('بدون تاريخ استحقاق')}>
-          <div class="row"><input class="input" type="date" value=${effDue} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${effDue && html`<button class="iconbtn" aria-label=${t('مسح')} onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
+          <div class="row"><${DateInput} type="date" value=${effDue} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${effDue && html`<button class="iconbtn" aria-label=${t('مسح')} onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
         </${Field}>`}
         ${schedule && html`<div class="mt8">${schedule.map((x, i) => html`<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
             <span class="small">${t('دفعة {i}', { i: i + 1 })}</span>
-            <input class="input" type="date" style="max-width:170px" value=${x.due || ''} onInput=${(e) => setDueEdits({ ...dueEdits, [i]: e.target.value })} />
+            <${DateInput} type="date" style="max-width:170px" value=${x.due || ''} onInput=${(e) => setDueEdits({ ...dueEdits, [i]: e.target.value })} />
             <b class="num small">${fmt(x.amount)} ${curShort(currency)}</b></div>`)}
           <div class="hint">${t('الدفعات متساوية، وكل دفعة تُسدَّد تلقائيًا بالتسديدات بالترتيب.')}</div></div>`}
         ${parts > 1 && !cents && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
@@ -319,10 +318,10 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       </button>
       ${more && html`<div class="card" style="padding:14px">
         <${Field} label=${t('تاريخ العملية ووقتها')} hint=${when ? t('حركة بتاريخ سابق: يُحفظ وقت التسجيل الفعلي أيضًا') : t('الآن (تلقائي)')}>
-          <input class="input" type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} />
+          <${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} />
         </${Field}>
         ${!isPayment && !isDebt && html`<${Field} label=${t('تاريخ الاستحقاق (اختياري)')} hint=${t('يظهر في التذكيرات والديون المتأخرة')}>
-          <div class="row"><input class="input" type="date" value=${due} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${due && html`<button class="iconbtn" onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
+          <div class="row"><${DateInput} type="date" value=${due} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${due && html`<button class="iconbtn" onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
         </${Field}>`}
         ${isPayment && openDebts.length > 0 && html`<${Field} label=${t('تسديد دين محدد (اختياري)')} hint=${t('بدون اختيار: يُسدَّد الأقدم استحقاقًا أولًا')}>
           <select class="select" value=${targetId} onChange=${(e) => setTargetId(e.target.value)}>
@@ -513,7 +512,7 @@ function OpeningForm({ close, contactId }) {
       <div class="note info mb12"><${Icon} name="info" size=${18} /><span class="grow">${t('رصيد سابق لـ{name} قبل استخدام التطبيق. لا يُعتبر مبلغًا مقبوضًا ولا مصروفًا.', { name: c?.name })}</span></div>
       <${Seg} value=${dir} onChange=${setDir} options=${[{ v: 'me', l: t('لك عليه') }, { v: 'on', l: t('له عليك') }]} />
       <div class="amount-box mt12"><${CurrencySeg} small value=${cur} onChange=${setCur} /><${AmountInput} value=${amt} onInput=${setAmt} autoFocus /></div>
-      <${Field} label=${t('بتاريخ')}><input class="input" type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /></${Field}>
+      <${Field} label=${t('بتاريخ')}><${DateInput} type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /></${Field}>
       <${Field} label=${t('ملاحظة')}><input class="input" value=${note} onInput=${(e) => setNote(e.target.value)} placeholder=${t('مثال: من الدفتر الورقي')} /></${Field}>
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
     </div>
@@ -704,7 +703,7 @@ function ExpenseForm({ close, correct, pre }) {
           <div class="tiny muted">${cashOn ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')}</div></span></span>
         <${Toggle} on=${cashOn} onChange=${setCashOn} />
       </div>`}
-      <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><input class="input" type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
+      <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
       <div class="mt12"><${AttachmentPicker} count=${atts.length} onAdd=${(m) => setAtts([...atts, ...m])} /></div>
       <${SplitEditor} amount=${cents} currency=${currency} value=${split} onChange=${setSplit} />
       ${atts.length > 0 && html`<div class="mt12"><${AttachmentGrid} list=${atts} onRemove=${(a) => { removeFile(a.path); setAtts(atts.filter((x) => x.id !== a.id)); }} /></div>`}

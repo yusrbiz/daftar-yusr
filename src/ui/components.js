@@ -124,17 +124,17 @@ export function moneyText(cents, currency) {
   return `${fmt(cents)} ${curShort(currency)}`;
 }
 
-/** عرض الرصيد مع كلمة "لك" أو "عليك" (لا نعتمد على اللون وحده) */
+/** عرض الرصيد مع كلمة "عليه" أو "له" من جهة الشخص (لا نعتمد على اللون وحده) */
 export function Bal({ cents, currency, size, zeroText }) {
   const side = cents > 0 ? 'me' : cents < 0 ? 'on' : 'zero';
   const style = size ? `font-size:${size}` : '';
   if (side === 'zero') return html`<span class="bal zero" style=${style}>${zeroText || t('مسوّى')}</span>`;
-  return html`<span class=${`bal ${side}`} style=${style}><span class="tagw">${side === 'me' ? t('لك') : t('عليك')}</span><span class=${activeCurrencies().indexOf(currency) !== 0 ? 'curx' : ''} style=${`color:${curColor(currency)}`}><span class="num">${fmt(Math.abs(cents))}</span> <span class="curtag">${curShort(currency)}</span></span></span>`;
+  return html`<span class=${`bal ${side}`} style=${style}><span class="tagw">${side === 'me' ? t('عليه') : t('له')}</span><span class=${activeCurrencies().indexOf(currency) !== 0 ? 'curx' : ''} style=${`color:${curColor(currency)}`}><span class="num">${fmt(Math.abs(cents))}</span> <span class="curtag">${curShort(currency)}</span></span></span>`;
 }
 
 export function balWords(cents, currency) {
   if (!cents) return t('مسوّى');
-  return `${cents > 0 ? t('لك') : t('عليك')} ${fmt(Math.abs(cents))} ${curShort(currency)}`;
+  return `${cents > 0 ? t('عليه') : t('له')} ${fmt(Math.abs(cents))} ${curShort(currency)}`;
 }
 
 const AV_COLORS = [
@@ -185,9 +185,25 @@ export function Toggle({ on, onChange, label }) {
 }
 
 export function Seg({ options, value, onChange, small }) {
-  return html`<div class=${`seg ${small ? 'sm' : ''}`}>
+  // أربعة خيارات فأكثر تُعرض شبكة 2×2 حتى لا تنكسر الكلمات
+  return html`<div class=${`seg ${small ? 'sm' : ''} ${options.length >= 4 ? 'g2' : ''}`}>
     ${options.map((o) => html`<button class=${value === o.v ? 'on' : ''} onClick=${() => onChange(o.v)}>${o.l}</button>`)}
   </div>`;
+}
+
+/**
+ * حقل تاريخ بشكل موحّد: يعرض التاريخ بأرقام إنجليزية (يوم/شهر/سنة) بدل نص النظام الذي يظهر مقلوبًا بالعربية،
+ * ومنتقي التاريخ الأصلي فوقه شفاف فيفتح بلمسة واحدة
+ */
+export function DateInput({ type = 'date', value, onInput, min, max, style }) {
+  const v = value || '';
+  const [d, tm] = v.split('T');
+  const [y, m, dd] = (d || '').split('-');
+  const shown = v ? `${dd}/${m}/${y}${type === 'datetime-local' && tm ? `  ${tm.slice(0, 5)}` : ''}` : (type === 'datetime-local' ? 'dd/mm/yyyy  --:--' : 'dd/mm/yyyy');
+  return html`<label class=${`datein input ${v ? '' : 'empty'}`} style=${style}>
+    <span class="dv">${shown}</span><${Icon} name="calendar" size=${18} />
+    <input type=${type} value=${v} min=${min} max=${max} onInput=${onInput} aria-label=${shown} />
+  </label>`;
 }
 
 /** اختيار العملة: يختفي تلقائيًا إذا كان صاحب المحل يستخدم عملة واحدة */

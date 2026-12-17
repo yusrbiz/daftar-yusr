@@ -48,7 +48,7 @@ async function run() {
           body = kind === 'before' ? t('لديك دين يستحق غدًا') : kind === 'due' ? t('لديك دين يستحق اليوم') : t('لديك دين متأخر');
         } else {
           title = kind === 'late' ? t('دين متأخر: {name}', { name }) : t('دين مستحق: {name}', { name });
-          const dir = o.direction === 'me' ? t('مستحق لك') : t('مستحق عليك');
+          const dir = o.direction === 'me' ? t('مستحق عليه') : t('مستحق له');
           body = `${dir} ${amount}${part} · ${kind === 'before' ? t('غدًا') : kind === 'due' ? t('اليوم') : t('منذ {date}', { date: fmtDate(x.due) })}`;
         }
         list.push({ id: hashInt(o.t.id + x.due + x.i + kind), title, body, schedule: { at: when, allowWhileIdle: true }, isExactNotification: false, channelId: 'reminders', smallIcon: 'ic_stat_daftar', extra: { txId: o.t.id } });

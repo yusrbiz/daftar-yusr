@@ -3,7 +3,7 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, cashbox, cashLedger, startCashbox, addCashMove, countCash, voidCashMove, can, isOwner } from '../../data/store.js';
-import { useStore, Header, Empty, AmountInput, CurrencySeg, Field, curShort, curName, useProgressive } from '../components.js';
+import { useStore, Header, Empty, AmountInput, CurrencySeg, Field, curShort, curName, useProgressive, DateInput } from '../components.js';
 import { go, toast, toastError, confirmDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { fmt, parseAmount, activeCurrencies, primaryCurrency, centsToInput } from '../../core/money.js';
 import { fmtRelative, fmtDate, dayKey, isoToLocalInput, localInputToISO } from '../../core/util.js';
@@ -177,7 +177,7 @@ function MoveSheet({ close, kind }) {
         <${AmountInput} value=${amount} onInput=${setAmount} autoFocus onEnter=${save} />
       </div>
       <div class="field mt12"><input class="input" placeholder=${kind === 'in' ? t('مثال: إضافة رأس مال، مبيعات نقدية') : t('مثال: سحب شخصي، إيداع في البنك')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
-      <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><input class="input" type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
+      <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
     </div>
     <div class="sh-foot"><button class="btn primary block" disabled=${saving || !parsed.ok} onClick=${save}><${Icon} name="check" size=${20} />${saving ? t('جارٍ الحفظ…') : t('حفظ')}</button></div>`;

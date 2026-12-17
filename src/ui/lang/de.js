@@ -1652,5 +1652,15 @@ export default {
 "دين جديد: بيع أو شراء بالدين": "Neue Schuld: Verkauf oder Kauf auf Kredit",
 "سداد: مبلغ سدّده لك الشخص أو دفعته له": "Zahlung: Betrag, den die Person dir gezahlt hat oder du ihr",
 "تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Kundentasten korrigiert: „+ Schuld“ für einen Verkauf auf Kredit und „− Zahlung“ für das, was der Kunde zahlt, genau wie bei Lieferanten: Plus erhöht das Konto, Minus verringert es",
-"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Einfachere Buchungen: nur zwei Tasten, „+ Schuld“ und „− Zahlung“, statt mir geschuldet, ich schulde, erhalten, bezahlt und Anfangssaldo"
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Einfachere Buchungen: nur zwei Tasten, „+ Schuld“ und „− Zahlung“, statt mir geschuldet, ich schulde, erhalten, bezahlt und Anfangssaldo",
+"مستحق عليه": "Er schuldet",
+"عليهم": "Sie schulden",
+"لهم": "Ihnen geschuldet",
+"متأخر عليهم": "Überfällig (sie schulden)",
+"إجمالي المستحق عليه": "Gesamt, das er schuldet",
+"إجمالي المستحق له": "Gesamt, das ihm zusteht",
+"الرصيد يُكتب من جهة الشخص: «عليه» إذا كان المبلغ لك عنده، و«له» إذا كان المبلغ له عندك، وفي الرئيسية «عليهم» و«لهم»": "Salden werden jetzt aus Sicht der Person angezeigt: „Er schuldet“, wenn er dir schuldet, und „Für ihn“, wenn du ihm schuldest",
+"خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Sauberere Schrift und Anordnung: Namen werden nicht mehr mitten im Wort getrennt, und + und − stehen unter dem Saldo, damit Namen mehr Platz haben",
+"حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Datumsfelder zeigen jetzt klare Zahlen Tag/Monat/Jahr statt verdrehter Schrift",
+"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Die Optionen für den Startbildschirm stehen jetzt in einem gleichmäßigen Raster, und arabische Zahlwörter sind grammatisch korrekt"
 };

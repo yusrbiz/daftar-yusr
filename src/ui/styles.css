@@ -124,7 +124,7 @@ a { color: var(--primary); }
 .gap4 { gap: 4px; } .gap6 { gap: 6px; } .gap12 { gap: 12px; } .gap16 { gap: 16px; }
 .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
 .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; }
-.wrapname { overflow-wrap: anywhere; word-break: break-word; }
+.wrapname { overflow-wrap: break-word; word-break: normal; }
 .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hidden { display: none !important; }
 
@@ -204,7 +204,7 @@ a { color: var(--primary); }
 .sum-tile .lbl { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: .92rem; }
 .sum-tile.me .lbl { color: var(--me); }
 .sum-tile.on .lbl { color: var(--on); }
-.sum-tile .amt { font-size: 1.45rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.sum-tile .amt { font-size: 1.45rem; font-weight: 800; line-height: 1.25; overflow-wrap: break-word; }
 .sum-tile .cnt { font-size: .78rem; color: var(--text-2); }
 .cur-label { font-size: .8rem; font-weight: 700; color: var(--text-2); margin: 0 2px 6px; display: flex; align-items: center; gap: 6px; }
 .cur-block + .cur-block { margin-top: 14px; }
@@ -312,7 +312,7 @@ a { color: var(--primary); }
 .amount-in::placeholder { color: var(--text-3); font-weight: 700; }
 
 .seg { display: flex; background: var(--surface-3); border-radius: 14px; padding: 4px; gap: 4px; }
-.seg button { flex: 1; min-width: 0; min-height: 40px; border-radius: 11px; font-weight: 800; font-size: .92rem; color: var(--text-2); white-space: normal; line-height: 1.25; padding: 5px 8px; overflow-wrap: anywhere; }
+.seg button { flex: 1; min-width: 0; min-height: 40px; border-radius: 11px; font-weight: 800; font-size: .92rem; color: var(--text-2); white-space: normal; line-height: 1.25; padding: 5px 8px; overflow-wrap: normal; word-break: normal; }
 .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .seg.sm button { min-height: 34px; font-size: .84rem; }
 
@@ -429,7 +429,7 @@ a { color: var(--primary); }
 .att .th { height: 96px; background: var(--surface-3); display: grid; place-items: center; color: var(--text-2); overflow: hidden; }
 .att .th img { width: 100%; height: 100%; object-fit: cover; }
 .att .meta { padding: 8px 10px; }
-.att .nm { font-size: .82rem; font-weight: 700; overflow-wrap: anywhere; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.att .nm { font-size: .82rem; font-weight: 700; overflow-wrap: break-word; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .att .sz { font-size: .72rem; color: var(--text-3); }
 .att-add { display: flex; gap: 8px; flex-wrap: wrap; }
 
@@ -472,9 +472,9 @@ a { color: var(--primary); }
 .kv { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
 .kv:last-child { border-bottom: 0; }
 .kv .k { color: var(--text-2); font-size: .9rem; flex: none; }
-.kv .v { font-weight: 700; text-align: end; overflow-wrap: anywhere; }
+.kv .v { font-weight: 700; text-align: end; overflow-wrap: break-word; }
 .hero-amt { text-align: center; padding: 18px 16px; }
-.hero-amt .big { font-size: 2.2rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.hero-amt .big { font-size: 2.2rem; font-weight: 800; line-height: 1.25; overflow-wrap: break-word; }
 .menu-item { display: flex; align-items: center; gap: 14px; padding: 14px; width: 100%; text-align: start; min-height: 58px; position: relative; }
 .menu-item + .menu-item::before { content: ''; position: absolute; top: 0; inset-inline-start: 58px; inset-inline-end: 0; height: 1px; background: var(--line); }
 .menu-item:active { background: var(--surface-2); }
@@ -535,7 +535,7 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .disc-amt{color:var(--danger)!important;font-weight:800}
 .sumbox .srow.disc b,.sumbox .srow.disc span{color:var(--danger)}
 .qtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:700;font-size:13px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.qtile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:10px 6px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:700;font-size:13px;line-height:1.25;text-align:center;overflow-wrap:break-word}
 .qtile svg{color:var(--primary)}
 .qtile.wa svg{color:#1FA855}
 .qtile:active{transform:scale(.98)}
@@ -705,3 +705,18 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .cin { color: var(--in-txt); font-weight: 700; }
 .cout { color: var(--out-txt); font-weight: 700; }
 .item.daysep { min-height: 0; padding: 8px 14px 4px; background: var(--surface-2); }
+
+/* ===== 1.4.2: خط وتنسيق أنظف — لا تنكسر كلمة عربية في منتصفها ===== */
+.seg.g2 { display: grid; grid-template-columns: 1fr 1fr; }
+/* صف العميل والمورد: الرصيد وتحته زرّا + و−، فيأخذ الاسم المساحة كلها */
+.item.quick { gap: 12px; padding-inline-end: 12px; }
+.item.quick .end { max-width: 56%; gap: 8px; }
+.item.quick .qflows { gap: 8px; }
+.qflow { width: 42px; height: 36px; border-radius: 12px; }
+.item .t2 { overflow-wrap: break-word; }
+/* حقل التاريخ: أرقام إنجليزية يوم/شهر/سنة، ومنتقي النظام شفاف فوقه */
+.datein { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; flex: 1 1 auto; min-width: 0; }
+.datein .dv { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: .2px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.datein.empty .dv { color: var(--text-3); font-weight: 500; }
+.datein svg { color: var(--text-3); flex: none; }
+.datein input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; margin: 0; padding: 0; cursor: pointer; -webkit-appearance: none; appearance: none; }

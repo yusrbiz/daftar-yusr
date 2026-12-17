@@ -42,7 +42,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
     { v: 'archived', l: t('الأرشيف') },
   ];
   // عند القدوم من الرئيسية بفلتر «لك» أو «عليك» يظهر كشريحة مؤقتة يمكن إزالتها
-  const tmp = { me: t('لك'), on: t('عليك') }[filter];
+  const tmp = { me: t('عليهم'), on: t('لهم') }[filter];
   if (tmp) filters.unshift({ v: filter, l: `${tmp} ✕` });
   const pickSort = (v) => { setSort(v); setDir(DEF_DIR[v]); };
   const DIR_TXT = {
@@ -187,7 +187,7 @@ export function PersonScreen({ id }) {
         </div>`)}
         ${summaryLine && html`<div class=${`sumline mt12 ${lateParts.length ? 'late' : ''}`}><${Icon} name=${lateParts.length ? 'clock' : 'calendar'} size=${16} /><span class="grow">${summaryLine}</span>${dueSummary.length > 0 && html`<${Icon} name=${expanded ? 'chevD' : 'chevL'} size=${16} />`}</div>`}
         ${expanded && dueSummary.map((d) => html`<div class="mt12" style="border-top:1px solid var(--line);padding-top:10px">
-          <div class="row between"><span class="small">${d.dir === 'me' ? t('إجمالي المستحق لك') : t('إجمالي المستحق عليك')}</span><b><${Money} cents=${d.total} currency=${d.cur} /></b></div>
+          <div class="row between"><span class="small">${d.dir === 'me' ? t('إجمالي المستحق عليه') : t('إجمالي المستحق له')}</span><b><${Money} cents=${d.total} currency=${d.cur} /></b></div>
           ${d.next && html`<div class="row between mt8"><span class="small">${t('أقرب موعد سداد')}</span><span class="row gap6"><b class="num small"><${Money} cents=${d.next.dueAmount} currency=${d.cur} /></b><span class=${`badge ${d.next.overdue ? 'warn' : 'info'}`}>${dueLabel(d.next)}</span></span></div>`}
           ${d.overdueAmt > 0 && html`<div class="row between mt8"><span class="small" style="color:var(--warn)">${t('متأخر')}</span><b class="num" style="color:var(--warn)"><${Money} cents=${d.overdueAmt} currency=${d.cur} /></b></div>`}
           <div class="tiny muted mt4">${t('{n} ديون مفتوحة', { n: d.count })}</div>

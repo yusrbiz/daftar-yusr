@@ -1652,5 +1652,15 @@ export default {
 "دين جديد: بيع أو شراء بالدين": "Yeni borç: veresiye satış veya alış",
 "سداد: مبلغ سدّده لك الشخص أو دفعته له": "Ödeme: kişinin size ödediği ya da sizin ona ödediğiniz tutar",
 "تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Müşteri düğmeleri düzeltildi: veresiye satış için «+ Borç», müşterinin ödemesi için «− Ödeme»; tedarikçide olduğu gibi artı hesabı artırır, eksi azaltır",
-"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Daha basit kayıtlar: alacağım, borcum, tahsilat, ödeme ve açılış bakiyesi yerine yalnızca iki düğme: «+ Borç» ve «− Ödeme»"
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Daha basit kayıtlar: alacağım, borcum, tahsilat, ödeme ve açılış bakiyesi yerine yalnızca iki düğme: «+ Borç» ve «− Ödeme»",
+"مستحق عليه": "Borçlu",
+"عليهم": "Borçlular",
+"لهم": "Alacaklılar",
+"متأخر عليهم": "Geciken borçlar",
+"إجمالي المستحق عليه": "Borçlu olduğu toplam",
+"إجمالي المستحق له": "Alacaklı olduğu toplam",
+"الرصيد يُكتب من جهة الشخص: «عليه» إذا كان المبلغ لك عنده، و«له» إذا كان المبلغ له عندك، وفي الرئيسية «عليهم» و«لهم»": "Bakiyeler artık kişinin tarafından gösterilir: size borçluysa «Borçlu», siz ona borçluysanız «Onun alacağı»",
+"خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Daha temiz yazı ve düzen: adlar artık kelime ortasında bölünmüyor, + ve − düğmeleri adlara yer açmak için bakiyenin altında",
+"حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Tarih alanları artık ters yazı yerine net gün/ay/yıl rakamları gösteriyor",
+"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Başlangıç ekranı seçenekleri artık düzenli bir ızgarada ve Arapça sayılar doğru dil bilgisiyle yazılıyor"
 };

@@ -24,7 +24,7 @@ async function readTable(file) {
 async function downloadTemplate() {
   try {
     const XLSX = await import('xlsx');
-    const head = [t('الاسم'), t('الجوال'), t('النوع'), t('لك'), t('عليك'), t('العملة'), t('ملاحظة')];
+    const head = [t('الاسم'), t('الجوال'), t('النوع'), t('عليه'), t('له'), t('العملة'), t('ملاحظة')];
     const pc = primaryCurrency();
     const aoa = [head, [t('محمد العلي'), '0501234567', t('عميل'), 1500, '', pc, ''], [t('مؤسسة النور'), '', t('مورد'), '', 2400, pc, '']];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -92,7 +92,7 @@ export function ImportScreen() {
         </div>
         <div class="list mt12">${recs.slice(0, 60).map((r) => { const ex = findExistingFor(r); return html`<div class=${`item plain ${ex && existing === 'skip' ? 'void' : ''}`}>
           <div class="grow"><div class="t1 wrapname">${r.name}${ex ? html` <span class="badge gray">${t('موجود')}</span>` : ''}</div><div class="t2">${[t(r.kind === 'supplier' ? 'مورد' : r.kind === 'both' ? 'عميل ومورد' : 'عميل'), r.phone].filter(Boolean).join(' · ')}</div></div>
-          <div class="end">${Object.entries(r.balances).filter(([, v]) => v).map(([c, v]) => html`<span class="num bold" style=${`color:var(${v > 0 ? '--me' : '--on'})`}>${fmt(Math.abs(v))} ${curShort(c)}</span><span class="tiny muted">${v > 0 ? t('لك') : t('عليك')}</span>`)}</div>
+          <div class="end">${Object.entries(r.balances).filter(([, v]) => v).map(([c, v]) => html`<span class="num bold" style=${`color:var(${v > 0 ? '--me' : '--on'})`}>${fmt(Math.abs(v))} ${curShort(c)}</span><span class="tiny muted">${v > 0 ? t('عليه') : t('له')}</span>`)}</div>
         </div>`; })}</div>
         ${recs.length > 60 && html`<div class="tiny muted center mt8">${t('و{n} آخرون', { n: recs.length - 60 })}</div>`}
         <button class="btn primary block mt12" disabled=${busy || !recs.length} onClick=${run}><${Icon} name="check" size=${20} />${t('استيراد {n} شخص', { n: existing === 'skip' ? recs.length - dup.length : recs.length })}</button>`}

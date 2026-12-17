@@ -3,7 +3,7 @@ import { html, useState, useMemo } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, isOwner, addExchange, deleteExchange, exchangesList, currentRate, setRate, undoList, undoOperation, UNDO_MAX, rateHistory, rateUpdatedAt, fxBook, fxProfit, fxOpening, setFxOpening } from '../../data/store.js';
-import { useStore, Header, Field, Toggle, Money, curShort, curName, curColor, typeLabel, Empty, Seg } from '../components.js';
+import { useStore, Header, Field, Toggle, Money, curShort, curName, curColor, typeLabel, Empty, Seg, DateInput } from '../components.js';
 import { toast, toastError, confirmDialog, go, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { CATALOG, CUR, activeCurrencies, parseAmount, convert, parseRate, rateBase, rateQuote, fmt, centsToInput } from '../../core/money.js';
 import { solveExchange, parsePct, rateCheck, ROUND_STEPS, avgRate } from '../../core/fx.js';
@@ -180,7 +180,7 @@ export function ExchangeScreen({ contactId } = {}) {
 
         ${changed && cur && html`<div class="row between mt12"><span class="small">${t('اعتماد هذا السعر سعرًا حاليًا')}</span><${Toggle} on=${upd} onChange=${setUpd} /></div>`}
         <div class="field mt12"><input class="input" placeholder=${t('ملاحظة (اختياري) — مثال: صرف من الصندوق')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
-        <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><input class="input" type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
+        <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
         <button class="btn primary block mt12" disabled=${saving || !ready} onClick=${save}><${Icon} name="check" size=${20} />${t('حفظ قيد الصرف')}</button>
       </div>
 

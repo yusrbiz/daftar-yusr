@@ -3,7 +3,7 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, analysis, homeTotals, isOwner, business, expensesIn, settings, txsOf } from '../../data/store.js';
-import { useStore, Header, Chips, Seg, Empty, Bal, Money, Avatar, curShort, curName, typeLabel, MenuItem, TypeIcon } from '../components.js';
+import { useStore, Header, Chips, Seg, Empty, Bal, Money, Avatar, curShort, curName, typeLabel, MenuItem, TypeIcon, DateInput } from '../components.js';
 import { go, actionSheet, toast, toastError, withBusy, openSheet, SheetHead } from '../nav.js';
 import { fmtDate, monthLabel, monthRange, dayKey, daysBetween, safeFileName, nowISO } from '../../core/util.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
@@ -56,7 +56,7 @@ function PeriodPicker({ value, onChange }) {
   return html`<div>
     <${Seg} small value=${p.kind} onChange=${(k) => onChange({ ...p, kind: k })} options=${[{ v: 'month', l: t('شهر') }, { v: 'range', l: t('مدة') }, { v: 'all', l: t('الكل') }]} />
     ${p.kind === 'month' && html`<div class="monthnav mt8"><button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button><span class="m">${monthLabel(p.y, p.m)}</span><button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button></div>`}
-    ${p.kind === 'range' && html`<div class="row mt8"><input class="input" type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><input class="input" type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
+    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
   </div>`;
 }
 
@@ -133,8 +133,8 @@ export function ReportScreen({ kind }) {
     body = html`
       ${curChips}
       ${kind === 'receivables' && html`<div class="sum mt12">
-        <div class="sum-tile me"><span class="lbl">${t('لك')}</span><span class="amt"><span class="num">${fmt(tot.me[cur] || 0)}</span></span><span class="cnt">${t('عند {n} شخص', { n: tot.countMe[cur] || 0 })}</span></div>
-        <div class="sum-tile on"><span class="lbl">${t('عليك')}</span><span class="amt"><span class="num">${fmt(tot.on[cur] || 0)}</span></span><span class="cnt">${t('لـ {n} شخص', { n: tot.countOn[cur] || 0 })}</span></div>
+        <div class="sum-tile me"><span class="lbl">${t('عليهم')}</span><span class="amt"><span class="num">${fmt(tot.me[cur] || 0)}</span></span><span class="cnt">${t('{n} شخص', { n: tot.countMe[cur] || 0 })}</span></div>
+        <div class="sum-tile on"><span class="lbl">${t('لهم')}</span><span class="amt"><span class="num">${fmt(tot.on[cur] || 0)}</span></span><span class="cnt">${t('{n} شخص', { n: tot.countOn[cur] || 0 })}</span></div>
       </div>`}
       <div class="list mt12">${list.length ? list.map(({ c, v }, i) => html`<button class="item" onClick=${() => go('person', { id: c.id })}>
         ${kind === 'debtors' ? html`<span class="avatar" style="background:var(--surface-3)">${i + 1}</span>` : html`<${Avatar} name=${c.name} />`}
@@ -145,7 +145,7 @@ export function ReportScreen({ kind }) {
       title: curName(cur),
       summary: kind === 'receivables' ? [[t('مجموع لك'), `${fmt(tot.me[cur] || 0)} ${curShort(cur)}`], [t('مجموع عليك'), `${fmt(tot.on[cur] || 0)} ${curShort(cur)}`]] : [],
       columns: [{ key: 'i', label: '#', width: '8%', align: 'c' }, { key: 'name', label: t('الاسم'), width: '42%' }, { key: 'phone', label: t('الهاتف'), width: '22%' }, { key: 'bal', label: t('الرصيد'), width: '28%', align: 'n' }],
-      rows: list.map(({ c, v }, i) => ({ cells: { i: String(i + 1), name: c.name, phone: c.phone || '', bal: `${fmt(Math.abs(v))} ${curShort(cur)} ${v > 0 ? t('لك') : t('عليك')}` }, raw: { bal: v / 100 } })),
+      rows: list.map(({ c, v }, i) => ({ cells: { i: String(i + 1), name: c.name, phone: c.phone || '', bal: `${fmt(Math.abs(v))} ${curShort(cur)} ${v > 0 ? t('عليه') : t('له')}` }, raw: { bal: v / 100 } })),
     });
   }
 
@@ -158,7 +158,7 @@ export function ReportScreen({ kind }) {
       <div class="row between card mt12" style="padding:10px 14px"><span class="small">${t('إظهار ما يستحق خلال 7 أيام')}</span><button class=${`toggle ${dueSoon ? 'on' : ''}`} onClick=${() => setDueSoon(!dueSoon)}></button></div>
       <div class="card mt12">${Object.keys(byCur).length ? Object.entries(byCur).map(([c, v]) => html`<div class="row between"><span class="muted small">${t('المتبقي المستحق لك')} (${curName(c)})</span><b><span class="num">${fmt(v)}</span> ${curShort(c)}</b></div>`) : html`<div class="muted center">${t('لا توجد ديون متأخرة')}</div>`}</div>
       ${open.length > 0 && html`<div class="list mt12">${open.map((o) => html`<button class="item" onClick=${() => go('tx', { id: o.t.id })}>
-        <${Avatar} name=${o.contact.name} /><div class="grow"><div class="t1 wrapname">${o.contact.name}</div><div class="t2">#${o.t.ref} · ${o.direction === 'me' ? t('لك') : t('عليك')} · ${t('الأصلي')} ${fmt(o.original)}</div></div>
+        <${Avatar} name=${o.contact.name} /><div class="grow"><div class="t1 wrapname">${o.contact.name}</div><div class="t2">#${o.t.ref} · ${o.direction === 'me' ? t('عليه') : t('له')} · ${t('الأصلي')} ${fmt(o.original)}</div></div>
         <div class="end"><span class="amt-type"><${Money} cents=${o.remaining} currency=${o.currency} /></span><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${dueLabel(o)}</span></div></button>`)}</div>`}`;
     doc = baseDoc(t(meta.title), [[t('التاريخ'), fmtDate(nowISO())]]);
     doc.sections.push({
@@ -240,7 +240,7 @@ export function ReportScreen({ kind }) {
     doc.sections.push({
       title: t(meta.title),
       columns: [{ key: 'name', label: t('الاسم'), width: '34%' }, { key: 'last', label: t('آخر حركة'), width: '22%' }, { key: 'days', label: t('الأيام'), width: '12%', align: 'c' }, { key: 'bal', label: t('الرصيد'), width: '32%', align: 'n' }],
-      rows: rows.map(({ c, a, d, nz }) => ({ cells: { name: c.name, last: fmtDate(a.last.occurredAt), days: String(d), bal: nz.map((k) => `${fmt(Math.abs(a.bal[k]))} ${curShort(k)} ${a.bal[k] > 0 ? t('لك') : t('عليك')}`).join(' / ') } })),
+      rows: rows.map(({ c, a, d, nz }) => ({ cells: { name: c.name, last: fmtDate(a.last.occurredAt), days: String(d), bal: nz.map((k) => `${fmt(Math.abs(a.bal[k]))} ${curShort(k)} ${a.bal[k] > 0 ? t('عليه') : t('له')}`).join(' / ') } })),
     });
   }
 

@@ -61,14 +61,14 @@ function SummaryCard() {
       ${multi && html`<div class="cur-label" style=${`color:${curColor(c)}`}><span class="cdot" style=${`background:${curColor(c)}`}></span>${curName(c)} ${curShort(c)}</div>`}
       <div class="sum">
         <button class="sum-tile me" onClick=${() => go('people', { filter: 'me' })}>
-          <span class="lbl"><${Icon} name="inArrow" size=${17} />${t('لك')}</span>
+          <span class="lbl"><${Icon} name="inArrow" size=${17} />${t('عليهم')}</span>
           <span class="amt"><span class="num">${fmt(tot.me[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
-          <span class="cnt">${tot.countMe[c] ? t('عند {n} شخص', { n: tot.countMe[c] }) : t('لا يوجد')}</span>
+          <span class="cnt">${tot.countMe[c] ? t('{n} شخص', { n: tot.countMe[c] }) : t('لا يوجد')}</span>
         </button>
         <button class="sum-tile on" onClick=${() => go('people', { filter: 'on' })}>
-          <span class="lbl"><${Icon} name="outArrow" size=${17} />${t('عليك')}</span>
+          <span class="lbl"><${Icon} name="outArrow" size=${17} />${t('لهم')}</span>
           <span class="amt"><span class="num">${fmt(tot.on[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
-          <span class="cnt">${tot.countOn[c] ? t('لـ {n} شخص', { n: tot.countOn[c] }) : t('لا يوجد')}</span>
+          <span class="cnt">${tot.countOn[c] ? t('{n} شخص', { n: tot.countOn[c] }) : t('لا يوجد')}</span>
         </button>
       </div>
     </div>`)}
@@ -151,7 +151,7 @@ function OwnerHome() {
     ${lateMine.length > 0 && html`<div class="alertstrip mt12">
       <button class="grow row gap8" onClick=${() => go('report', { kind: 'overdue' })}>
         <span class="tico debt_on"><${Icon} name="clock" size=${18} /></span>
-        <span class="grow" style="text-align:start"><b>${t('متأخر لك')}: ${Object.entries(lateByCur).map(([c, v]) => `${fmt(v)} ${curShort(c)}`).join(' + ')}</b><span class="tiny" style="display:block">${t('عند {n} شخص', { n: lateN })} · ${t('التفاصيل')}</span></span>
+        <span class="grow" style="text-align:start"><b>${t('متأخر عليهم')}: ${Object.entries(lateByCur).map(([c, v]) => `${fmt(v)} ${curShort(c)}`).join(' + ')}</b><span class="tiny" style="display:block">${t('{n} شخص', { n: lateN })} · ${t('التفاصيل')}</span></span>
       </button>
       <button class="iconbtn wa" aria-label=${t('تذكير كل المتأخرين عبر واتساب')} onClick=${() => openBulkReminder()}><${Icon} name="megaphone" size=${20} /></button>
     </div>`}

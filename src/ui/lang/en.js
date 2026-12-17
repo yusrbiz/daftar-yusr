@@ -1652,5 +1652,15 @@ export default {
 "دين جديد: بيع أو شراء بالدين": "New debt: a sale or purchase on credit",
 "سداد: مبلغ سدّده لك الشخص أو دفعته له": "Payment: money the person paid you, or you paid them",
 "تصحيح زرّي العميل: «+ قبض» للبيع بالدين، و«− صرف» لما يسدده العميل، مثل المورد تمامًا: الزائد يزيد الحساب والناقص ينقصه": "Fixed the customer buttons: “+ Debt” for a sale on credit and “− Payment” for what the customer pays, just like suppliers: plus increases the account and minus decreases it",
-"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Simpler entries: just two buttons, “+ Debt” and “− Payment”, instead of owed to me, I owe, received, paid and opening balance"
+"حركات أبسط: زرّان فقط «+ قبض» و«− صرف»، بدل دين لي ودين عليّ وقبضت ودفعت والرصيد الافتتاحي": "Simpler entries: just two buttons, “+ Debt” and “− Payment”, instead of owed to me, I owe, received, paid and opening balance",
+"مستحق عليه": "They owe",
+"عليهم": "They owe",
+"لهم": "Owed to them",
+"متأخر عليهم": "Overdue (they owe)",
+"إجمالي المستحق عليه": "Total they owe",
+"إجمالي المستحق له": "Total owed to them",
+"الرصيد يُكتب من جهة الشخص: «عليه» إذا كان المبلغ لك عنده، و«له» إذا كان المبلغ له عندك، وفي الرئيسية «عليهم» و«لهم»": "Balances are now shown from the person’s side: “They owe” when they owe you, and “Owed to them” when you owe them",
+"خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Cleaner text and layout: names no longer break mid-word, and the + and − buttons sit under the balance to give names more room",
+"حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Date fields now show clear day/month/year numbers instead of reversed text",
+"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Start-screen options are now laid out in an even grid, and Arabic counts use correct grammar"
 };

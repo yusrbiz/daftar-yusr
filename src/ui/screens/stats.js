@@ -3,7 +3,7 @@ import { html, useState, useMemo } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, isEn } from '../i18n.js';
 import { S, isOwner, business, expensesIn, exchangesList, settings, fxProfit } from '../../data/store.js';
-import { useStore, Header, Chips, Seg, Money, Avatar, curShort, curName, KIND_LABEL } from '../components.js';
+import { useStore, Header, Chips, Seg, Money, Avatar, curShort, curName, KIND_LABEL, DateInput } from '../components.js';
 import { go, actionSheet } from '../nav.js';
 import { fmtDate, monthLabel, monthName, dayKey, addDays, nowISO, parseDay } from '../../core/util.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
@@ -163,7 +163,7 @@ function PeriodPicker({ value: p, onChange }) {
   return html`<div>
     <${Seg} small value=${p.kind} onChange=${(k) => onChange({ ...p, kind: k })} options=${[{ v: 'month', l: t('شهر') }, { v: 'year', l: t('سنة') }, { v: 'range', l: t('مدة') }, { v: 'all', l: t('الكل') }]} />
     ${(p.kind === 'month' || p.kind === 'year') && html`<div class="monthnav mt8"><button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button><span class="m">${p.kind === 'year' ? p.y : monthLabel(p.y, p.m)}</span><button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button></div>`}
-    ${p.kind === 'range' && html`<div class="row mt8"><input class="input" type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><input class="input" type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
+    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
   </div>`;
 }
 
@@ -274,7 +274,7 @@ export function StatsScreen() {
         ${st.rows.length > 0 && html`<div class="sec-title"><h2>${one ? t('ملخص الحساب') : t('الأرصدة حسب الشخص')}</h2></div>
           <div class="list">${st.rows.slice(0, 100).map((r) => html`<button class="item" onClick=${() => go('person', { id: r.c.id })}>
             <${Avatar} name=${r.c.name} /><div class="grow"><div class="t1 wrapname">${r.c.name}</div><div class="t2">${t('ديون')} ${fmt(r.debts)} · ${t('تسديدات')} ${fmt(r.pays + r.disc)}</div></div>
-            <div class="end"><span class="num bold" style=${`color:${r.closing > 0 ? 'var(--me)' : r.closing < 0 ? 'var(--on)' : 'inherit'}`}>${fmt(Math.abs(r.closing))}</span><span class="tiny muted">${r.closing > 0 ? t('لك') : r.closing < 0 ? t('عليك') : ''}</span></div></button>`)}</div>`}
+            <div class="end"><span class="num bold" style=${`color:${r.closing > 0 ? 'var(--me)' : r.closing < 0 ? 'var(--on)' : 'inherit'}`}>${fmt(Math.abs(r.closing))}</span><span class="tiny muted">${r.closing > 0 ? t('عليه') : r.closing < 0 ? t('له') : ''}</span></div></button>`)}</div>`}
         ${one && html`<button class="btn outline block mt12" onClick=${() => go('statement', { contactId: one.id })}><${Icon} name="file" size=${20} />${t('كشف حساب كامل لـ{name}', { name: one.name })}</button>`}
         <button class="btn primary block mt12" onClick=${doExport}><${Icon} name="share" size=${20} />${one ? t('تصدير وإرسال للعميل أو حفظ') : t('تصدير التقرير (PDF / Excel)')}</button>
         <div class="tiny muted mt8" style="padding:0 4px">${t('المبالغ محسوبة بعملة الدين؛ التسديد بعملة أخرى يُحسب بقيمته المكافئة.')}</div>`}

@@ -32,7 +32,8 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
   const an = a || analysis(c.id);
   const overdue = an.open.filter((o) => o.overdue);
   const bals = nonZero(an.bal);
-  const sub = [c.phone, an.last ? fmtRelative(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
+  // في قائمة الأشخاص يكفي تاريخ آخر حركة بلا وقت، فيبقى السطر قصيرًا
+  const sub = [c.phone, an.last ? fmtDate(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
   const open = onClick || (() => go('person', { id: c.id }));
   // زرّا «+ قبض» و«− صرف» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
   const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(FLOW_META[f].label)} — ${c.name}`}
@@ -49,8 +50,16 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
     </div>`}`;
   if (!quick) return html`<button class="item" onClick=${open}>${body}</button>`;
   return html`<div class="item quick" role="button" tabindex="0" onClick=${open} onKeyDown=${(e) => { if (e.key === 'Enter') open(); }}>
-    ${body}
-    <div class="qflows">${flowBtn('in')}${flowBtn('out')}</div>
+    <${Avatar} name=${c.name} />
+    <div class="grow">
+      <div class="t1 wrapname">${c.name}</div>
+      <div class="t2">${sub}</div>
+      ${overdue.length > 0 && !hideBalance && html`<span class="badge warn" style="margin-top:4px">${t('متأخر')}</span>`}
+    </div>
+    <div class="end">
+      ${!hideBalance && (bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`))}
+      <div class="qflows">${flowBtn('in')}${flowBtn('out')}</div>
+    </div>
   </div>`;
 }
 
@@ -81,7 +90,7 @@ export function DueRow({ o }) {
     <${Avatar} name=${o.contact?.name || S.contacts.get(o.t.contactId)?.name} />
     <div class="grow">
       <div class="t1 wrapname">${o.contact?.name || S.contacts.get(o.t.contactId)?.name}</div>
-      <div class="t2">${o.direction === 'me' ? t('مستحق لك') : t('مستحق عليك')}${o.installments?.length > 1 ? ` · ${t('دفعة {i} من {n}', { i: (o.installments.find((x) => x.remaining > 0)?.i || 1), n: o.installments.length })}` : ''}${o.t.note ? ` · ${o.t.note}` : ''}</div>
+      <div class="t2">${o.direction === 'me' ? t('مستحق عليه') : t('مستحق له')}${o.installments?.length > 1 ? ` · ${t('دفعة {i} من {n}', { i: (o.installments.find((x) => x.remaining > 0)?.i || 1), n: o.installments.length })}` : ''}${o.t.note ? ` · ${o.t.note}` : ''}</div>
     </div>
     <div class="end">
       <span class="amt-type"><${Money} cents=${o.dueAmount || o.remaining} currency=${o.currency} /></span>

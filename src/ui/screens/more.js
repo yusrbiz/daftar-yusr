@@ -202,7 +202,7 @@ export function AppearanceScreen() {
       <div class="card mt12">
         <div class="flabel mb8">${t('حجم الخط')}</div>
         <${Seg} value=${String(st.fontScale)} onChange=${(v) => set({ fontScale: Number(v) })} options=${[{ v: '0.92', l: t('صغير') }, { v: '1', l: t('عادي') }, { v: '1.12', l: t('كبير') }, { v: '1.25', l: t('أكبر') }]} />
-        <div class="mt12 small">${t('مثال')}: <b>${t('لك')} 1,250,000</b></div>
+        <div class="mt12 small">${t('مثال')}: <b>${t('عليه')} 1,250,000</b></div>
       </div>
     </div></div>`;
 }
