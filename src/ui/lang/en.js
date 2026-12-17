@@ -1644,5 +1644,6 @@ export default {
 "زرّا «+» و«−» بجانب اسم كل عميل ومورد لتسجيل الحركة مباشرة": "“+” and “−” buttons next to each customer and supplier to record an entry right away",
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Choose the start screen in Settings: Home, Customers, Suppliers or Expenses",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Automatic follows the clock: dark from 6 PM to 6 AM, light the rest of the day, switching by itself.",
-"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatic theme follows the clock: dark from 6 PM to 6 AM, switching by itself"
+"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatic theme follows the clock: dark from 6 PM to 6 AM, switching by itself",
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "The confirmation message after each action now appears at the top"
 };

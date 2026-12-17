@@ -1644,5 +1644,6 @@ export default {
 "زرّا «+» و«−» بجانب اسم كل عميل ومورد لتسجيل الحركة مباشرة": "„+“ und „−“ neben jedem Kunden und Lieferanten, um sofort zu buchen",
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Startbildschirm in den Einstellungen wählen: Start, Kunden, Lieferanten oder Aufwände",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Automatisch nach Uhrzeit: dunkel von 18 bis 6 Uhr, sonst hell, wechselt von selbst.",
-"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatisches Design nach Uhrzeit: dunkel von 18 bis 6 Uhr, wechselt von selbst"
+"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Automatisches Design nach Uhrzeit: dunkel von 18 bis 6 Uhr, wechselt von selbst",
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Die Bestätigung nach jeder Aktion erscheint jetzt oben"
 };

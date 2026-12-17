@@ -1644,5 +1644,6 @@ export default {
 "زرّا «+» و«−» بجانب اسم كل عميل ومورد لتسجيل الحركة مباشرة": "Her müşteri ve tedarikçinin yanında hemen işlem kaydı için «+» ve «−» düğmeleri",
 "اختيار شاشة البداية من الإعدادات: الرئيسية أو العملاء أو الموردين أو المصاريف": "Ayarlardan başlangıç ekranını seçin: Ana sayfa, Müşteriler, Tedarikçiler veya Giderler",
 "التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا، ونهاري بقية اليوم، ويتبدّل وحده.": "Otomatik saate göre: akşam 6’dan sabah 6’ya kadar koyu, günün geri kalanında açık; kendiliğinden değişir.",
-"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Otomatik tema saate göre: akşam 6’dan sabah 6’ya kadar koyu, kendiliğinden değişir"
+"الوضع التلقائي يتبع الساعة: ليلي من 6 مساءً إلى 6 صباحًا ويتبدّل وحده": "Otomatik tema saate göre: akşam 6’dan sabah 6’ya kadar koyu, kendiliğinden değişir",
+"رسالة التأكيد بعد كل عملية تظهر أعلى الصفحة": "Her işlemden sonraki onay mesajı artık sayfanın üstünde görünür"
 };
