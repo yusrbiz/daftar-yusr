@@ -19,15 +19,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSFaceIDUsageDescription</key>
-	<string>لفتح التطبيق بوجهك عندما تفعّل قفل التطبيق.</string>
+	<string>لفتح التطبيق بوجهك عندما تفعّل قفل التطبيق. — Used to unlock the app with Face ID when you turn on app lock.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>لتصوير السندات والمستندات وإرفاقها بالحركات.</string>
+	<string>لتصوير السندات والمستندات وإرفاقها بالحركات. — Used to photograph receipts and documents and attach them to entries.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>لاختيار صورة سند أو شعار المحل من الصور.</string>
+	<string>لاختيار صورة سند أو شعار المحل من الصور. — Used to pick a receipt photo or your shop logo from your photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>لحفظ صورة كشف الحساب أو السند في الصور عندما تطلب ذلك.</string>
+	<string>لحفظ صورة كشف الحساب أو السند في الصور عندما تطلب ذلك. — Used to save a statement or receipt image to your photos when you ask.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>لتحديد عنوان العميل أو المورد على الخريطة عندما تضغط «موقعي الحالي». لا يُرسل العنوان إلى أي جهة.</string>
+	<string>لتحديد عنوان العميل أو المورد على الخريطة عندما تضغط «موقعي الحالي». لا يُرسل العنوان إلى أي جهة. — Used to set a customer or supplier address on the map when you tap “My location”. It is never sent anywhere.</string>
 	<key>UIRequiresFullScreen</key>
 	<true/>
 	<key>CFBundleExecutable</key>

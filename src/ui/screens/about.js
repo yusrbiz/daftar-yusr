@@ -6,7 +6,7 @@ import { business, kv, setKV } from '../../data/store.js';
 import { Header, Field, MenuItem, Seg } from '../components.js';
 import { go, toast, toastError, openSheet, SheetHead, navState } from '../nav.js';
 import { APP, setApp, useApp } from '../appstate.js';
-import { checkStoreUpdate, startStoreUpdate, completeStoreUpdate, openStorePage, shareFiles, openWhatsAppText, isNative, platform } from '../../platform/native.js';
+import { checkStoreUpdate, startStoreUpdate, completeStoreUpdate, openStorePage, shareFiles, openWhatsAppText, isNative, platform, iosStoreInfo } from '../../platform/native.js';
 
 const STORE = platform === 'ios' ? 'App Store' : 'Google Play';
 import { CHANGELOG } from '../changelog.js';
@@ -108,7 +108,9 @@ export function AboutScreen() {
 }
 
 export async function shareApp() {
-  const text = `${t('دفتر الديون والمصاريف YUSR — تطبيق مجاني لتسجيل ما لك وما عليك بالعملات التي تختارها، يعمل دون إنترنت.')}\n${platform === 'ios' ? (CONTACT.appStoreUrl || 'https://' + CONTACT.web) : CONTACT.playUrl}`;
+  const ios = platform === 'ios' ? await iosStoreInfo() : null;
+  const link = platform === 'ios' ? (ios?.url || CONTACT.appStoreUrl || 'https://' + CONTACT.web) : CONTACT.playUrl;
+  const text = `${t('دفتر الديون والمصاريف YUSR — تطبيق مجاني لتسجيل ما لك وما عليك بالعملات التي تختارها، يعمل دون إنترنت.')}\n${link}`;
   try {
     if (isNative) { const { Share } = await import('@capacitor/share'); await Share.share({ text, title: t('دفتر الديون والمصاريف YUSR'), dialogTitle: t('مشاركة التطبيق') }); }
     else if (navigator.share) await navigator.share({ text });

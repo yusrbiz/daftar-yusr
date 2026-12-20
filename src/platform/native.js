@@ -1,6 +1,6 @@
 // واجهة موحّدة لخدمات الجوال، مع بدائل تعمل في المتصفح أثناء التطوير والاختبار
 
-import { Capacitor, registerPlugin, SystemBars } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, CapacitorHttp } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { LocalNotifications } from '@capacitor/local-notifications';
@@ -219,8 +219,29 @@ export async function checkStoreUpdate() {
   }
 }
 
+// ---------- صفحة التطبيق على App Store (الآيفون) ----------
+// رقم التطبيق في App Store لا يُعرف إلا بعد نشره، فنسأل Apple عنه بمعرّف الحزمة ونحفظه
+let iosStoreCache = null;
+export async function iosStoreInfo() {
+  if (platform !== 'ios') return null;
+  if (iosStoreCache) return iosStoreCache;
+  try {
+    const r = await CapacitorHttp.get({ url: `https://itunes.apple.com/lookup?bundleId=com.yaserh.daftar&t=${Date.now()}` });
+    const d = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+    const app = d?.results?.[0];
+    if (app?.trackId) iosStoreCache = { id: String(app.trackId), url: app.trackViewUrl || `https://apps.apple.com/app/id${app.trackId}` };
+  } catch (_) { /* لا إنترنت أو لم يُنشر بعد */ }
+  return iosStoreCache;
+}
+async function openIosStore() {
+  const info = await iosStoreInfo();
+  if (info) { try { await AppUpdate.openAppStore({ appId: info.id }); return; } catch (_) { window.open(info.url, '_blank'); return; } }
+  window.open('https://apps.apple.com/search?term=' + encodeURIComponent('دفتر الديون والمصاريف YUSR'), '_blank');
+}
+
 export async function startStoreUpdate(info, onDownloaded) {
   if (!isNative) return;
+  if (platform === 'ios') { await openIosStore(); return; }
   if (info?.downloaded) { await AppUpdate.completeFlexibleUpdate(); return; }
   if (info?.immediate && (info.priority >= 4 || !info.flexible)) {
     await AppUpdate.performImmediateUpdate();
@@ -244,6 +265,7 @@ export async function completeStoreUpdate() {
 }
 
 export async function openStorePage() {
+  if (platform === 'ios') { await openIosStore(); return; }
   if (isNative) { try { await AppUpdate.openAppStore(); return; } catch (_) { /* fallthrough */ } }
   window.open('https://play.google.com/store/apps/details?id=com.yaserh.daftar', '_blank');
 }
