@@ -146,6 +146,8 @@ const AV_DARK = [
   ['#331A23', '#F08FAE'], ['#13292B', '#73CFD4'], ['#2D2814', '#E2C766'], ['#222833', '#AEB8C8'],
 ];
 export function Avatar({ name, size = 42 }) {
+  // أُزيل مربع الحرفين من القوائم بطلب المالك (1.4.3): الاسم وحده أوضح ويترك مساحة أكبر
+  if (!Avatar.show) return null;
   let h = 0;
   for (const ch of String(name || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const dark = document.documentElement.classList.contains('dark');

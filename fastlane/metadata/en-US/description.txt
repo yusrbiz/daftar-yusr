@@ -1,0 +1,21 @@
+Daftar YUSR is a free app that helps merchants and shop owners record customer and supplier debts, track expenses and keep an eye on the cash box.
+
+What you get:
+• Just two buttons for every entry: “+ Debt” for a new debt and “− Payment” for a payment.
+• Quick buttons next to every customer and supplier.
+• A clear balance for each person, with overdue amounts and due dates.
+• Split a debt into installments and set a payment term per customer.
+• Professional account statements as PDF, image or Excel, ready to send on WhatsApp.
+• Ready-made WhatsApp reminders for late payers.
+• Expenses by category, plus a cash box with deposits, withdrawals and counts.
+• One or more currencies, each in its own color, with currency exchange.
+• Monthly and yearly statistics.
+• Add an entry by typing a sentence.
+• Undo recent actions, with a full log of every change.
+• Lock the app with Face ID or your phone passcode.
+• Automatic daily backups, and save a copy to iCloud Drive or Files.
+• Light and dark mode, adjustable text size.
+• Five languages: Arabic, English, Urdu, Turkish and German.
+
+Your privacy comes first:
+Your data stays on your phone only. No account, no sign-in, no servers and no ads — the app works fully offline.

@@ -42,8 +42,7 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
     <${Avatar} name=${c.name} />
     <div class="grow">
       <div class="t1 wrapname">${c.name}</div>
-      <div class="t2">${sub}</div>
-      ${overdue.length > 0 && !hideBalance && html`<span class="badge warn mt8" style="margin-top:3px">${t('متأخر')}</span>`}
+      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}</div>
     </div>
     ${!hideBalance && html`<div class="end">
       ${bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`)}
@@ -53,8 +52,7 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
     <${Avatar} name=${c.name} />
     <div class="grow">
       <div class="t1 wrapname">${c.name}</div>
-      <div class="t2">${sub}</div>
-      ${overdue.length > 0 && !hideBalance && html`<span class="badge warn" style="margin-top:4px">${t('متأخر')}</span>`}
+      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}</div>
     </div>
     <div class="end">
       ${!hideBalance && (bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`))}

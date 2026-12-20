@@ -1,0 +1,1 @@
+debt,ledger,credit,book,expenses,customers,suppliers,statement,shop,merchant,cash,khata,udhar

@@ -1662,5 +1662,7 @@ export default {
 "الرصيد يُكتب من جهة الشخص: «عليه» إذا كان المبلغ لك عنده، و«له» إذا كان المبلغ له عندك، وفي الرئيسية «عليهم» و«لهم»": "Bakiyeler artık kişinin tarafından gösterilir: size borçluysa «Borçlu», siz ona borçluysanız «Onun alacağı»",
 "خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Daha temiz yazı ve düzen: adlar artık kelime ortasında bölünmüyor, + ve − düğmeleri adlara yer açmak için bakiyenin altında",
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Tarih alanları artık ters yazı yerine net gün/ay/yıl rakamları gösteriyor",
-"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Başlangıç ekranı seçenekleri artık düzenli bir ızgarada ve Arapça sayılar doğru dil bilgisiyle yazılıyor"
+"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Başlangıç ekranı seçenekleri artık düzenli bir ızgarada ve Arapça sayılar doğru dil bilgisiyle yazılıyor",
+"زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد": "Yalnızca iki düğme: yeni borç için «+ Borç», ödeme için «− Ödeme»",
+"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Daha sade müşteri ve tedarikçi listeleri: adların önündeki baş harf kutusu kaldırıldı, satırlar daha kısa ve «Gecikmiş» tarihin yanında"
 };

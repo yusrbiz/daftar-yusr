@@ -1,0 +1,54 @@
+# رفع نصوص صفحة التطبيق وصوره إلى App Store Connect، والإرسال للمراجعة عند الطلب
+# وسم ios-store-v… يرفع النصوص والصور فقط، ووسم ios-submit-v… يرفعها ثم يرسل النسخة للمراجعة
+name: iOS — صفحة App Store
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: 'إرسال النسخة للمراجعة بعد رفع النصوص والصور'
+        type: boolean
+        default: false
+  push:
+    tags: ['ios-store-v*', 'ios-submit-v*']
+
+jobs:
+  store:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: التحقق من الأسرار
+        run: |
+          missing=""
+          for v in ASC_KEY_ID ASC_ISSUER_ID; do [ -z "${!v}" ] && missing="$missing $v"; done
+          [ -z "${{ secrets.ASC_API_KEY_P8 }}" ] && missing="$missing ASC_API_KEY_P8"
+          if [ -n "$missing" ]; then echo "::error::أسرار ناقصة في إعدادات المستودع:$missing"; exit 1; fi
+
+      - name: مفتاح App Store Connect
+        env:
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          json.dump({"key_id": os.environ["ASC_KEY_ID"], "issuer_id": os.environ["ASC_ISSUER_ID"],
+                     "key": os.environ["ASC_API_KEY_P8"].strip() + "\n", "in_house": False},
+                    open(os.path.join(os.environ["RUNNER_TEMP"], "asc.json"), "w"))
+          PY
+
+      - name: رفع النصوص والصور (والإرسال للمراجعة عند الطلب)
+        run: |
+          fastlane --version >/dev/null 2>&1 || sudo gem install fastlane -N
+          SUBMIT=false
+          if [[ "$GITHUB_REF" == refs/tags/ios-submit-* ]] || [ "${{ inputs.submit }}" = "true" ]; then SUBMIT=true; fi
+          VERSION=$(node -p "require('./package.json').version")
+          echo "الإصدار: $VERSION — إرسال للمراجعة: $SUBMIT"
+          fastlane deliver --api_key_path "$RUNNER_TEMP/asc.json" --app_version "$VERSION" --submit_for_review "$SUBMIT"
+
+      - name: حذف المفتاح
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.json"

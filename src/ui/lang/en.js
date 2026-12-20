@@ -1662,5 +1662,7 @@ export default {
 "الرصيد يُكتب من جهة الشخص: «عليه» إذا كان المبلغ لك عنده، و«له» إذا كان المبلغ له عندك، وفي الرئيسية «عليهم» و«لهم»": "Balances are now shown from the person’s side: “They owe” when they owe you, and “Owed to them” when you owe them",
 "خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Cleaner text and layout: names no longer break mid-word, and the + and − buttons sit under the balance to give names more room",
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Date fields now show clear day/month/year numbers instead of reversed text",
-"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Start-screen options are now laid out in an even grid, and Arabic counts use correct grammar"
+"خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Start-screen options are now laid out in an even grid, and Arabic counts use correct grammar",
+"زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد": "Just two buttons: “+ Debt” for a new debt and “− Payment” for a payment",
+"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Cleaner customer and supplier lists: the initials box before names is gone, rows are shorter, and “Overdue” sits next to the date"
 };
