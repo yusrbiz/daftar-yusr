@@ -50,19 +50,22 @@ jobs:
           mkdir -p ~/private_keys
           printf '%s\n' "$ASC_API_KEY_P8" > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
 
-      - name: البناء والتوقيع
+      - name: البناء والأرشفة (بدون توقيع، التوقيع يتم عند الرفع)
         working-directory: ios/App
         run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/App.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
-            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            archive | tail -n 200
+          mkdir -p "$RUNNER_TEMP/logs"
+          if ! xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+               -destination 'generic/platform=iOS' \
+               -archivePath "$RUNNER_TEMP/App.xcarchive" \
+               DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+               CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+               archive > "$RUNNER_TEMP/logs/archive.log" 2>&1; then
+            grep -E "error:|\*\* ARCHIVE FAILED" "$RUNNER_TEMP/logs/archive.log" | head -n 60
+            tail -n 80 "$RUNNER_TEMP/logs/archive.log"
+            echo "::error::فشلت الأرشفة"; exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/logs/archive.log"
+          test -d "$RUNNER_TEMP/App.xcarchive" || { echo "::error::لم يُنشأ الأرشيف"; exit 1; }
 
       - name: الرفع إلى App Store Connect (TestFlight)
         run: |
@@ -85,7 +88,8 @@ jobs:
             -allowProvisioningUpdates \
             -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
             -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/logs/export.log" | tail -n 60
+          grep -q "EXPORT SUCCEEDED\|Upload succeeded\|Uploaded" "$RUNNER_TEMP/logs/export.log" || { grep -E "error|Error" "$RUNNER_TEMP/logs/export.log" | head -n 30; echo "::error::فشل التوقيع أو الرفع"; exit 1; }
           echo "تم الرفع. تظهر النسخة في TestFlight بعد أن تعالجها Apple (عادة 10 إلى 30 دقيقة)."
 
       - name: حذف المفتاح
