@@ -20,5 +20,5 @@ app_review_information(
   phone_number: "+966573175332",
   email_address: "info@yaserh.com",
   demo_required: false,
-  notes: "No account or sign-in is needed. All data is stored on the device only; the app has no server and shows no ads. To explore quickly, tap “جرّب ببيانات تجريبية” (Try with sample data) on the home screen. The app follows the phone language: Arabic, English, Urdu, Turkish or German."
+  notes: "No account or sign-in is needed. All data is stored on the device only; the app has no server and shows no ads. To explore quickly, tap 'جرّب ببيانات تجريبية' (Try with sample data) on the home screen. The app follows the phone language: Arabic, English, Urdu, Turkish or German."
 )
