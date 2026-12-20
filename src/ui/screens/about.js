@@ -17,8 +17,7 @@ export const CONTACT = {
   email: 'info@yaserh.com',
   whatsapp: '966573175332',
   playUrl: 'https://play.google.com/store/apps/details?id=com.yaserh.daftar',
-  // يُملأ برابط App Store بعد إنشاء التطبيق هناك
-  appStoreUrl: '',
+  appStoreUrl: 'https://apps.apple.com/app/id6849979807',
 };
 
 // ---------- التحديثات ----------

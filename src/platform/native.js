@@ -236,7 +236,7 @@ export async function iosStoreInfo() {
 async function openIosStore() {
   const info = await iosStoreInfo();
   if (info) { try { await AppUpdate.openAppStore({ appId: info.id }); return; } catch (_) { window.open(info.url, '_blank'); return; } }
-  window.open('https://apps.apple.com/search?term=' + encodeURIComponent('دفتر الديون والمصاريف YUSR'), '_blank');
+  try { await AppUpdate.openAppStore({ appId: '6849979807' }); } catch (_) { window.open('https://apps.apple.com/app/id6849979807', '_blank'); }
 }
 
 export async function startStoreUpdate(info, onDownloaded) {
