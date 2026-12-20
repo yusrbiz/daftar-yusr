@@ -1,11 +1,12 @@
 # بناء نسخة الآيفون ورفعها إلى TestFlight تلقائيًا (يعمل على Mac سحابي لدى GitHub)
-# يشتغل يدويًا من تبويب Actions، أو عند رفع وسم يبدأ بـ ios-v
+# يشتغل يدويًا من تبويب Actions، أو عند رفع وسم يبدأ بـ ios-v، أو عند رفع فرع ios-build
 name: iOS — بناء ورفع إلى TestFlight
 
 on:
   workflow_dispatch:
   push:
     tags: ['ios-v*']
+    branches: ['ios-build']
 
 jobs:
   ios:
