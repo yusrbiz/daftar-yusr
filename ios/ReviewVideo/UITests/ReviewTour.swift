@@ -14,17 +14,39 @@ final class ReviewTour: XCTestCase {
         }
     }
 
+    /// يبحث داخل صفحة التطبيق فقط (لا أزرار لوحة المفاتيح ولا شريطها)
     func find(_ text: String) -> XCUIElement? {
+        let web = app.webViews.firstMatch
+        let root: XCUIElement = web.exists ? web : app
         let exact = NSPredicate(format: "label ==[c] %@", text)
         let starts = NSPredicate(format: "label BEGINSWITH[c] %@", text)
         for p in [exact, starts] {
-            for q in [app.buttons, app.links, app.staticTexts] {
-                let e = q.matching(p).firstMatch
+            for type in [XCUIElement.ElementType.button, .link, .staticText] {
+                let e = root.descendants(matching: type).matching(p).firstMatch
                 if e.exists { return e }
             }
         }
-        let any = app.descendants(matching: .any).matching(exact).firstMatch
-        return any.exists ? any : nil
+        return nil
+    }
+
+    func hideKeyboard() {
+        for label in ["Done", "تم"] {
+            let b = app.toolbars.buttons[label]
+            if b.exists { b.tap(); pause(1.0); return }
+        }
+        if app.keyboards.count > 0 {
+            let d = app.buttons["Done"]
+            if d.exists { d.tap(); pause(1.0) }
+        }
+        print("REVIEW: keyboard \(app.keyboards.count > 0 ? "still shown" : "hidden")")
+    }
+
+    func waitFor(_ texts: [String], timeout: Double) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            for t in texts { if find(t) != nil { return } }
+            pause(0.5)
+        }
     }
 
     @discardableResult
@@ -54,7 +76,8 @@ final class ReviewTour: XCTestCase {
     func testTour() {
         continueAfterFailure = true
         app.launch()
-        pause(4)
+        waitFor(["ابدأ", "Start"], timeout: 60)
+        pause(2)
         dismissSystemAlerts()
 
         // أول تشغيل: اللغة الإنجليزية للمراجِع، ثم البداية، اسم المحل، العملات، القفل
@@ -64,6 +87,7 @@ final class ReviewTour: XCTestCase {
         if field.waitForExistence(timeout: 6) {
             field.tap(); pause(0.8)
             field.typeText("Al Amana Store"); pause(1.2)
+            hideKeyboard()
         }
         tap("Next", after: 2)
         tap("Next", after: 2)
@@ -83,6 +107,7 @@ final class ReviewTour: XCTestCase {
             if amount.waitForExistence(timeout: 4) {
                 amount.tap(); pause(0.8)
                 amount.typeText("250"); pause(1.5)
+                hideKeyboard()
             }
             if !tap("Save", wait: 5, after: 3) { tap("Close", wait: 2) }
         }
