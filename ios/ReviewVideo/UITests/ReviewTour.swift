@@ -57,8 +57,9 @@ final class ReviewTour: XCTestCase {
         pause(4)
         dismissSystemAlerts()
 
-        // أول تشغيل: البداية، اسم المحل، العملات، القفل
-        tap("Start", after: 2)
+        // أول تشغيل: اللغة الإنجليزية للمراجِع، ثم البداية، اسم المحل، العملات، القفل
+        tap("English", wait: 10, after: 2.5)
+        if !tap("Start", wait: 5, after: 2) { tap("ابدأ", wait: 3, after: 2) }
         let field = app.textFields.firstMatch
         if field.waitForExistence(timeout: 6) {
             field.tap(); pause(0.8)
