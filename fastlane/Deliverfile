@@ -20,5 +20,19 @@ app_review_information(
   phone_number: "+966573175332",
   email_address: "info@yaserh.com",
   demo_required: false,
-  notes: "No account or sign-in is needed. All data is stored on the device only; the app has no server and shows no ads. To explore quickly, tap 'جرّب ببيانات تجريبية' (Try with sample data) on the home screen. The app follows the phone language: Arabic, English, Urdu, Turkish or German."
+  notes: "No account or sign-in is needed. All data is stored on the device only; the app has no server and shows no ads. To explore quickly, tap 'Try with sample data' on the home screen (Arabic: 'جرّب ببيانات تجريبية'). The app follows the phone language: Arabic, English, Urdu, Turkish or German.
+
+1. Screen recording: attached to our reply. It starts with launching the app and shows the normal flow: first-run setup (shop name, currency), loading sample data, opening a customer, recording a credit entry, the account statement, suppliers, expenses and the More menu. We do not have a physical iPhone available at the moment, so the recording was made on the iOS Simulator (latest iOS) with the same build that was submitted.
+
+2. Purpose and audience: Daftar YUSR is a free debt and expense book for small shop owners and merchants who sell on credit (mainly in Saudi Arabia and the Arabic-speaking region). It replaces the paper notebook: the merchant records what each customer owes him and what he owes each supplier, sees every balance per currency, sends an account statement (PDF or image) to the customer, and tracks shop expenses and cash on hand.
+
+3. Setup and access: No account, sign-in or credentials are needed. On first launch the user enters a shop name, picks a currency and may turn on the optional device lock. To explore quickly, tap 'Try with sample data' on the Home screen. Customers and Suppliers tabs: open a person, use '+ Debt' or '- Payment' to record an entry, then 'Account statement'. Expenses tab: expenses and cash box. More tab: settings, backup and language.
+
+4. External services: None are required. The app has no server and no account; all data stays on the device. Optional features use only system services the user chooses: the iOS share sheet (for example to send a statement by WhatsApp), Face ID or the device passcode for the optional app lock, local notifications for due-date reminders, and OpenStreetMap map tiles only when the user opens a contact's location on the map. No analytics, ads, AI services or payment processors.
+
+5. Regional differences: None. The app works the same in every region. It follows the device language: Arabic, English, Urdu, Turkish or German.
+
+6. Regulated industry: Not applicable. The app is a personal record-keeping tool. It does not provide banking, lending, payment or any other financial service and it does not move money.
+
+7. In-app purchases: None. The app is completely free, with no in-app purchases, subscriptions or ads."
 )
