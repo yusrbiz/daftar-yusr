@@ -1,0 +1,19 @@
+REVIEW: tapped English
+REVIEW: tapped Start
+REVIEW: tapped Next
+REVIEW: tapped Next
+REVIEW: tapped Skip for now
+REVIEW: tapped Try with sample data
+REVIEW: tapped Customers
+REVIEW: tapped Mohammed Al-Ali (sample)
+REVIEW: tapped Debt
+REVIEW: tapped Save
+REVIEW: tapped Account statement
+REVIEW: tapped Back
+REVIEW: tapped Back
+REVIEW: tapped Suppliers
+REVIEW: tapped Al-Noor Trading (sample)
+REVIEW: tapped Back
+REVIEW: tapped Expenses
+REVIEW: tapped More
+REVIEW: tapped Home
