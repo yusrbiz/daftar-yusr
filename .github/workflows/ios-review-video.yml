@@ -1,0 +1,98 @@
+# فيديو مراجعة Apple: يبني التطبيق للمحاكي، ويشغّله على أحدث iOS، ويسجّل الشاشة أثناء جولة آلية فيه.
+# يُحفظ الفيديو في فرع review-video باسم review.mp4. لا يرفع شيئًا إلى App Store.
+name: iOS — فيديو المراجعة (محاكي)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ios-video']
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: اختيار أحدث Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)
+          sudo xcode-select -s "$X"; xcodebuild -version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: تثبيت الحزم وبناء الواجهة
+        run: |
+          npm ci
+          node build.mjs
+          npx cap sync ios
+
+      - name: بناء التطبيق للمحاكي
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+               -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+               -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build > "$RUNNER_TEMP/logs/app.log" 2>&1; then
+            grep -E "error:" "$RUNNER_TEMP/logs/app.log" | head -n 40; tail -n 40 "$RUNNER_TEMP/logs/app.log"; exit 1
+          fi
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)
+          echo "APP=$APP" >> "$GITHUB_ENV"; echo "التطبيق: $APP"
+
+      - name: تجهيز محاكي iPhone بأحدث iOS
+        run: |
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("isAvailable") and r.get("platform") == "iOS"]
+          rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
+          print(rs[-1]["identifier"])')
+          echo "iOS: $RUNTIME"
+          UDID=""
+          for DT in "iPhone 17 Pro Max" "iPhone 17 Pro" "iPhone 17" "iPhone 16 Pro Max" "iPhone 16 Pro"; do
+            UDID=$(xcrun simctl create "Daftar Review" "$DT" "$RUNTIME" 2>/dev/null) && { echo "الجهاز: $DT"; break; }
+          done
+          test -n "$UDID" || { echo "::error::تعذّر إنشاء محاكي"; exit 1; }
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant notifications com.yaserh.daftar 2>/dev/null || true
+          sleep 5
+
+      - name: مشروع الجولة الآلية
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios/ReviewVideo && xcodegen generate
+          xcodebuild -project ReviewVideo.xcodeproj -scheme ReviewUITests -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd2" CODE_SIGNING_ALLOWED=NO build-for-testing > "$RUNNER_TEMP/logs/tour-build.log" 2>&1 \
+            || { grep -E "error:" "$RUNNER_TEMP/logs/tour-build.log" | head -n 40; tail -n 40 "$RUNNER_TEMP/logs/tour-build.log"; exit 1; }
+
+      - name: التسجيل أثناء الجولة
+        run: |
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force "$RUNNER_TEMP/review.mp4" > "$RUNNER_TEMP/logs/rec.log" 2>&1 &
+          REC=$!
+          sleep 3
+          xcodebuild -project ios/ReviewVideo/ReviewVideo.xcodeproj -scheme ReviewUITests -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/dd2" CODE_SIGNING_ALLOWED=NO test-without-building > "$RUNNER_TEMP/logs/tour.log" 2>&1 || true
+          sleep 2
+          kill -INT $REC; wait $REC || true
+          grep -a "REVIEW:" "$RUNNER_TEMP/logs/tour.log" || true
+          grep -aE "error|failed" "$RUNNER_TEMP/logs/tour.log" | head -n 20 || true
+          ls -la "$RUNNER_TEMP/review.mp4"
+          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/last.png" || true
+
+      - name: حفظ الفيديو في فرع review-video
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/review.mp4" "$RUNNER_TEMP/out/" && cp "$RUNNER_TEMP/last.png" "$RUNNER_TEMP/out/" 2>/dev/null || true
+          grep -a "REVIEW:" "$RUNNER_TEMP/logs/tour.log" > "$RUNNER_TEMP/out/tour-steps.txt" || true
+          cd "$RUNNER_TEMP/out"
+          git init -q -b review-video
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git add -A && git commit -qm "فيديو المراجعة ${GITHUB_RUN_NUMBER}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-video
