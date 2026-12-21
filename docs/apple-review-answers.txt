@@ -6,7 +6,7 @@
 
 4. External services: None are required. The app has no server and no account; all data stays on the device. Optional features use only system services the user chooses: the iOS share sheet (for example to send a statement by WhatsApp), Face ID or the device passcode for the optional app lock, local notifications for due-date reminders, and OpenStreetMap map tiles only when the user opens a contact's location on the map. No analytics, ads, AI services or payment processors.
 
-5. Regional differences: None. The app works the same in every region. It follows the device language: Arabic, English, Urdu, Turkish or German.
+5. Regional differences: None. The app works the same in every region. It is available in Arabic, English, Urdu, Turkish and German; the language is chosen on the first screen and can be changed later in Settings.
 
 6. Regulated industry: Not applicable. The app is a personal record-keeping tool. It does not provide banking, lending, payment or any other financial service and it does not move money.
 
