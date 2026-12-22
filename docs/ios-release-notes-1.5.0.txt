@@ -1,0 +1,14 @@
+نص «ما الجديد» لإصدار الآيفون 1.5.0 (يُستخدم عند إرساله تحديثًا بعد اعتماد 1.4.3)
+
+[ar-SA]
+• سقف دين لكل عميل مع تنبيه قبل تجاوزه
+• حركات متكررة: الإيجار والراتب والقسط الشهري تُسجَّل تلقائيًا أو بتذكير
+• ميزانية شهرية للمصاريف مع تنبيه عند الاقتراب منها
+• تسمية أوضح: «+ دين» و«− سداد»
+• إصلاحات: الأرقام الكبيرة، الكسور بالفاصلة، وتحسينات في الترجمة
+
+[en-US]
+• Credit limit per customer, with a warning before it is exceeded
+• Recurring entries: rent, salaries and monthly installments, recorded automatically or with a reminder
+• Monthly expense budget with an alert when you get close
+• Fixes: large numbers, decimal comma, and translation improvements
