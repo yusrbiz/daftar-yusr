@@ -157,6 +157,10 @@ export function intlPhone(p, countryCode = '963') {
   return s;
 }
 
+/** مثال رقم الجوال المحلي لكل دولة (يظهر باهتًا داخل حقل الهاتف) */
+const PHONE_HINT = { 963: '09xx xxx xxx', 966: '05xx xxx xxx', 961: '03 xxx xxx', 962: '07x xxx xxxx', 964: '07xx xxx xxxx', 90: '05xx xxx xx xx', 971: '05x xxx xxxx', 965: 'xxxx xxxx', 974: 'xxxx xxxx', 973: 'xxxx xxxx', 968: 'xxxx xxxx', 20: '01x xxxx xxxx', 967: '7xx xxx xxx', 212: '06xx xxx xxx', 213: '05xx xx xx xx', 216: 'xx xxx xxx', 218: '09x xxx xxxx', 249: '09x xxx xxxx', 92: '03xx xxx xxxx', 49: '015x xxxxxxx' };
+export const phoneHint = (cc) => PHONE_HINT[cc] || '05xx xxx xxx';
+
 export function prettyIntl(intl) {
   return intl ? `\u2066+${intl}\u2069` : '';
 }

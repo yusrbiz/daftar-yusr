@@ -282,7 +282,7 @@ async function restoreFlow(prepared, label, onboarding = false) {
   try {
     const r = await withBusy(t('جارٍ الاسترجاع…'), (setP) => performRestore(prepared, label, setP));
     rescheduleReminders();
-    const msgs = [t('تم الاسترجاع: {n} حركة', { n: r.counts.txs })];
+    const msgs = [`${t('تم الاسترجاع')}: ${t('{n} حركة', { n: r.counts.txs })}`];
     if (r.missing.length) msgs.push(t('مرفقات لم تُسترجع: {n}', { n: r.missing.length }));
     if (r.mismatches.length) msgs.push(t('تحذير: {n} رصيد لا يطابق النسخة', { n: r.mismatches.length }));
     else msgs.push(t('الأرصدة مطابقة'));

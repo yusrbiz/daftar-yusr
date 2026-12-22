@@ -333,7 +333,7 @@ export async function performRestore(prepared, sourceLabel, onProgress) {
   // 1) نسخة حماية من البيانات الحالية
   if (S.txs.size || S.contacts.size || S.expenses.size) {
     const safety = await createLocalBackup('safety');
-    if (safety.status === 'failed') throw new Error(`تعذر أخذ نسخة حماية من البيانات الحالية: ${safety.error}. لم يُسترجع شيء.`);
+    if (safety.status === 'failed') { const er = new Error('تعذر أخذ نسخة حماية من البيانات الحالية: {error}. لم يُسترجع شيء.'); er.params = { error: safety.error }; throw er; }
   }
   // 2) المرفقات الفعلية
   const atts = data.attachments || [];

@@ -1664,5 +1664,15 @@ export default {
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Tarih alanları artık ters yazı yerine net gün/ay/yıl rakamları gösteriyor",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Başlangıç ekranı seçenekleri artık düzenli bir ızgarada ve Arapça sayılar doğru dil bilgisiyle yazılıyor",
 "زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد": "Yalnızca iki düğme: yeni borç için «+ Borç», ödeme için «− Ödeme»",
-"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Daha sade müşteri ve tedarikçi listeleri: adların önündeki baş harf kutusu kaldırıldı, satırlar daha kısa ve «Gecikmiş» tarihin yanında"
+"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Daha sade müşteri ve tedarikçi listeleri: adların önündeki baş harf kutusu kaldırıldı, satırlar daha kısa ve «Gecikmiş» tarihin yanında",
+"حدث خطأ غير متوقع": "Beklenmeyen bir hata oluştu",
+"لا يمكن إزالة عملة عليها حركات: {list}": "Kayıt bulunan para birimi kaldırılamaz: {list}",
+"تعذر أخذ نسخة حماية من البيانات الحالية: {error}. لم يُسترجع شيء.": "Mevcut verilerin güvenlik kopyası alınamadı: {error}. Hiçbir şey geri yüklenmedi.",
+"تذكيرات الديون": "Borç hatırlatmaları",
+"تذكير بالديون المستحقة والمتأخرة": "Vadesi gelen ve geciken borçlar için hatırlatma",
+"و": "ve",
+"تم الاسترجاع": "Geri yüklendi",
+"الأرقام الكبيرة تظهر كاملة داخل البطاقات في كل الشاشات، حتى الصغيرة منها": "Büyük tutarlar artık küçük ekranlar dahil her ekranda kartların içine tam sığıyor",
+"الكسور تُكتب بالفاصلة أيضًا (12,5) في لوحات المفاتيح التي تستخدمها، وفي «سجّل بجملة» وسعر الصرف": "Ondalıklar artık virgülle de (12,5) yazılabilir: virgül kullanan klavyelerde, “Cümleyle kaydet”te ve kur alanında",
+"رسالة التأكيد أعلى الصفحة لا تمنع الضغط على أزرار الرجوع والخيارات تحتها، وتحسينات في الترتيب والترجمة": "Üstteki onay mesajı artık altındaki Geri ve Seçenekler düğmelerini engellemiyor; sıralama ve çeviri iyileştirmeleri"
 };

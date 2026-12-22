@@ -467,3 +467,32 @@ test('sentence: date words after the note do not stay in the note', () => {
   const r = P('دين على أحمد 150 ثمن سكر أمس');
   assert.equal(r.note, 'ثمن سكر'); assert.equal(r.daysAgo, 1);
 });
+
+// ---------- 1.4.4: الفاصلة العشرية وفواصل الآلاف ----------
+import { normalizeSeparators } from '../src/core/money.js';
+test('decimal comma vs thousands comma in written numbers', () => {
+  assert.equal(parseAmount('12,5').cents, 1250);        // فاصلة عشرية (لوحة ألمانية/تركية)
+  assert.equal(parseAmount('12,50').cents, 1250);
+  assert.equal(parseAmount('0,5').cents, 50);
+  assert.equal(parseAmount('0,375').cents, 37);          // صفر قبل الفاصلة: عشرية دائمًا
+  assert.equal(parseAmount('1,250').cents, 125000);      // فاصلة آلاف
+  assert.equal(parseAmount('1,250,000').cents, 125000000);
+  assert.equal(parseAmount('1.250,50').cents, 125050);   // الصيغة الأوروبية
+  assert.equal(parseAmount('1,250.50').cents, 125050);
+  assert.equal(parseAmount('1.234.567').cents, 123456700);
+  assert.equal(parseAmount('.5').cents, 50);
+  assert.equal(parseAmount('١٢٫٥').cents, 1250);
+  assert.equal(normalizeSeparators('١٬٢٥٠'), '1250');
+});
+test('typing keeps thousands formatting intact (clean is not locale-guessing)', () => {
+  assert.equal(cleanAmountInput('1,23'), '123');   // حذف خانة من «1,234» أثناء الكتابة لا يتحول إلى 1.23
+  assert.equal(cleanAmountInput('1,2345'), '12345');
+  assert.equal(cleanAmountInput('.'), '0.');
+});
+test('exchange rate accepts decimal comma', () => {
+  assert.equal(parseRate('3,75').text, '3.75');
+  assert.equal(parseRate('14,500').text, '14500');
+  assert.equal(parseRate('0,2667').text, '0.2667');
+  assert.equal(parseRate('3.75').text, '3.75');
+  assert.equal(parseRate('.5').text, '0.5');
+});

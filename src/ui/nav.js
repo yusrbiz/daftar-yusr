@@ -79,7 +79,8 @@ const a11yLabel = (a) => a.label;
 
 export function toastError(e) {
   const msg = typeof e === 'string' ? e : e?.message || 'حدث خطأ غير متوقع';
-  toast(t(msg), 'err', 4200);
+  const params = typeof e === 'object' && e ? e.params : undefined;
+  toast(t(msg, params), 'err', 4200);
 }
 
 /** نافذة انتظار تمنع الضغط المتكرر؛ fn تستقبل setProgress */

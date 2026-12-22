@@ -1664,5 +1664,15 @@ export default {
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Datumsfelder zeigen jetzt klare Zahlen Tag/Monat/Jahr statt verdrehter Schrift",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Die Optionen für den Startbildschirm stehen jetzt in einem gleichmäßigen Raster, und arabische Zahlwörter sind grammatisch korrekt",
 "زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد": "Nur zwei Tasten: „+ Schuld“ für eine neue Schuld und „− Zahlung“ für eine Zahlung",
-"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Übersichtlichere Kunden- und Lieferantenlisten: Das Kästchen mit den Initialen vor dem Namen ist weg, Zeilen sind kürzer und „Überfällig“ steht neben dem Datum"
+"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Übersichtlichere Kunden- und Lieferantenlisten: Das Kästchen mit den Initialen vor dem Namen ist weg, Zeilen sind kürzer und „Überfällig“ steht neben dem Datum",
+"حدث خطأ غير متوقع": "Ein unerwarteter Fehler ist aufgetreten",
+"لا يمكن إزالة عملة عليها حركات: {list}": "Eine Währung mit Buchungen kann nicht entfernt werden: {list}",
+"تعذر أخذ نسخة حماية من البيانات الحالية: {error}. لم يُسترجع شيء.": "Sicherheitskopie der aktuellen Daten fehlgeschlagen: {error}. Es wurde nichts wiederhergestellt.",
+"تذكيرات الديون": "Schulden-Erinnerungen",
+"تذكير بالديون المستحقة والمتأخرة": "Erinnerung an fällige und überfällige Schulden",
+"و": "und",
+"تم الاسترجاع": "Wiederhergestellt",
+"الأرقام الكبيرة تظهر كاملة داخل البطاقات في كل الشاشات، حتى الصغيرة منها": "Große Beträge passen jetzt auf jedem Bildschirm, auch auf kleinen, vollständig in die Karten",
+"الكسور تُكتب بالفاصلة أيضًا (12,5) في لوحات المفاتيح التي تستخدمها، وفي «سجّل بجملة» وسعر الصرف": "Dezimalstellen lassen sich jetzt auch mit Komma (12,5) eingeben: auf Tastaturen mit Komma, bei „Per Satz erfassen“ und beim Wechselkurs",
+"رسالة التأكيد أعلى الصفحة لا تمنع الضغط على أزرار الرجوع والخيارات تحتها، وتحسينات في الترتيب والترجمة": "Die Bestätigungsmeldung oben blockiert die Schaltflächen „Zurück“ und „Optionen“ darunter nicht mehr; außerdem Verbesserungen bei Sortierung und Übersetzung"
 };

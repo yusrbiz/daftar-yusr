@@ -3,7 +3,7 @@ import { html, useState, useEffect } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, loadAudit, isOwner } from '../../data/store.js';
-import { Header, Chips, Empty, useProgressive } from '../components.js';
+import { Header, Chips, Empty, useProgressive, curShort } from '../components.js';
 import { go } from '../nav.js';
 import { fmtDate } from '../../core/util.js';
 import { fmt } from '../../core/money.js';
@@ -62,12 +62,12 @@ function describe(a) {
   const b = a.before || {};
   if (a.entity === 'tx') {
     const c = S.contacts.get(x.contactId || b.contactId);
-    const amt = x.amount != null ? `${fmt(x.amount)} ${x.currency}` : '';
-    const was = a.action.startsWith('tx.correct') && b.amount != null ? ` (${t('كان')} ${fmt(b.amount)} ${b.currency})` : '';
+    const amt = x.amount != null ? `${fmt(x.amount)} ${curShort(x.currency)}` : '';
+    const was = a.action.startsWith('tx.correct') && b.amount != null ? ` (${t('كان')} ${fmt(b.amount)} ${curShort(b.currency)})` : '';
     return [c?.name, x.ref ? `#${x.ref}` : b.ref ? `#${b.ref}` : '', amt + was].filter(Boolean).join(' · ');
   }
   if (a.entity === 'contact') return S.contacts.get(a.entityId)?.name || x.name || '';
-  if (a.entity === 'expense') return [x.ref ? `#${x.ref}` : '', x.amount != null ? `${fmt(x.amount)} ${x.currency}` : ''].filter(Boolean).join(' · ');
+  if (a.entity === 'expense') return [x.ref ? `#${x.ref}` : '', x.amount != null ? `${fmt(x.amount)} ${curShort(x.currency)}` : ''].filter(Boolean).join(' · ');
   if (a.entity === 'attachment') return (x.name || b.name || '');
   if (a.entity === 'closure') return S.contacts.get(x.contactId)?.name || '';
   return '';

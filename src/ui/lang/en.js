@@ -1664,5 +1664,15 @@ export default {
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Date fields now show clear day/month/year numbers instead of reversed text",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Start-screen options are now laid out in an even grid, and Arabic counts use correct grammar",
 "زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد": "Just two buttons: “+ Debt” for a new debt and “− Payment” for a payment",
-"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Cleaner customer and supplier lists: the initials box before names is gone, rows are shorter, and “Overdue” sits next to the date"
+"قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Cleaner customer and supplier lists: the initials box before names is gone, rows are shorter, and “Overdue” sits next to the date",
+"حدث خطأ غير متوقع": "An unexpected error occurred",
+"لا يمكن إزالة عملة عليها حركات: {list}": "You can't remove a currency that has entries: {list}",
+"تعذر أخذ نسخة حماية من البيانات الحالية: {error}. لم يُسترجع شيء.": "Couldn't take a safety copy of the current data: {error}. Nothing was restored.",
+"تذكيرات الديون": "Debt reminders",
+"تذكير بالديون المستحقة والمتأخرة": "Reminders for due and overdue debts",
+"و": "and",
+"تم الاسترجاع": "Restored",
+"الأرقام الكبيرة تظهر كاملة داخل البطاقات في كل الشاشات، حتى الصغيرة منها": "Large amounts now fit fully inside the cards on every screen, even small ones",
+"الكسور تُكتب بالفاصلة أيضًا (12,5) في لوحات المفاتيح التي تستخدمها، وفي «سجّل بجملة» وسعر الصرف": "Decimals can also be typed with a comma (12,5) on keyboards that use it, including “Record by sentence” and the exchange rate",
+"رسالة التأكيد أعلى الصفحة لا تمنع الضغط على أزرار الرجوع والخيارات تحتها، وتحسينات في الترتيب والترجمة": "The confirmation message at the top no longer blocks the Back and Options buttons beneath it, plus ordering and translation improvements"
 };

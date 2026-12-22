@@ -150,6 +150,8 @@ export function ReportScreen({ kind }) {
   }
 
   if (kind === 'overdue') {
+    // المبلغ الذي حلّ أجله من الدين (القسط المتأخر أو القادم)، وليس كامل المتبقي من دين مقسّط
+    const dueNow = (o) => (o.overdue ? o.overdueAmount : o.dueAmount) || o.remaining;
     const open = homeTotals().open.filter((o) => o.nextDue && (o.overdue || (dueSoon && daysBetween(today, o.nextDue) <= 7)));
     open.sort((a, b) => (a.nextDue < b.nextDue ? -1 : 1));
     const byCur = {};
@@ -158,8 +160,8 @@ export function ReportScreen({ kind }) {
       <div class="row between card mt12" style="padding:10px 14px"><span class="small">${t('إظهار ما يستحق خلال 7 أيام')}</span><button class=${`toggle ${dueSoon ? 'on' : ''}`} onClick=${() => setDueSoon(!dueSoon)}></button></div>
       <div class="card mt12">${Object.keys(byCur).length ? Object.entries(byCur).map(([c, v]) => html`<div class="row between"><span class="muted small">${t('المتبقي المستحق لك')} (${curName(c)})</span><b><span class="num">${fmt(v)}</span> ${curShort(c)}</b></div>`) : html`<div class="muted center">${t('لا توجد ديون متأخرة')}</div>`}</div>
       ${open.length > 0 && html`<div class="list mt12">${open.map((o) => html`<button class="item" onClick=${() => go('tx', { id: o.t.id })}>
-        <${Avatar} name=${o.contact.name} /><div class="grow"><div class="t1 wrapname">${o.contact.name}</div><div class="t2">#${o.t.ref} · ${o.direction === 'me' ? t('عليه') : t('له')} · ${t('الأصلي')} ${fmt(o.original)}</div></div>
-        <div class="end"><span class="amt-type"><${Money} cents=${o.remaining} currency=${o.currency} /></span><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${dueLabel(o)}</span></div></button>`)}</div>`}`;
+        <${Avatar} name=${o.contact.name} /><div class="grow"><div class="t1 wrapname">${o.contact.name}</div><div class="t2">#${o.t.ref} · ${o.direction === 'me' ? t('عليه') : t('له')} · ${t('الأصلي')} ${fmt(o.original)}${dueNow(o) !== o.remaining ? ` · ${t('المتبقي')} ${fmt(o.remaining)}` : ''}</div></div>
+        <div class="end"><span class="amt-type"><${Money} cents=${dueNow(o)} currency=${o.currency} /></span><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${dueLabel(o)}</span></div></button>`)}</div>`}`;
     doc = baseDoc(t(meta.title), [[t('التاريخ'), fmtDate(nowISO())]]);
     doc.sections.push({
       title: t('الديون المتأخرة والمتبقي منها'),

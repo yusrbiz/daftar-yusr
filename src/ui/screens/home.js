@@ -3,7 +3,7 @@ import { QuickBar } from './quick.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, business, homeTotals, recentTxs, isOwner, session, hasLock, logout, can, kv, analysis, hasDemoData, seedDemo, clearDemo, setKV } from '../../data/store.js';
-import { useStore, Money, Empty, curName, curShort, curColor, Avatar, Bal } from '../components.js';
+import { useStore, Money, Empty, curName, curShort, curColor, Avatar, Bal, fitFont } from '../components.js';
 import { activeCurrencies } from '../../core/money.js';
 import { TxRow, DueRow, SectionTitle, daysText } from './common.js';
 import { go, setTab, openSheet, confirmDialog, toast, toastError, withBusy } from '../nav.js';
@@ -62,12 +62,12 @@ function SummaryCard() {
       <div class="sum">
         <button class="sum-tile me" onClick=${() => go('people', { filter: 'me' })}>
           <span class="lbl"><${Icon} name="inArrow" size=${17} />${t('عليهم')}</span>
-          <span class="amt"><span class="num">${fmt(tot.me[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
+          <span class="amt" style=${`font-size:${fitFont(1.45, fmt(tot.me[c] || 0).length, '50vw - 69px')}`}><span class="num">${fmt(tot.me[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
           <span class="cnt">${tot.countMe[c] ? t('{n} شخص', { n: tot.countMe[c] }) : t('لا يوجد')}</span>
         </button>
         <button class="sum-tile on" onClick=${() => go('people', { filter: 'on' })}>
           <span class="lbl"><${Icon} name="outArrow" size=${17} />${t('لهم')}</span>
-          <span class="amt"><span class="num">${fmt(tot.on[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
+          <span class="amt" style=${`font-size:${fitFont(1.45, fmt(tot.on[c] || 0).length, '50vw - 69px')}`}><span class="num">${fmt(tot.on[c] || 0)}</span> <small style=${`font-size:.6em;color:${curColor(c)}`}>${curShort(c)}</small></span>
           <span class="cnt">${tot.countOn[c] ? t('{n} شخص', { n: tot.countOn[c] }) : t('لا يوجد')}</span>
         </button>
       </div>

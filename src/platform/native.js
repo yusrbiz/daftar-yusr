@@ -169,13 +169,13 @@ export async function notifPermission(request = false) {
   }
 }
 
-export async function ensureNotifChannel() {
+export async function ensureNotifChannel(names = {}) {
   if (!isNative) return;
   try {
     await LocalNotifications.createChannel({
       id: 'reminders',
-      name: 'تذكيرات الديون',
-      description: 'تذكير بالديون المستحقة والمتأخرة',
+      name: names.name || 'تذكيرات الديون',
+      description: names.description || 'تذكير بالديون المستحقة والمتأخرة',
       importance: 4,
       visibility: 0,
     });

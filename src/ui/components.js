@@ -125,6 +125,11 @@ export function moneyText(cents, currency) {
 }
 
 /** عرض الرصيد مع كلمة "عليه" أو "له" من جهة الشخص (لا نعتمد على اللون وحده) */
+/** حجم خط يتقلص مع طول الرقم كي يبقى داخل عرض متاح (بالبكسل المحسوب من عرض الشاشة) */
+export function fitFont(maxRem, chars, widthExpr) {
+  return chars > 6 ? `min(${maxRem}rem, calc((${widthExpr}) / ${(chars * 0.53).toFixed(2)}))` : `${maxRem}rem`;
+}
+
 export function Bal({ cents, currency, size, zeroText }) {
   const side = cents > 0 ? 'me' : cents < 0 ? 'on' : 'zero';
   const style = size ? `font-size:${size}` : '';
@@ -226,13 +231,23 @@ export function Field({ label, hint, error, children }) {
 }
 
 /** حقل مبلغ كبير يقبل الأرقام العربية والإنجليزية */
+// هل زر الكسور في لوحة مفاتيح هذا الجوال فاصلة «,»؟ (ألمانيا، تركيا، المغرب العربي…)
+const DEC_COMMA = (() => { try { return new Intl.NumberFormat(navigator.language || 'en').format(1.5).includes(','); } catch (_) { return false; } })();
+const decimalComma = () => DEC_COMMA || lang() === 'de' || lang() === 'tr';
+
 export function AmountInput({ value, onInput, autoFocus, placeholder = '0', onEnter }) {
   const ref = useRef();
   useEffect(() => { if (autoFocus) setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
   const display = value ? formatTyping(value) : '';
   return html`<input ref=${ref} class="amount-in" inputmode="decimal" autocomplete="off" placeholder=${placeholder}
     value=${display}
-    onInput=${(e) => { const v = cleanAmountInput(e.target.value); onInput(v); e.target.value = v ? formatTyping(v) : ''; }}
+    onInput=${(e) => {
+      let raw = e.target.value;
+      // فاصلة كتبها المستخدم في آخر الرقم على لوحة مفاتيح كسورها بالفاصلة: نعدّها علامة عشرية لا فاصلة آلاف
+      const typed = raw.slice(-1);
+      if ((typed === ',' || typed === '،') && raw.slice(0, -1) === display && !display.includes('.') && decimalComma()) raw = `${display || '0'}.`;
+      const v = cleanAmountInput(raw); onInput(v); e.target.value = v ? formatTyping(v) : '';
+    }}
     onKeyDown=${(e) => { if (e.key === 'Enter' && onEnter) onEnter(); }} />`;
 }
 

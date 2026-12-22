@@ -58,10 +58,33 @@ export function toLatinDigits(s) {
   return String(s ?? '').replace(/[٠-٩۰-۹]/g, (d) => AR_DIGITS[d]);
 }
 
+/**
+ * توحيد الفواصل في رقم مكتوب كاملًا (جملة، ملف، سعر صرف): يقرّر هل الفاصلة «,» عشرية أم فاصلة آلاف.
+ * 1,250 و 1,250,000 → آلاف. 12,5 و 12,50 و 0,375 و 1.250,50 → الفاصلة عشرية (لوحات المفاتيح الألمانية والتركية والمغاربية).
+ * لا يُستخدم أثناء الكتابة حرفًا حرفًا؛ هناك تُنسَّق الآلاف آليًا.
+ */
+export function normalizeSeparators(input) {
+  let t = toLatinDigits(input).replace(/٫/g, '.').replace(/[٬،]/g, ',').replace(/\s/g, '');
+  const d = t.lastIndexOf('.');
+  const c = t.lastIndexOf(',');
+  if (c >= 0 && d >= 0) {
+    // الفاصلتان معًا: الأخيرة هي العشرية
+    t = c > d ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  } else if (c >= 0) {
+    const parts = t.split(',');
+    const decimal = parts.length === 2 && /^\d+$/.test(parts[0]) && /^\d+$/.test(parts[1]) && (parts[1].length !== 3 || parts[0] === '0');
+    t = decimal ? `${parts[0]}.${parts[1]}` : t.replace(/,/g, '');
+  } else if (d >= 0 && t.indexOf('.') !== d && /^\d{1,3}(\.\d{3})+$/.test(t)) {
+    t = t.replace(/\./g, ''); // 1.234.567: أكثر من نقطة لا تكون عشرية
+  }
+  return t;
+}
+
 /** تنظيف نص المبلغ أثناء الكتابة: يبقي الأرقام وفاصلة عشرية واحدة */
 export function cleanAmountInput(s) {
   let t = toLatinDigits(s).replace(/[٫]/g, '.').replace(/[٬,\s]/g, '');
   t = t.replace(/[^0-9.]/g, '');
+  if (t[0] === '.') t = `0${t}`; // «.5» تعني 0.5
   const i = t.indexOf('.');
   if (i >= 0) t = t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '').slice(0, 2);
   // إزالة الأصفار البادئة غير الضرورية
@@ -74,7 +97,7 @@ export function cleanAmountInput(s) {
  * يقبل الأرقام العربية والإنجليزية والفواصل.
  */
 export function parseAmount(input) {
-  const t = cleanAmountInput(input);
+  const t = cleanAmountInput(normalizeSeparators(input));
   if (!t || t === '.') return { ok: false, error: 'أدخل المبلغ' };
   if (!/^\d+(\.\d{0,2})?$/.test(t)) return { ok: false, error: 'صيغة المبلغ غير صحيحة' };
   const [ip, fp = ''] = t.split('.');
@@ -117,7 +140,8 @@ export function centsToInput(cents) {
 const RATE_SCALE = 1000000n;
 
 export function parseRate(input) {
-  const t = toLatinDigits(input).replace(/[٫]/g, '.').replace(/[٬,\s]/g, '');
+  let t = normalizeSeparators(input);
+  if (t[0] === '.') t = `0${t}`;
   if (/^-/.test(t)) return { ok: false, error: 'سعر الصرف يجب أن يكون أكبر من صفر' };
   if (!/^\d+(\.\d{1,6})?$/.test(t)) return { ok: false, error: 'أدخل سعر صرف صحيح' };
   const [ip, fp = ''] = t.split('.');

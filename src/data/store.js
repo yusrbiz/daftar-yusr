@@ -39,9 +39,9 @@ function serial(fn) {
 }
 
 export class AppError extends Error {
-  constructor(message, code) { super(message); this.code = code; }
+  constructor(message, code, params) { super(message); this.code = code; this.params = params; }
 }
-const fail = (m, c) => { throw new AppError(m, c); };
+const fail = (m, c, p) => { throw new AppError(m, c, p); };
 
 // ---------- القيم الافتراضية ----------
 export const DEFAULT_SETTINGS = {
@@ -249,7 +249,9 @@ export function findSimilar(name, phone, exceptId) {
 
 export function recentTxs(limit = 8, userId = null) {
   const all = [...S.txs.values()].filter((t) => t.status !== 'deleted' && (!userId || t.createdBy === userId));
-  all.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  // الأحدث تسجيلًا أولًا، وعند التساوي (استيراد أو بيانات تجريبية) الأحدث تاريخًا ثم الأعلى رقمًا
+  all.sort((a, b) => (a.createdAt !== b.createdAt ? (a.createdAt < b.createdAt ? 1 : -1)
+    : a.occurredAt !== b.occurredAt ? (a.occurredAt < b.occurredAt ? 1 : -1) : (b.ref || 0) - (a.ref || 0)));
   return all.slice(0, limit);
 }
 
@@ -444,7 +446,7 @@ export function setCurrencies(list) {
     if (!clean.length) fail('اختر عملة واحدة على الأقل');
     const used = usedCurrencies();
     const removed = [...used].filter((c) => !clean.includes(c));
-    if (removed.length) fail(`لا يمكن إزالة عملة عليها حركات: ${removed.map((c) => CUR[c].name).join('، ')}`);
+    if (removed.length) fail('لا يمكن إزالة عملة عليها حركات: {list}', undefined, { list: removed.map((c) => CUR[c].name).join('، ') });
     const before = S.kv.settings || {};
     const next = { ...before, currencies: clean };
     await commit([kvOp('settings', next), auditOp('settings.currencies', 'settings', 'currencies', { before: { currencies: before.currencies }, after: { currencies: clean } })], () => {
@@ -1063,7 +1065,7 @@ export function seedDemo(names) {
     const ops = [];
     const mk = (ci, type, amount, n, extra = {}) => {
       counters.tx = (counters.tx || 1000) + 1;
-      const t = { id: uid(), ref: counters.tx, contactId: people[ci].id, type, currency: cur, amount, effect: effectFor(type, amount), occurredAt: day(n), createdAt: nowISO(), dueDate: extra.dueDate || null, note: extra.note || '', status: 'active', createdBy: a.by, device: a.device, attachmentCount: 0, demo: true };
+      const t = { id: uid(), ref: counters.tx, contactId: people[ci].id, type, currency: cur, amount, effect: effectFor(type, amount), occurredAt: day(n), createdAt: day(n), dueDate: extra.dueDate || null, note: extra.note || '', status: 'active', createdBy: a.by, device: a.device, attachmentCount: 0, demo: true };
       if (extra.installments) { t.installments = extra.installments; t.dueDate = extra.installments[0].due; }
       ops.push({ store: 'txs', op: 'add', value: t });
     };

@@ -22,6 +22,13 @@ function fatal(e) {
   document.getElementById('splash')?.remove();
 }
 
+// زر «تم / Enter» في لوحة المفاتيح يخفيها في الحقول النصية ذات السطر الواحد، فتظهر الأزرار التي كانت تحتها (مهم في الآيفون)
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || !el || el.tagName !== 'INPUT' || el.classList.contains('amount-in')) return;
+  if (['text', 'tel', 'search', 'number', 'email', 'url', ''].includes(el.type || '')) el.blur();
+});
+
 let postDone = false;
 async function afterUnlock() {
   if (postDone || !S.session || !isOnboarded()) return;

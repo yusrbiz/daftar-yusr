@@ -8,7 +8,7 @@ import {
   addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
 } from '../../data/store.js';
 import { parseAmount, centsToInput, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
-import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey } from '../../core/util.js';
+import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey, phoneHint } from '../../core/util.js';
 import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
@@ -223,7 +223,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       saved.current = true;
       if (!orig && (tx.type === 'received' || tx.type === 'paid')) {
         const { sendReceipt } = await import('../receipt.js');
-        toast(t('تم الحفظ · رقم {ref}', { ref: tx.ref }), 'ok', 7000, { label: tx.type === 'received' ? t('إرسال سند قبض') : t('إرسال سند صرف'), run: () => sendReceipt(tx) });
+        toast(t('تم الحفظ · رقم {ref}', { ref: tx.ref }), 'ok', 5000, { label: tx.type === 'received' ? t('إرسال سند قبض') : t('إرسال سند صرف'), run: () => sendReceipt(tx) });
       } else toast(t('تم الحفظ على الجهاز · رقم {ref}', { ref: tx.ref }));
       close(tx);
     } catch (e) {
@@ -448,7 +448,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
       }}><${Icon} name="contactBook" size=${20} />${t('اختيار من جهات الاتصال')}</button>`}
       <${Field} label=${t('الاسم')}><input class="input" value=${name} autofocus onInput=${(e) => setName(e.target.value)} placeholder=${t('مثال: أبو أحمد — محل الخضار')} /></${Field}>
       <${Field} label=${t('رقم الهاتف (اختياري)')} hint=${phone ? `${t('واتساب')}: ${prettyIntl(intlPhone(phone, b?.countryCode))}` : t('يُستخدم لإرسال الكشوف عبر واتساب')}>
-        <input class="input ltr" type="tel" inputmode="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} placeholder="09xx xxx xxx" />
+        <input class="input ltr" type="tel" inputmode="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} placeholder=${phoneHint(b?.countryCode)} />
       </${Field}>
       ${showPhone2
         ? html`<${Field} label=${t('رقم ثانٍ (اختياري)')}><div class="row"><input class="input ltr" type="tel" inputmode="tel" value=${phone2} onInput=${(e) => setPhone2(e.target.value)} placeholder="05xx xxx xxx" /><button class="iconbtn" aria-label=${t('إزالة')} onClick=${() => { setPhone2(''); setShowPhone2(false); }}><${Icon} name="x" /></button></div></${Field}>`

@@ -5,7 +5,7 @@ import { t, lang, langDir, isRtl } from '../i18n.js';
 import { S, txsOf, closuresOf, business, settings, logStatement, peekStatementRef, attachmentsOf, updateContact, isOwner } from '../../data/store.js';
 import { buildStatement, sectionHasContent } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
-import { fmtDate, fmtTime, monthLabel, dayKey, intlPhone, prettyIntl, safeFileName, norm, nowISO } from '../../core/util.js';
+import { fmtDate, fmtTime, monthLabel, dayKey, intlPhone, prettyIntl, safeFileName, norm, nowISO, phoneHint } from '../../core/util.js';
 import { useStore, Header, Chips, Seg, Empty, Bal, Money, TypeIcon, typeLabel, curShort, curName, curColor, curHex, Toggle, Field, rateText, curList, isDiscount, DateInput } from '../components.js';
 import { go, openSheet, SheetHead, toast, toastError, actionSheet, withBusy } from '../nav.js';
 import { writeTemp, writeBytes, makeShareable, DATA } from '../../platform/files.js';
@@ -416,7 +416,7 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
 
       ${mode === 'wa' && html`
         <${Field} label=${t('المستلم')} hint=${intl ? `${t('واتساب')}: ${prettyIntl(intl)} — ${t('تأكد من الرقم قبل الإرسال')}` : t('لا يوجد رقم. أضف الرقم أو اختر المستلم داخل واتساب.')}>
-          <input class="input ltr" type="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} placeholder="09xx xxx xxx" />
+          <input class="input ltr" type="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} placeholder=${phoneHint(business()?.countryCode)} />
         </${Field}>
         ${phone && phone !== contact.phone && html`<div class="row between mt8"><span class="small">${t('حفظ الرقم في بيانات الشخص')}</span><${Toggle} on=${savePhone} onChange=${setSavePhone} /></div>`}
         <${Field} label=${t('الرسالة')}><textarea class="textarea" value=${msg} onInput=${(e) => setMsg(e.target.value)}></textarea></${Field}>`}

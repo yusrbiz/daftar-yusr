@@ -104,7 +104,7 @@ function QuickEntry({ close, text: text0 = '' }) {
         const tx = await addTx({ id: formId, contactId: cid, type, currency, amount, note: p.note, occurredAt: occurredAt || undefined, dueDate: due || null });
         if (type === 'received' || type === 'paid') {
           const { sendReceipt } = await import('../receipt.js');
-          toast(t('تم الحفظ · رقم {ref}', { ref: tx.ref }), 'ok', 7000, { label: type === 'received' ? t('إرسال سند قبض') : t('إرسال سند صرف'), run: () => sendReceipt(tx) });
+          toast(t('تم الحفظ · رقم {ref}', { ref: tx.ref }), 'ok', 5000, { label: type === 'received' ? t('إرسال سند قبض') : t('إرسال سند صرف'), run: () => sendReceipt(tx) });
         } else toast(t('تم الحفظ على الجهاز · رقم {ref}', { ref: tx.ref }));
       }
       close(true);

@@ -23,7 +23,7 @@ async function run() {
   const r = settings().reminders;
   if (!r.enabled) { await scheduleNotifications([]); return; }
   if ((await notifPermission(false)) !== 'granted') return;
-  await ensureNotifChannel();
+  await ensureNotifChannel({ name: t('تذكيرات الديون'), description: t('تذكير بالديون المستحقة والمتأخرة') });
   const now = Date.now();
   const list = [];
   const open = homeTotals().open.filter((o) => o.remaining > 0 && !o.contact?.archived);

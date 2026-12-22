@@ -7,7 +7,7 @@ import { ContactRow, TxRow, dueLabel, SectionTitle, daysText } from './common.js
 import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
 import { openContactForm, openNewTx, openSettleForm, openDiscountForm, termText } from './forms.js';
 import { openInMaps, openDirections } from '../map.js';
-import { FLOW_META, FLOWS, typeForFlow, flowHint } from '../components.js';
+import { FLOW_META, FLOWS, typeForFlow, flowHint, fitFont } from '../components.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
 import { fmt } from '../../core/money.js';
@@ -165,7 +165,7 @@ export function PersonScreen({ id }) {
     if (o) {
       const paidN = o.installments.filter((x) => x.remaining === 0).length;
       const pct = Math.round(((o.original - o.remaining) / o.original) * 100);
-      return html`<div class="row wrap gap6 mt4"><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${t('متبقي')} ${fmt(o.remaining)}${o.nextDue ? ` · ${dueLabel(o)}` : ''}</span>${o.installments.length > 1 ? html`<span class="tiny muted">${t('مسدد {p} من {n} دفعات', { p: paidN, n: o.installments.length })}</span>` : ''}</div>
+      return html`<div class="row wrap gap6 mt4"><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${t('متبقي')} ${fmt(o.remaining)}</span>${o.nextDue ? html`<span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${dueLabel(o)}</span>` : ''}${o.installments.length > 1 ? html`<span class="tiny muted">${t('مسدد {p} من {n} دفعات', { p: paidN, n: o.installments.length })}</span>` : ''}</div>
         ${(o.installments.length > 1 || pct > 0) && html`<div class="progress inst mt4"><div style=${`width:${pct}%`}></div></div>`}`;
     }
     if (paidIds.has(tx.id) && tx.status === 'active') return html`<div class="mt4"><span class="badge ok">${t('مسددة')}</span></div>`;
@@ -183,7 +183,7 @@ export function PersonScreen({ id }) {
         ${curs.length === 0 && html`<div class="center muted">${t('لا توجد حركات بعد. ابدأ بتسجيل أول حركة.')}</div>`}
         ${curs.map((x, i) => html`<div class=${`row between ${i ? 'mt12' : ''}`} style="align-items:center">
           <div class="small bold row gap6" style=${`color:${curColor(x)}`}><span class="cdot" style=${`background:${curColor(x)}`}></span>${curName(x)}</div>
-          <${Bal} cents=${a.bal[x]} currency=${x} size="1.45rem" />
+          <${Bal} cents=${a.bal[x]} currency=${x} size=${fitFont(1.45, fmt(Math.abs(a.bal[x])).length + curShort(x).length + 1, '100vw - 72px')} />
         </div>`)}
         ${summaryLine && html`<div class=${`sumline mt12 ${lateParts.length ? 'late' : ''}`}><${Icon} name=${lateParts.length ? 'clock' : 'calendar'} size=${16} /><span class="grow">${summaryLine}</span>${dueSummary.length > 0 && html`<${Icon} name=${expanded ? 'chevD' : 'chevL'} size=${16} />`}</div>`}
         ${expanded && dueSummary.map((d) => html`<div class="mt12" style="border-top:1px solid var(--line);padding-top:10px">
@@ -234,7 +234,7 @@ export function reminderText(c, a) {
   const curs = curList(a.bal, txsOf(c.id));
   const o = a.open.filter((x) => x.direction === 'me').sort((x, y) => ((x.nextDue || '9') < (y.nextDue || '9') ? -1 : 1))[0];
   if (o && o.nextDue) return fillTemplate(t(st.waTemplates.reminder), { name: c.name, date: fmtDate(o.nextDue), amount: `${fmt(o.dueAmount || o.remaining)} ${curShort(o.currency)}` });
-  return fillTemplate(t(st.waTemplates.balance), { name: c.name, balance: curs.filter((x) => a.bal[x]).map((x) => balanceForCustomer(a.bal[x], x)).join(' و ') || t('مسوّى') });
+  return fillTemplate(t(st.waTemplates.balance), { name: c.name, balance: curs.filter((x) => a.bal[x]).map((x) => balanceForCustomer(a.bal[x], x)).join(` ${t('و')} `) || t('مسوّى') });
 }
 
 /** تذكير جماعي: يفتح واتساب لكل متأخر بالتتابع */
