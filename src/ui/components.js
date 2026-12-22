@@ -15,20 +15,20 @@ export function useStore() {
 
 // ---------- أنواع الحركات ----------
 export const TYPE_META = {
-  debt_me: { label: 'قبض', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'plus' },
-  debt_on: { label: 'قبض', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
-  received: { label: 'صرف', hint: 'استلمت مبلغًا من الشخص', icon: 'minus' },
-  paid: { label: 'صرف', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
+  debt_me: { label: 'دين', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'plus' },
+  debt_on: { label: 'دين', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
+  received: { label: 'سداد', hint: 'استلمت مبلغًا من الشخص', icon: 'minus' },
+  paid: { label: 'سداد', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
   opening: { label: 'رصيد افتتاحي', hint: 'رصيد سابق قبل استخدام التطبيق', icon: 'bookOpen' },
   settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
 };
 
-// ---------- زرّا الحركة: + قبض و − صرف ----------
-// + قبض: دين جديد يزيد الحساب (للعميل: بعته بالدين، وللمورد: اشتريت منه بالدين)
-// − صرف: سداد ينقص الحساب (للعميل: سدّد لك، وللمورد: دفعت له)
+// ---------- زرّا الحركة: + دين و − سداد ----------
+// + دين: دين جديد يزيد الحساب (للعميل: بعته بالدين، وللمورد: اشتريت منه بالدين)
+// − سداد: ينقص الحساب (للعميل: سدّد لك، وللمورد: دفعت له)
 export const FLOW_META = {
-  in: { label: 'قبض', sign: '+', icon: 'plus' },
-  out: { label: 'صرف', sign: '−', icon: 'minus' },
+  in: { label: 'دين', sign: '+', icon: 'plus' },
+  out: { label: 'سداد', sign: '−', icon: 'minus' },
 };
 export const FLOWS = ['in', 'out'];
 export function flowOf(type) {
@@ -44,7 +44,7 @@ export function supplierSide(contact, bal) {
   const v = Object.values(bal || {});
   return v.some((x) => x < 0) && !v.some((x) => x > 0);
 }
-/** النوع الداخلي للزر: للعميل قبض = بيع بالدين وصرف = تسديد منه، وللمورد قبض = شراء بالدين وصرف = تسديد له */
+/** النوع الداخلي للزر: للعميل «دين» = بيع بالدين و«سداد» = تسديد منه، وللمورد «دين» = شراء بالدين و«سداد» = تسديد له */
 export function typeForFlow(flow, contact, bal) {
   const sup = supplierSide(contact, bal);
   if (flow === 'in') return sup ? 'debt_on' : 'debt_me';
@@ -64,7 +64,7 @@ export const SETTLE_KINDS = {
 };
 
 export function typeLabel(tx) {
-  if (tx.type === 'opening') return t(tx.direction === 'on' ? 'رصيد افتتاحي (عليك)' : 'رصيد افتتاحي (لك)');
+  if (tx.type === 'opening') return t(tx.direction === 'on' ? 'رصيد افتتاحي (له)' : 'رصيد افتتاحي (عليه)');
   if (tx.type === 'settle' && tx.settleKind === 'discount') return t('خصم');
   if (tx.type === 'settle') return `${t('تسوية')}: ${t(SETTLE_KINDS[tx.settleKind] || SETTLE_KINDS.other)}`;
   return t(TYPE_META[tx.type]?.label || tx.type);

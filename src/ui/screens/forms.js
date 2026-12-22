@@ -4,10 +4,10 @@ import { SplitEditor, emptySplit, splitInput, splitFromExpense } from './split.j
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
-  S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner,
+  S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner, creditState,
   addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
 } from '../../data/store.js';
-import { parseAmount, centsToInput, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
+import { parseAmount, centsToInput, cleanAmountInput, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
 import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey, phoneHint } from '../../core/util.js';
 import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
@@ -61,7 +61,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const orig = edit || correct || null;
   const editing = !!edit;
   const [contactId, setContactId] = useState(orig?.contactId || cid0 || null);
-  // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ قبض» و«− صرف»
+  // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ دين» و«− سداد»
   const fixedType = orig && editing && !USER_TYPES.includes(orig.type) ? orig.type : null;
   const origFlow = orig && USER_TYPES.includes(orig.type) ? flowOf(orig.type) : null;
   const [flow, setFlow] = useState(origFlow || flowOf(type0) || 'in');
@@ -190,6 +190,12 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       if (!ok) return;
     }
     if (schedule && schedule.some((x) => !x.due)) { setErr(t('اختر تاريخ استحقاق لكل دفعة')); return; }
+    // سقف الدين: تنبيه قبل حفظ دين يتجاوز السقف المحدد للعميل
+    if (type === 'debt_me' && !closedReason && contact.creditLimit && contact.creditLimit.currency === currency) {
+      const base = (an.bal[currency] || 0) - (orig && orig.status === 'active' && orig.currency === currency ? orig.effect : 0);
+      const cs = creditState(contact, { [currency]: base }, settleCents);
+      if (cs.over > 0 && !(await confirmLimit(contact, cs))) return;
+    }
     setSaving(true);
     try {
       const input = {
@@ -347,6 +353,16 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     </div>`;
 }
 
+/** سؤال التأكيد عند تجاوز سقف الدين */
+export function confirmLimit(contact, cs) {
+  return confirmDialog({
+    title: t('تجاوز سقف الدين'),
+    message: t('سيصبح دين {name} {total} وسقفه {limit}. هل تريد المتابعة؟', { name: contact.name, total: `${fmt(cs.used)} ${curShort(cs.currency)}`, limit: `${fmt(cs.limit)} ${curShort(cs.currency)}` }),
+    ok: t('متابعة'),
+    cancel: t('رجوع'),
+  });
+}
+
 function hintFor(type, name) {
   switch (type) {
     case 'debt_me': return t('مبلغ مستحق لك على {name}', { name });
@@ -385,6 +401,8 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
   const [termKind, setTermKind] = useState(contact?.payTerm?.kind || 'none');
   const [termDays, setTermDays] = useState(contact?.payTerm?.days ? String(contact.payTerm.days) : '');
   const [note, setNote] = useState(contact?.note || '');
+  const [limit, setLimit] = useState(contact?.creditLimit ? centsToInput(contact.creditLimit.amount) : '');
+  const [limitCur, setLimitCur] = useState(contact?.creditLimit?.currency || primaryCurrency());
   const [withOpening, setWithOpening] = useState(false);
   const [opCur, setOpCur] = useState(primaryCurrency());
   const [opDir, setOpDir] = useState('me');
@@ -416,12 +434,18 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
       op = p.cents;
     }
     const payTerm = termKind === 'none' ? null : termKind === 'custom' ? { kind: 'custom', days: parseInt(termDays.replace(/\D/g, ''), 10) || 0 } : { kind: termKind };
+    let creditLimit = null;
+    if (kind !== 'supplier' && limit.trim()) {
+      const p = parseAmount(limit);
+      if (!p.ok) { setErr(t('اكتب سقف الدين رقمًا أكبر من صفر أو اتركه فارغًا')); return; }
+      creditLimit = { amount: p.cents, currency: limitCur };
+    }
     setSaving(true);
     try {
       let c;
-      if (editing) c = await updateContact(contact.id, { name, phone, phone2, kind, note, location, payTerm });
+      if (editing) c = await updateContact(contact.id, { name, phone, phone2, kind, note, location, payTerm, creditLimit });
       else {
-        c = await addContact({ name, phone, phone2, kind, note, location, payTerm });
+        c = await addContact({ name, phone, phone2, kind, note, location, payTerm, creditLimit });
         if (op) {
           const [y, m, d] = opDate.split('-').map(Number);
           await addTx({ id: uid(), contactId: c.id, type: 'opening', currency: opCur, amount: op, direction: opDir, occurredAt: new Date(y, m - 1, d, 0, 0, 1).toISOString(), note: t('رصيد افتتاحي') });
@@ -461,6 +485,10 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
         <${Chips} value=${termKind} onChange=${setTermKind} options=${TERM_OPTS.map((o) => ({ v: o.v, l: t(o.l) }))} />
         ${termKind === 'custom' && html`<div class="row mt8"><input class="input ltr" inputmode="numeric" style="max-width:120px" value=${termDays} onInput=${(e) => setTermDays(e.target.value)} placeholder="45" /><span class="small muted">${t('يومًا')}</span></div>`}
       </${Field}>
+      ${kind !== 'supplier' && html`<${Field} label=${t('سقف الدين (اختياري)')} hint=${t('ينبّهك التطبيق قبل تسجيل دين يتجاوز هذا المبلغ')}>
+        <div class="row gap8" style="align-items:center"><input class="input ltr" inputmode="decimal" style="max-width:170px" value=${limit} onInput=${(e) => setLimit(cleanAmountInput(e.target.value))} placeholder="0" />
+          ${activeCurrencies().length > 1 ? html`<div class="grow"><${CurrencySeg} small value=${limitCur} onChange=${setLimitCur} /></div>` : html`<span class="small muted">${curName(limitCur)}</span>`}</div>
+      </${Field}>`}
       <div class="field"><label>${t('العنوان على الخريطة (اختياري)')}</label>
         ${location
           ? html`<div class="card flat row" style="padding:10px 12px"><${Icon} name="mapPin" size=${20} /><div class="grow small"><div class="wrapname">${location.address || t('تم تحديد الموقع')}</div><div class="tiny muted ltr">${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}</div></div>
@@ -681,7 +709,7 @@ function ExpenseForm({ close, correct, pre }) {
       } else e = await addExpense(input);
       saved.current = true;
       import('../../data/store.js').then((m) => m.setKV('lastExpenseCat', cat));
-      toast(t('تم حفظ المصروف'));
+      import('./budget.js').then((m) => m.toastExpenseSaved(e, t('تم حفظ المصروف')));
       close(e);
     } catch (ex) { setSaving(false); setErr(t(ex.message)); }
   };

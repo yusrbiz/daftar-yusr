@@ -1,10 +1,11 @@
 // التذكيرات المحلية بالديون المستحقة (تُحسب من المبلغ المتبقي بعد التسديدات)
-import { S, settings, homeTotals, business, kv, isOwner } from '../data/store.js';
+import { S, settings, homeTotals, business, kv, isOwner, recurringList } from '../data/store.js';
 import { scheduleNotifications, notifPermission, ensureNotifChannel, isNative } from '../platform/native.js';
 import { parseDay, addDays, dayKey, fmtDate } from '../core/util.js';
 import { fmt } from '../core/money.js';
 import { t } from './i18n.js';
 import { curShort } from './components.js';
+import { recTitle } from './screens/recurring.js';
 
 function hashInt(s) {
   let h = 2166136261;
@@ -54,6 +55,18 @@ async function run() {
         list.push({ id: hashInt(o.t.id + x.due + x.i + kind), title, body, schedule: { at: when, allowWhileIdle: true }, isExactNotification: false, channelId: 'reminders', smallIcon: 'ic_stat_daftar', extra: { txId: o.t.id } });
       }
     }
+  }
+  // الحركات المتكررة بطريقة «تذكير»: إشعار في موعدها القادم
+  for (const tpl of recurringList()) {
+    if (!tpl.active || tpl.mode !== 'remind' || !tpl.nextDue) continue;
+    const when = at(tpl.nextDue);
+    if (when.getTime() <= now + 60000) continue;
+    list.push({
+      id: hashInt(`rec${tpl.id}${tpl.nextDue}`),
+      title: r.hideDetails ? t('تذكير بحركة متكررة') : t('حان موعد: {name}', { name: recTitle(tpl) }),
+      body: r.hideDetails ? t('لديك حركة متكررة تستحق اليوم') : `${fmt(tpl.amount)} ${curShort(tpl.currency)} · ${t('اضغط لتسجيلها')}`,
+      schedule: { at: when, allowWhileIdle: true }, isExactNotification: false, channelId: 'reminders', smallIcon: 'ic_stat_daftar', extra: { route: 'recurring' },
+    });
   }
   // تذكير بالنسخة الخارجية بعد 14 يومًا دون نسخة خارج الجوال
   const bs = kv('backupState') || {};

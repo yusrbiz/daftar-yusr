@@ -190,9 +190,9 @@ export function StatsScreen() {
   };
 
   const kpis = st ? [
-    [t('ديون جديدة لك'), st.sums.debt_me, CC.debt_me],
+    [t(one ? 'ديون جديدة عليه' : 'ديون جديدة عليهم'), st.sums.debt_me, CC.debt_me],
     [t('مقبوضات'), st.sums.received, CC.received],
-    [t('ديون جديدة عليك'), st.sums.debt_on, CC.debt_on],
+    [t(one ? 'ديون جديدة له' : 'ديون جديدة لهم'), st.sums.debt_on, CC.debt_on],
     [t('مدفوعات'), st.sums.paid, CC.paid],
     [t('خصومات'), st.sums.discount, CC.discount],
     ...(scope === 'all' ? [[t('مصاريف'), st.expenses, CC.expense]] : []),
@@ -208,7 +208,7 @@ export function StatsScreen() {
     };
     doc.sections.push({
       title: t('الملخص'),
-      summary: [[t('الرصيد لك أول المدة'), money(st.opening.me)], [t('الرصيد لك آخر المدة'), money(st.closing.me)], [t('الرصيد عليك أول المدة'), money(st.opening.on)], [t('الرصيد عليك آخر المدة'), money(st.closing.on)]],
+      summary: [[t(one ? 'الرصيد عليه أول المدة' : 'الرصيد عليهم أول المدة'), money(st.opening.me)], [t(one ? 'الرصيد عليه آخر المدة' : 'الرصيد عليهم آخر المدة'), money(st.closing.me)], [t(one ? 'الرصيد له أول المدة' : 'الرصيد لهم أول المدة'), money(st.opening.on)], [t(one ? 'الرصيد له آخر المدة' : 'الرصيد لهم آخر المدة'), money(st.closing.on)]],
       columns: [{ key: 'k', label: t('البند'), width: '60%', xw: 30 }, { key: 'v', label: t('المبلغ'), width: '40%', align: 'n', xw: 18 }],
       rows: [...kpis.map(([k, v]) => ({ cells: { k, v: money(v) }, raw: { v: v / 100 } })), { cells: { k: t('عدد الحركات'), v: String(st.count) } }, { cells: { k: t('الأشخاص النشطون'), v: String(st.activeN) } },
         ...(st.exch.n ? [{ cells: { k: t('صرف عملات: خرج'), v: money(st.exch.out) } }, { cells: { k: t('صرف عملات: دخل'), v: money(st.exch.in) } }] : [])],
@@ -225,7 +225,7 @@ export function StatsScreen() {
       });
     }
     if (details) {
-      const typeWord = (x) => ({ debt_me: t('دين لك'), debt_on: t('دين عليك'), received: t('استلمت'), paid: t('دفع'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
+      const typeWord = (x) => ({ debt_me: t('دين عليه'), debt_on: t('دين له'), received: t('استلمت'), paid: t('دفع'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
       for (const r of st.rows) {
         const list = [...(S.byContact.get(r.c.id) || [])].filter((x) => isActive(x) && x.currency === cur && (!st.startISO || x.occurredAt >= st.startISO) && (!st.endISO || x.occurredAt <= st.endISO));
         if (!list.length) continue;
@@ -265,8 +265,8 @@ export function StatsScreen() {
       ${st && html`
         <div class="stat-grid mt12">${kpis.map(([k, v, col]) => html`<div class="stat"><span class="sbar" style=${`background:${col}`}></span><div class="tiny muted">${k}</div><div class="bold num">${fmt(v)} <small class="muted">${sym}</small></div></div>`)}</div>
         <div class="card mt12" style="padding:10px 14px">
-          <div class="row between"><span class="small">${t('الرصيد لك')}</span><span class="small muted">${fmt(st.opening.me)} ← <b class="num" style="color:var(--me)">${fmt(st.closing.me)}</b> ${sym}</span></div>
-          <div class="row between mt8"><span class="small">${t('الرصيد عليك')}</span><span class="small muted">${fmt(st.opening.on)} ← <b class="num" style="color:var(--on)">${fmt(st.closing.on)}</b> ${sym}</span></div>
+          <div class="row between"><span class="small">${t(one ? 'الرصيد عليه' : 'الرصيد عليهم')}</span><span class="small muted">${fmt(st.opening.me)} ← <b class="num" style="color:var(--me)">${fmt(st.closing.me)}</b> ${sym}</span></div>
+          <div class="row between mt8"><span class="small">${t(one ? 'الرصيد له' : 'الرصيد لهم')}</span><span class="small muted">${fmt(st.opening.on)} ← <b class="num" style="color:var(--on)">${fmt(st.closing.on)}</b> ${sym}</span></div>
           <div class="tiny muted mt8">${t('{n} حركة', { n: st.count })} · ${t('{n} شخص', { n: st.activeN })}${st.exch.n ? ` · ${t('صرف عملات')}: ${t('خرج')} ${fmt(st.exch.out)} / ${t('دخل')} ${fmt(st.exch.in)}` : ''}</div>
         </div>
         ${!st.count && html`<div class="card mt12 muted center small">${t('لا توجد حركات في هذه الفترة')}</div>`}

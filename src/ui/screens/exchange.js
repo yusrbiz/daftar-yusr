@@ -266,15 +266,15 @@ export function RatesCard() {
 // ======================= سجل العمليات والتراجع =======================
 const KIND_TEXT = {
   'tx.create': 'إضافة حركة', 'tx.edit': 'تعديل حركة', 'tx.void': 'إلغاء حركة', 'tx.delete': 'حذف حركة', 'tx.restore': 'استرجاع حركة', 'tx.correct': 'تصحيح حركة',
-  'account.settle': 'خصم / تسوية', 'contact.create': 'إضافة شخص', 'contact.edit': 'تعديل بيانات شخص', 'contact.archive': 'أرشفة شخص', 'contact.unarchive': 'إلغاء أرشفة شخص',
+  'account.settle': 'خصم / تسوية', 'contact.create': 'إضافة شخص', 'contact.edit': 'تعديل بيانات شخص', 'contact.archive': 'أرشفة شخص', 'contact.unarchive': 'إلغاء أرشفة شخص', 'contact.delete': 'حذف شخص',
   'expense.create': 'إضافة مصروف', 'expense.void': 'إلغاء مصروف', 'expense.correct': 'تصحيح مصروف', 'category.create': 'إضافة تصنيف', 'category.edit': 'تعديل تصنيف', 'category.archive': 'أرشفة تصنيف',
   'exchange.create': 'تحويل عملة', 'exchange.delete': 'حذف قيد صرف', 'rate.set': 'تعديل سعر الصرف', 'currencies': 'تغيير العملات', 'business.edit': 'تعديل بيانات المحل',
-  'attachment.add': 'إضافة مرفق', 'attachment.unlink': 'إلغاء ربط مرفق',
+  'attachment.add': 'إضافة مرفق', 'attachment.unlink': 'إلغاء ربط مرفق', 'budget.edit': 'تعديل ميزانية المصاريف',
   'fx.opening': 'الرصيد الافتتاحي للعملات', 'member.create': 'إضافة شخص للمصاريف', 'member.edit': 'تعديل شخص في المصاريف', 'member.archive': 'أرشفة شخص في المصاريف',
   'member.settle': 'تسوية في المصاريف المشتركة', 'member.settle.void': 'إلغاء تسوية', 'import': 'استيراد من ملف',
   'cash.start': 'بدء الصندوق', 'cash.in': 'إيداع في الصندوق', 'cash.out': 'سحب من الصندوق', 'cash.adjust': 'تسوية جرد', 'cash.void': 'إلغاء عملية صندوق',
 };
-const KIND_ICON = { cash: 'wallet', fx: 'coins', member: 'people', import: 'upload', tx: 'list', account: 'scale', contact: 'user', expense: 'receipt', category: 'tag', exchange: 'exchange', rate: 'coins', currencies: 'coins', business: 'store', attachment: 'clip' };
+const KIND_ICON = { cash: 'wallet', fx: 'coins', member: 'people', import: 'upload', tx: 'list', account: 'scale', contact: 'user', expense: 'receipt', category: 'tag', exchange: 'exchange', rate: 'coins', currencies: 'coins', business: 'store', attachment: 'clip', budget: 'piggy' };
 
 function undoDetail(r) {
   const parts = [];

@@ -5,7 +5,7 @@ import { load, S, hasLock, startOpenSession, subscribe, kv, setKV, isOnboarded, 
 import { requestPersistence } from './data/db.js';
 import { applyAppearance } from './ui/theme.js';
 import { setApp, APP } from './ui/appstate.js';
-import { appInfo, onBackButton, onAppState, minimizeApp, onNotificationTap, setSecureScreen, isNative, inExternalFlow } from './platform/native.js';
+import { appInfo, onBackButton, onAppState, minimizeApp, onNotificationTap, setSecureScreen, isNative, inExternalFlow, takeLaunchAction, onLaunchAction } from './platform/native.js';
 import { navState, back, setTab, closeTopOverlay, go, openSheet, SheetHead } from './ui/nav.js';
 import { logout, security, purgeTrash, maintainTxCache } from './data/store.js';
 import { runDailyIfDue, setBackupAppVersion } from './data/backup.js';
@@ -15,6 +15,9 @@ import { cleanTemp } from './platform/files.js';
 import { CHANGELOG } from './ui/changelog.js';
 import { t, loadLang } from './ui/i18n.js';
 import { dayKey } from './core/util.js';
+import { runRecurringNow } from './ui/screens/recurring.js';
+import { openQuickEntry } from './ui/screens/quick.js';
+import { initWidget } from './ui/widget.js';
 
 function fatal(e) {
   const el = document.getElementById('app');
@@ -29,6 +32,18 @@ document.addEventListener('keydown', (e) => {
   if (['text', 'tel', 'search', 'number', 'email', 'url', ''].includes(el.type || '')) el.blur();
 });
 
+// زر «تسجيل» في أداة الشاشة الرئيسية يفتح التطبيق على «سجّل بجملة» (بعد فتح القفل إن وُجد)
+let wantQuick = false;
+function runQuick() {
+  if (!wantQuick || !S.session || !isOnboarded()) return;
+  wantQuick = false;
+  if (!navState.overlays.length) openQuickEntry();
+}
+async function checkLaunch() {
+  if ((await takeLaunchAction()) === 'quick') wantQuick = true;
+  runQuick();
+}
+
 let postDone = false;
 async function afterUnlock() {
   if (postDone || !S.session || !isOnboarded()) return;
@@ -39,6 +54,7 @@ async function afterUnlock() {
       if (r) setApp({ backup: { error: r.status === 'failed' ? r.error : null } });
     } catch (e) { console.warn('backup', e); }
     rescheduleReminders();
+    runRecurringNow();
     cleanTemp().catch(() => {});
     purgeTrash().catch(() => {});
     setTimeout(() => maintainTxCache().catch((e) => console.warn('txcache', e)), 4000);
@@ -90,7 +106,7 @@ async function boot() {
   let dailyTimer = null;
   subscribe(() => {
     if (!S.session && !hasLock() && isOnboarded()) startOpenSession();
-    if (S.session) { afterUnlock(); rescheduleReminders(); } else postDone = false;
+    if (S.session) { afterUnlock(); rescheduleReminders(); runQuick(); } else postDone = false;
     // نسخة يومية آلية بعد أول عملية في اليوم
     const bs = kv('backupState') || {};
     if (S.session && bs.lastDailyDay !== dayKey()) {
@@ -119,11 +135,17 @@ async function boot() {
     if (S.session) {
       runDailyIfDue().then((r) => r && setApp({ backup: { error: r.status === 'failed' ? r.error : null } })).catch(() => {});
       rescheduleReminders();
+      runRecurringNow();
       setTimeout(() => autoCheckUpdates().catch(() => {}), 1500);
     }
+    checkLaunch();
   });
 
-  onNotificationTap((extra) => { if (extra?.txId && S.txs.has(extra.txId)) go('tx', { id: extra.txId }); else if (extra?.route === 'backup') go('backup'); });
+  onNotificationTap((extra) => { if (extra?.txId && S.txs.has(extra.txId)) go('tx', { id: extra.txId }); else if (extra?.route === 'backup') go('backup'); else if (extra?.route === 'recurring') go('recurring'); });
+
+  initWidget();
+  onLaunchAction(checkLaunch);
+  checkLaunch();
 }
 
 boot();

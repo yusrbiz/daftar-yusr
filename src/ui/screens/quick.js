@@ -2,14 +2,15 @@
 import { html, useState, useEffect, useMemo, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
-import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs, analysis } from '../../data/store.js';
+import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs, analysis, creditState } from '../../data/store.js';
 import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
 import { termDue } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
 import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
-import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon } from './forms.js';
+import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon, confirmLimit } from './forms.js';
+import { speechAvailable, speechListen } from '../../platform/native.js';
 
 function exampleName() {
   const last = recentTxs(1)[0];
@@ -17,7 +18,7 @@ function exampleName() {
   return c ? c.name.split(' ')[0] : t('أحمد');
 }
 
-function QuickEntry({ close, text: text0 = '' }) {
+function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
   const formId = useMemo(() => uid(), []);
   const created = useRef(null);
   const ref = useRef();
@@ -25,7 +26,23 @@ function QuickEntry({ close, text: text0 = '' }) {
   const [ov, setOv] = useState({});
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
-  useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
+  const [mic, setMic] = useState(false);
+  const [listening, setListening] = useState(false);
+  const textRef = useRef(text0);
+  // الإدخال الصوتي: يُفتح الاستماع، ثم يُضاف ما قيل إلى الجملة فتُفهم مثل المكتوبة تمامًا
+  const listen = async () => {
+    if (listening) return;
+    setListening(true); setErr('');
+    try {
+      const said = (await speechListen({ lang: lang() === 'ar' ? 'ar-SA' : 'en-US', prompt: t('قل الجملة: النوع والمبلغ والاسم') })).trim();
+      if (said) { const cur = textRef.current.trim(); setText(cur ? `${cur} ${said}` : said); setOv({}); }
+    } catch (e) { setErr(t(e?.message || 'تعذر تشغيل الإدخال الصوتي على هذا الجهاز')); }
+    setListening(false);
+  };
+  useEffect(() => {
+    speechAvailable().then((ok) => { setMic(ok); if (ok && listen0) listen(); });
+    if (!listen0) setTimeout(() => ref.current && ref.current.focus(), 250);
+  }, []);
 
   const ctx = useMemo(() => ({ contacts: [...S.contacts.values()].filter((c) => !c.archived), categories: categoriesList(), currencies: activeCurrencies() }), []);
   const p = useMemo(() => parseSentence(text, ctx), [text]);
@@ -46,7 +63,7 @@ function QuickEntry({ close, text: text0 = '' }) {
   const contact = contactId ? S.contacts.get(contactId) : null;
   const newName = !picked && !contact ? p.newName : '';
   const newKind = ov.newKind || p.newKind || 'customer';
-  // زرّا «+ قبض» و«− صرف»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
+  // زرّا «+ دين» و«− سداد»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
   const flowPick = ov.flow || null;
   const type = kind !== 'tx' ? null : flowPick ? (p.type && flowOf(p.type) === flowPick && !ov.contactId ? p.type : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : p.type;
   const candidates = !picked && !contact ? p.candidates.map((id) => S.contacts.get(id)).filter(Boolean) : [];
@@ -73,6 +90,7 @@ function QuickEntry({ close, text: text0 = '' }) {
     if (kind && !allowed) missing.push(t('لا تملك صلاحية تسجيل هذا النوع.'));
   }
 
+  textRef.current = text;
   const onText = (v) => { setText(v); setOv({}); setErr(''); };
   const setType = (v) => setOv({ ...ov, kind: v === 'expense' ? 'expense' : 'tx', flow: v === 'expense' ? null : v });
   const choose = async () => { const id = await pickContact(); if (id) setOv({ ...ov, contactId: id }); };
@@ -91,7 +109,7 @@ function QuickEntry({ close, text: text0 = '' }) {
       if (kind === 'expense') {
         const e = await addExpense({ id: formId, amount, currency, categoryId, note: p.note, occurredAt: occurredAt || undefined });
         setKV('lastExpenseCat', categoryId);
-        toast(t('تم حفظ المصروف · رقم {ref}', { ref: e.ref }));
+        import('./budget.js').then((m) => m.toastExpenseSaved(e, t('تم حفظ المصروف · رقم {ref}', { ref: e.ref })));
       } else {
         let cid = contact?.id;
         if (!cid) {
@@ -100,6 +118,10 @@ function QuickEntry({ close, text: text0 = '' }) {
         }
         const c = S.contacts.get(cid);
         const isDebt = type === 'debt_me' || type === 'debt_on';
+        if (type === 'debt_me' && c?.creditLimit && c.creditLimit.currency === currency) {
+          const cs = creditState(c, analysis(cid).bal, amount);
+          if (cs.over > 0 && !(await confirmLimit(c, cs))) { setSaving(false); return; }
+        }
         const due = isDebt ? termDue(c?.payTerm || null, dayKey(occurredAt ? new Date(occurredAt) : new Date())) : null;
         const tx = await addTx({ id: formId, contactId: cid, type, currency, amount, note: p.note, occurredAt: occurredAt || undefined, dueDate: due || null });
         if (type === 'received' || type === 'paid') {
@@ -123,9 +145,12 @@ function QuickEntry({ close, text: text0 = '' }) {
   return html`
     <${SheetHead} title=${t('سجّل بجملة')} close=${() => close()} />
     <div class="sh-body">
-      <textarea ref=${ref} class="textarea qinput" rows="2" placeholder=${t('مثال: دفعة 50 من {name}', { name: name0 })} value=${text}
-        onInput=${(e) => onText(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } }}></textarea>
-      <div class="hint mt8">${t('اكتب كما تتكلم: النوع والمبلغ والاسم. يمكنك الكتابة بالصوت من ميكروفون لوحة المفاتيح.')}</div>
+      <div class="qwrap">
+        <textarea ref=${ref} class=${`textarea qinput ${mic ? 'withmic' : ''}`} rows="2" placeholder=${t('مثال: دفعة 50 من {name}', { name: name0 })} value=${text}
+          onInput=${(e) => onText(e.target.value)} onKeyDown=${(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); } }}></textarea>
+        ${mic && html`<button class=${`qmic ${listening ? 'on' : ''}`} aria-label=${t('تسجيل بالصوت')} onClick=${listen}><${Icon} name="mic" size=${22} /></button>`}
+      </div>
+      <div class="hint mt8">${mic ? t('اكتب كما تتكلم، أو اضغط الميكروفون وقل الجملة: النوع والمبلغ والاسم.') : t('اكتب كما تتكلم: النوع والمبلغ والاسم. يمكنك الكتابة بالصوت من ميكروفون لوحة المفاتيح.')}</div>
       ${lang() !== 'ar' && lang() !== 'en' && html`<div class="hint">${t('يفهم التسجيل بجملة العربية والإنجليزية حاليًا.')}</div>`}
 
       ${!showCard && html`<div class="flabel mt16 mb8">${t('جرّب مثالًا')}</div>
@@ -180,16 +205,21 @@ function QuickEntry({ close, text: text0 = '' }) {
     </div>`;
 }
 
-export function openQuickEntry(text = '') {
-  return openSheet(QuickEntry, { text }, { full: true });
+export function openQuickEntry(text = '', listen = false) {
+  return openSheet(QuickEntry, { text, listen }, { full: true });
 }
 
 /** شريط الرئيسية */
 export function QuickBar() {
+  const [mic, setMic] = useState(false);
+  useEffect(() => { speechAvailable().then(setMic); }, []);
   if (!can('tx.create') && !(can('expense.view') && can('expense.create'))) return null;
-  return html`<button class="quickbar mt12" onClick=${() => openQuickEntry()}>
-    <span class="qb-ico"><${Icon} name="sparkles" size=${18} /></span>
-    <span class="grow"><b>${t('سجّل بجملة')}</b><span class="tiny muted" style="display:block">${t('مثال: دفعة 50 من {name}', { name: exampleName() })}</span></span>
-    <${Icon} name="chevL" size=${18} />
-  </button>`;
+  return html`<div class="quickbar mt12">
+    <button class="qb-main" onClick=${() => openQuickEntry()}>
+      <span class="qb-ico"><${Icon} name="sparkles" size=${18} /></span>
+      <span class="grow"><b>${t('سجّل بجملة')}</b><span class="tiny muted" style="display:block">${t('مثال: دفعة 50 من {name}', { name: exampleName() })}</span></span>
+      ${!mic && html`<${Icon} name="chevL" size=${18} />`}
+    </button>
+    ${mic && html`<button class="qb-mic" aria-label=${t('تسجيل بالصوت')} onClick=${() => openQuickEntry('', true)}><${Icon} name="mic" size=${20} /></button>`}
+  </div>`;
 }

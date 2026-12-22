@@ -22,6 +22,8 @@ import { StatsScreen } from './screens/stats.js';
 import { ExchangeScreen } from './screens/exchange.js';
 import { MembersScreen, MemberScreen } from './screens/split.js';
 import { ImportScreen } from './screens/import.js';
+import { BudgetScreen } from './screens/budget.js';
+import { RecurringScreen } from './screens/recurring.js';
 
 // تبويبا العملاء والموردين يعرضان قائمة الأشخاص نفسها، كلٌّ بجهته
 const CustomersTab = () => html`<${PeopleScreen} side="customers" />`;
@@ -30,7 +32,7 @@ const TABS = { home: HomeScreen, customers: CustomersTab, suppliers: SuppliersTa
 const ROUTES = {
   person: PersonScreen, tx: TxScreen, trash: (p) => html`<${LogScreen} tab="trash" />`, log: LogScreen, search: SearchScreen, statement: StatementScreen, expense: ExpenseScreen, people: (p) => html`<${PeopleScreen} ...${p} pushed=${true} />`,
   expenses: (p) => html`<${ExpensesScreen} ...${p} pushed=${true} />`,
-  cashbox: CashboxScreen,
+  cashbox: CashboxScreen, budget: BudgetScreen, recurring: RecurringScreen,
   reports: ReportsScreen, report: ReportScreen, backup: BackupScreen, settings: SettingsScreen, shop: ShopScreen, currencies: CurrenciesScreen,
   language: LanguageScreen, appearance: AppearanceScreen, security: SecurityScreen, reminders: RemindersScreen,
   watemplates: WaTemplatesScreen, stats: StatsScreen, exchange: ExchangeScreen, members: MembersScreen, member: MemberScreen, import: ImportScreen, undo: (p) => html`<${LogScreen} tab="ops" />`, categories: CategoriesScreen, audit: (p) => html`<${LogScreen} tab="audit" />`, about: AboutScreen, contact: ContactScreen, privacy: PrivacyScreen,

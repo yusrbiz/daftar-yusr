@@ -1,7 +1,7 @@
 import { html, useState, useMemo } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, contactsList, can, isOwner, analysis, txsOf, archiveContact, closuresOf, lastClosureOf, business, settings, attachmentsOf } from '../../data/store.js';
+import { S, contactsList, can, isOwner, analysis, txsOf, archiveContact, deleteContact, creditState, closuresOf, lastClosureOf, business, settings, attachmentsOf } from '../../data/store.js';
 import { useStore, Header, Chips, Empty, Bal, Avatar, KIND_LABEL, useProgressive, curName, curShort, curColor, curList, Money, balWords } from '../components.js';
 import { ContactRow, TxRow, dueLabel, SectionTitle, daysText } from './common.js';
 import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
@@ -119,6 +119,7 @@ export function PersonScreen({ id }) {
     const v = await actionSheet(c.name, [
       owner && { value: 'edit', label: t('تعديل البيانات'), icon: 'edit' },
       owner && { value: 'archive', label: c.archived ? t('إلغاء الأرشفة') : t('أرشفة'), sub: c.archived ? '' : t('متاح فقط إذا كان الرصيد صفرًا'), icon: 'archive' },
+      owner && { value: 'delete', label: t('حذف نهائي'), sub: t('متاح فقط إذا لم تُسجَّل عليه أي حركة'), icon: 'trash', danger: true },
     ]);
     try {
       if (v === 'edit') await openContactForm({ contact: c });
@@ -126,6 +127,12 @@ export function PersonScreen({ id }) {
         if (!c.archived && !(await confirmDialog({ title: t('أرشفة {name}؟', { name: c.name }), message: t('يختفي من القائمة الرئيسية وتبقى كل بياناته في الأرشيف والتقارير.'), ok: t('أرشفة') }))) return;
         await archiveContact(id, !c.archived);
         toast(c.archived ? t('أُعيد إلى القائمة') : t('تمت الأرشفة'));
+      }
+      if (v === 'delete') {
+        if (!(await confirmDialog({ title: t('حذف {name} نهائيًا؟', { name: c.name }), message: t('يُحذف الاسم من الدفتر. يمكنك التراجع من «السجل» ضمن آخر 50 عملية.'), ok: t('حذف'), danger: true }))) return;
+        await deleteContact(id);
+        back();
+        toast(t('حُذف {name}', { name: c.name }));
       }
     } catch (e) { toastError(e); }
   };
@@ -158,7 +165,8 @@ export function PersonScreen({ id }) {
   const summaryLine = [lateParts.length ? `${t('متأخر')} ${lateParts.join(' + ')}` : '', nextText].filter(Boolean).join(' · ');
   const newFlow = (f) => openNewTx({ contactId: id, type: typeForFlow(f, c, a.bal) });
   const cnt = { open: a.open.length, late: a.open.filter((o) => o.overdue).length, paid: paidIds.size };
-  const hasInfo = c.phone || c.phone2 || c.location || c.payTerm || (c.note && owner);
+  const hasInfo = c.phone || c.phone2 || c.location || c.payTerm || c.creditLimit || (c.note && owner);
+  const cs = creditState(c, a.bal);
 
   const rowExtra = (tx) => {
     const o = openMap.get(tx.id);
@@ -186,6 +194,10 @@ export function PersonScreen({ id }) {
           <${Bal} cents=${a.bal[x]} currency=${x} size=${fitFont(1.45, fmt(Math.abs(a.bal[x])).length + curShort(x).length + 1, '100vw - 72px')} />
         </div>`)}
         ${summaryLine && html`<div class=${`sumline mt12 ${lateParts.length ? 'late' : ''}`}><${Icon} name=${lateParts.length ? 'clock' : 'calendar'} size=${16} /><span class="grow">${summaryLine}</span>${dueSummary.length > 0 && html`<${Icon} name=${expanded ? 'chevD' : 'chevL'} size=${16} />`}</div>`}
+        ${cs && html`<div class=${`limitbar mt12 ${cs.over ? 'over' : cs.pct >= 80 ? 'near' : ''}`}>
+          <div class="row between small wrap gap6"><span>${t('سقف الدين')}: <b class="num">${fmt(cs.limit)}</b> ${curShort(cs.currency)}</span><b>${cs.over ? t('تجاوز السقف بـ {x}', { x: `${fmt(cs.over)} ${curShort(cs.currency)}` }) : t('المستخدَم {p}%', { p: cs.pct })}</b></div>
+          <div class="progress mt4"><div style=${`width:${Math.min(100, cs.pct)}%`}></div></div>
+        </div>`}
         ${expanded && dueSummary.map((d) => html`<div class="mt12" style="border-top:1px solid var(--line);padding-top:10px">
           <div class="row between"><span class="small">${d.dir === 'me' ? t('إجمالي المستحق عليه') : t('إجمالي المستحق له')}</span><b><${Money} cents=${d.total} currency=${d.cur} /></b></div>
           ${d.next && html`<div class="row between mt8"><span class="small">${t('أقرب موعد سداد')}</span><span class="row gap6"><b class="num small"><${Money} cents=${d.next.dueAmount} currency=${d.cur} /></b><span class=${`badge ${d.next.overdue ? 'warn' : 'info'}`}>${dueLabel(d.next)}</span></span></div>`}
@@ -211,6 +223,7 @@ export function PersonScreen({ id }) {
         ${c.phone && html`<div class="kv"><span class="k">${t('الجوال')}</span><button class="v num link" onClick=${() => callPhone(c.phone)}>${c.phone}</button></div>`}
         ${c.phone2 && html`<div class="kv"><span class="k">${t('الرقم الثاني')}</span><button class="v num link" onClick=${() => callPhone(c.phone2)}>${c.phone2}</button></div>`}
         ${c.payTerm && html`<div class="kv"><span class="k">${t('مدة السداد')}</span><span class="v">${termText(c.payTerm)}</span></div>`}
+        ${c.creditLimit && html`<div class="kv"><span class="k">${t('سقف الدين')}</span><span class="v num">${fmt(c.creditLimit.amount)} ${curShort(c.creditLimit.currency)}</span></div>`}
         ${c.location && html`<div class="kv"><span class="k">${t('العنوان')}</span><span class="v row gap6" style="align-items:center"><span class="wrapname small">${c.location.address || `${c.location.lat.toFixed(5)}, ${c.location.lng.toFixed(5)}`}</span>
           <button class="iconbtn" aria-label=${t('فتح في الخرائط')} onClick=${() => openInMaps(c.location, c.name)}><${Icon} name="mapPin" size=${18} /></button>
           <button class="iconbtn" aria-label=${t('الاتجاهات')} onClick=${() => openDirections(c.location)}><${Icon} name="navigate" size=${18} /></button></span></div>`}

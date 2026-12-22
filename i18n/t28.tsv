@@ -1,0 +1,116 @@
+1675	Payment	ادائیگی	Ödeme	Zahlung
+1676	New debts they owe	ان پر نئے قرضے	Yeni alacaklarınız	Neue Forderungen
+1677	New debts owed to them	ان کے نئے قرضے	Yeni borçlarınız	Neue Schulden von dir
+1678	Balance they owe	ان پر بیلنس	Alacak bakiyesi	Ihr Guthaben
+1679	Balance owed to them	ان کا بیلنس	Borç bakiyesi	Ihre Schulden
+1680	They owe at start	شروع میں ان پر بیلنس	Dönem başı alacak	Ihr Guthaben am Anfang
+1681	They owe at end	آخر میں ان پر بیلنس	Dönem sonu alacak	Ihr Guthaben am Ende
+1682	Owed to them at start	شروع میں ان کا بیلنس	Dönem başı borç	Ihre Schulden am Anfang
+1683	Owed to them at end	آخر میں ان کا بیلنس	Dönem sonu borç	Ihre Schulden am Ende
+1684	Recurring entry reminder	بار بار ہونے والے اندراج کی یاد دہانی	Yinelenen kayıt hatırlatması	Erinnerung an wiederkehrende Buchung
+1685	Due now: {name}	وقت ہو گیا: {name}	Zamanı geldi: {name}	Jetzt fällig: {name}
+1686	You have a recurring entry due today	آج آپ کا ایک بار بار ہونے والا اندراج واجب ہے	Bugün vadesi gelen yinelenen bir kaydınız var	Heute ist eine wiederkehrende Buchung fällig
+1687	Tap to record it	درج کرنے کے لیے دبائیں	Kaydetmek için dokunun	Zum Buchen tippen
+1688	Set a monthly expense budget	اخراجات کا ماہانہ بجٹ مقرر کریں	Aylık gider bütçesi belirle	Monatliches Ausgabenbudget festlegen
+1689	Over budget by {x}	بجٹ سے {x} زیادہ	Bütçe {x} aşıldı	Budget um {x} überschritten
+1690	{x} left · {p}%	باقی {x} · {p}%	Kalan {x} · %{p}	Übrig {x} · {p} %
+1691	This month's budget	اس ماہ کا بجٹ	Bu ayın bütçesi	Monatsbudget
+1692	All expenses	تمام اخراجات	Tüm giderler	Alle Ausgaben
+1693	You went over the “{cat}” budget this month: {spent} of {budget}	اس ماہ «{cat}» کا بجٹ تجاوز ہو گیا: {budget} میں سے {spent}	Bu ay «{cat}» bütçesi aşıldı: {budget} içinden {spent}	Budget „{cat}“ in diesem Monat überschritten: {spent} von {budget}
+1694	You are close to the “{cat}” budget: {spent} of {budget} ({pct}%)	آپ «{cat}» کے بجٹ کے قریب ہیں: {budget} میں سے {spent} ({pct}%)	«{cat}» bütçesine yaklaştınız: {budget} içinden {spent} (%{pct})	Budget „{cat}“ fast erreicht: {spent} von {budget} ({pct} %)
+1695	You went over this month's expense budget: {spent} of {budget}	اس ماہ اخراجات کا بجٹ تجاوز ہو گیا: {budget} میں سے {spent}	Bu ay gider bütçesi aşıldı: {budget} içinden {spent}	Ausgabenbudget in diesem Monat überschritten: {spent} von {budget}
+1696	You are close to the expense budget: {spent} of {budget} ({pct}%)	آپ اخراجات کے بجٹ کے قریب ہیں: {budget} میں سے {spent} ({pct}%)	Gider bütçesine yaklaştınız: {budget} içinden {spent} (%{pct})	Ausgabenbudget fast erreicht: {spent} von {budget} ({pct} %)
+1697	Expense budget	اخراجات کا بجٹ	Gider bütçesi	Ausgabenbudget
+1698	Enter amounts greater than zero, or leave the box empty	رقم صفر سے زیادہ لکھیں، یا خانہ خالی چھوڑ دیں	Sıfırdan büyük tutarlar girin veya kutuyu boş bırakın	Beträge größer als null eingeben oder das Feld leer lassen
+1699	Budget saved	بجٹ محفوظ ہو گیا	Bütçe kaydedildi	Budget gespeichert
+1700	Remove the budget?	بجٹ ختم کریں؟	Bütçe kaldırılsın mı?	Budget entfernen?
+1701	Only the budget amounts are removed. Recorded expenses are not affected.	صرف بجٹ کی رقمیں حذف ہوں گی، درج شدہ اخراجات متاثر نہیں ہوں گے۔	Yalnızca bütçe tutarları silinir, kayıtlı giderler etkilenmez.	Nur die Budgetbeträge werden gelöscht, erfasste Ausgaben bleiben unverändert.
+1702	Remove budget	بجٹ ختم کریں	Bütçeyi kaldır	Budget entfernen
+1703	Budget removed	بجٹ ختم کر دیا گیا	Bütçe kaldırıldı	Budget entfernt
+1704	Set a monthly amount for the categories you want to watch. Progress shows on the Expenses page, and the app alerts you at {p}% and when you go over.	جن زمروں پر نظر رکھنا چاہتے ہیں ان کے لیے ماہانہ رقم مقرر کریں۔ پیش رفت اخراجات کے صفحے پر نظر آتی ہے، اور ایپ {p}% پر اور حد سے بڑھنے پر خبردار کرتی ہے۔	İzlemek istediğiniz kategoriler için aylık tutar belirleyin. İlerleme Giderler sayfasında görünür; uygulama %{p} olduğunda ve aşıldığında sizi uyarır.	Lege für die Kategorien, die du im Blick behalten willst, einen Monatsbetrag fest. Der Fortschritt erscheint auf der Ausgabenseite, und die App warnt dich bei {p} % und bei Überschreitung.
+1705	The budget counts only expenses recorded in this currency.	بجٹ میں صرف اسی کرنسی کے اخراجات شمار ہوتے ہیں۔	Bütçe yalnızca bu para birimiyle kaydedilen giderleri sayar.	Das Budget zählt nur Ausgaben in dieser Währung.
+1706	Monthly total (optional)	ماہانہ کل (اختیاری)	Aylık toplam (isteğe bağlı)	Monatssumme (optional)
+1707	A cap for all expenses together	تمام اخراجات کی مجموعی حد	Tüm giderler için üst sınır	Obergrenze für alle Ausgaben zusammen
+1708	Per category	ہر زمرے کے لیے	Kategori başına	Pro Kategorie
+1709	Categories total	زمروں کا مجموعہ	Kategoriler toplamı	Summe der Kategorien
+1710	Expense budget changed	اخراجات کے بجٹ میں ترمیم	Gider bütçesi düzenlendi	Ausgabenbudget geändert
+1711	Set — alerts at 80% and when exceeded	مقرر ہے — 80% پر اور تجاوز پر تنبیہ	Belirlendi — %80'de ve aşıldığında uyarı	Festgelegt — Warnung bei 80 % und bei Überschreitung
+1712	Not set	مقرر نہیں	Belirlenmedi	Nicht festgelegt
+1713	Over limit	حد سے زیادہ	Limit aşıldı	Limit überschritten
+1714	Credit limit exceeded	ادھار کی حد سے تجاوز	Borç limiti aşılıyor	Kreditlimit überschritten
+1715	{name} will owe {total}, and their limit is {limit}. Continue?	{name} کا ادھار {total} ہو جائے گا جبکہ حد {limit} ہے۔ جاری رکھیں؟	{name} borcu {total} olacak; limiti {limit}. Devam edilsin mi?	{name} schuldet dann {total}, das Limit ist {limit}. Fortfahren?
+1716	Enter a credit limit greater than zero, or leave it empty	ادھار کی حد صفر سے زیادہ لکھیں یا خالی چھوڑ دیں	Sıfırdan büyük bir borç limiti girin veya boş bırakın	Kreditlimit größer als null eingeben oder leer lassen
+1717	Enter a credit limit greater than zero	ادھار کی حد صفر سے زیادہ لکھیں	Sıfırdan büyük bir borç limiti girin	Kreditlimit größer als null eingeben
+1718	Credit limit (optional)	ادھار کی حد (اختیاری)	Borç limiti (isteğe bağlı)	Kreditlimit (optional)
+1719	The app warns you before recording a debt above this amount	اس رقم سے زیادہ ادھار درج کرنے سے پہلے ایپ خبردار کرے گی	Bu tutarı aşan bir borç kaydedilmeden önce uygulama sizi uyarır	Die App warnt dich, bevor eine Schuld über diesem Betrag gebucht wird
+1720	Credit limit	ادھار کی حد	Borç limiti	Kreditlimit
+1721	Over the limit by {x}	حد سے {x} زیادہ	Limit {x} aşıldı	Limit um {x} überschritten
+1722	{p}% used	{p}% استعمال شدہ	%{p} kullanıldı	{p} % genutzt
+1723	Recurring entries	بار بار ہونے والے اندراجات	Yinelenen kayıtlar	Wiederkehrende Buchungen
+1724	Rent, salary, monthly installment — automatic or with a reminder	کرایہ، تنخواہ، ماہانہ قسط — خودکار یا یاد دہانی کے ساتھ	Kira, maaş, aylık taksit — otomatik veya hatırlatmalı	Miete, Gehalt, Monatsrate — automatisch oder mit Erinnerung
+1725	Long-press an empty spot on your home screen, then choose “Widgets”	ہوم اسکرین کی خالی جگہ پر دیر تک دبائیں، پھر «ویجٹس» منتخب کریں	Ana ekranda boş bir yere uzun basın, ardından «Widget'lar»ı seçin	Halte eine freie Stelle auf dem Startbildschirm gedrückt und wähle „Widgets“
+1726	Home screen widget	ہوم اسکرین ویجٹ	Ana ekran widget'ı	Startbildschirm-Widget
+1727	Shows what they owe and what is owed to them on your home screen, with a quick-entry button	ہوم اسکرین پر دکھاتا ہے کہ ان پر کتنا ہے اور ان کا کتنا ہے، ساتھ فوری اندراج کا بٹن	Ana ekranda borçluların ve alacaklıların toplamını gösterir; hızlı kayıt düğmesi içerir	Zeigt auf dem Startbildschirm, was sie schulden und was ihnen geschuldet wird, mit Schnellerfassung
+1728	Show amounts in the widget	ویجٹ میں رقمیں دکھائیں	Tutarları widget'ta göster	Beträge im Widget anzeigen
+1729	Turn off if you don't want anyone holding your phone to see them	اگر نہیں چاہتے کہ فون پکڑنے والا انہیں دیکھے تو بند کر دیں	Telefonunuzu eline alan birinin görmesini istemiyorsanız kapatın	Ausschalten, wenn niemand mit deinem Handy sie sehen soll
+1730	Add the widget to the home screen	ویجٹ ہوم اسکرین پر شامل کریں	Widget'ı ana ekrana ekle	Widget zum Startbildschirm hinzufügen
+1731	To add it: long-press an empty spot on your home screen, tap “Widgets”, then choose the debt book.	شامل کرنے کے لیے: ہوم اسکرین کی خالی جگہ پر دیر تک دبائیں، پھر «ویجٹس»، پھر ادھار کھاتہ منتخب کریں۔	Eklemek için: ana ekranda boş bir yere uzun basın, «Widget'lar»a dokunun, ardından borç defterini seçin.	Zum Hinzufügen: freie Stelle auf dem Startbildschirm gedrückt halten, „Widgets“ antippen und das Schuldenbuch wählen.
+1732	Only available if no entry was ever recorded for them	صرف تب دستیاب ہے جب ان کا کوئی اندراج درج نہ ہوا ہو	Yalnızca hiç kayıt girilmemişse kullanılabilir	Nur möglich, wenn nie eine Buchung erfasst wurde
+1733	Delete {name} permanently?	{name} کو مستقل حذف کریں؟	{name} kalıcı olarak silinsin mi?	{name} endgültig löschen?
+1734	The name is removed from the book. You can undo it from “Log” within the last 50 operations.	نام کھاتے سے حذف ہو جائے گا۔ آخری 50 کارروائیوں کے اندر «لاگ» سے واپس لا سکتے ہیں۔	Ad defterden silinir. Son 50 işlem içinde «Kayıt»tan geri alabilirsiniz.	Der Name wird aus dem Buch gelöscht. Im „Protokoll“ kannst du es innerhalb der letzten 50 Vorgänge rückgängig machen.
+1735	{name} deleted	{name} حذف ہو گیا	{name} silindi	{name} gelöscht
+1736	You can't delete a person who has entries, even voided ones or ones in the trash. You can archive them instead.	جس شخص کے اندراجات ہوں اسے حذف نہیں کیا جا سکتا، چاہے وہ منسوخ ہوں یا ردی میں ہوں۔ اس کے بجائے آرکائیو کر سکتے ہیں۔	Kaydı olan bir kişi silinemez; iptal edilmiş veya çöp kutusundaki kayıtlar dahil. Bunun yerine arşivleyebilirsiniz.	Eine Person mit Buchungen kann nicht gelöscht werden, auch nicht mit stornierten oder im Papierkorb liegenden. Du kannst sie stattdessen archivieren.
+1737	Delete person	شخص حذف کرنا	Kişi silme	Person löschen
+1738	Say the sentence: type, amount and name	جملہ بولیں: قسم، رقم اور نام	Cümleyi söyleyin: tür, tutar ve ad	Sag den Satz: Art, Betrag und Name
+1739	Voice entry	آواز سے اندراج	Sesle kayıt	Spracheingabe
+1740	Type the way you speak, or tap the microphone and say it: type, amount and name.	جیسے بولتے ہیں ویسے لکھیں، یا مائیکروفون دبا کر جملہ بولیں: قسم، رقم اور نام۔	Konuştuğunuz gibi yazın ya da mikrofona dokunup cümleyi söyleyin: tür, tutar ve ad.	Schreib, wie du sprichst, oder tippe auf das Mikrofon und sag den Satz: Art, Betrag und Name.
+1741	Voice input isn't available on this device	اس آلے پر آواز سے اندراج دستیاب نہیں	Sesle giriş bu cihazda kullanılamıyor	Spracheingabe ist auf diesem Gerät nicht verfügbar
+1742	Recurring entry	بار بار ہونے والا اندراج	Yinelenen kayıt	Wiederkehrende Buchung
+1743	Recorded automatically: {x}	خودکار درج ہوا: {x}	Otomatik kaydedildi: {x}	Automatisch gebucht: {x}
+1744	{n} recurring entries recorded automatically	{n} بار بار ہونے والے اندراجات خودکار درج ہوئے	{n} yinelenen kayıt otomatik kaydedildi	{n} wiederkehrende Buchungen automatisch gebucht
+1745	This date was skipped	یہ تاریخ چھوڑ دی گئی	Bu tarih atlandı	Dieser Termin wurde übersprungen
+1746	Recorded: {x}	درج ہوا: {x}	Kaydedildi: {x}	Gebucht: {x}
+1747	Recurring entries due now	وہ بار بار ہونے والے اندراجات جن کا وقت ہو گیا	Zamanı gelen yinelenen kayıtlar	Fällige wiederkehrende Buchungen
+1748	more dates after it: {n}	اس کے بعد مزید تاریخیں: {n}	sonrasında başka tarihler: {n}	weitere Termine danach: {n}
+1749	Record	درج کریں	Kaydet	Buchen
+1750	Choose the first date	پہلی تاریخ منتخب کریں	İlk tarihi seçin	Ersten Termin wählen
+1751	Choose how often it repeats	تکرار منتخب کریں	Tekrar sıklığını seçin	Wiederholung wählen
+1752	Delete this recurring entry?	یہ بار بار ہونے والا اندراج حذف کریں؟	Bu yinelenen kayıt silinsin mi?	Diese wiederkehrende Buchung löschen?
+1753	Entries already recorded from it stay as they are.	اس سے پہلے درج شدہ اندراجات ویسے ہی رہیں گے۔	Daha önce bundan kaydedilenler olduğu gibi kalır.	Bereits daraus erstellte Buchungen bleiben unverändert.
+1754	Deleted	حذف ہو گیا	Silindi	Gelöscht
+1755	Edit recurring entry	بار بار ہونے والے اندراج میں ترمیم	Yinelenen kaydı düzenle	Wiederkehrende Buchung bearbeiten
+1756	Delete recurring entry	بار بار ہونے والا اندراج حذف کرنا	Yinelenen kayıt silme	Wiederkehrende Buchung löschen
+1757	New recurring entry	نیا بار بار ہونے والا اندراج	Yeni yinelenen kayıt	Neue wiederkehrende Buchung
+1758	Customer or supplier	گاہک یا سپلائر	Müşteri veya tedarikçi	Kunde oder Lieferant
+1759	Short name (optional)	مختصر نام (اختیاری)	Kısa ad (isteğe bağlı)	Kurzname (optional)
+1760	e.g. Shop rent	مثال: دکان کا کرایہ	Örnek: Dükkân kirası	z. B. Ladenmiete
+1761	Repeat	تکرار	Tekrar	Wiederholung
+1762	First date	پہلی تاریخ	İlk tarih	Erster Termin
+1763	This date has passed: its entry is recorded right after saving, dated that day.	یہ تاریخ گزر چکی ہے: محفوظ کرتے ہی اس کا اندراج اسی تاریخ کے ساتھ درج ہو جائے گا۔	Bu tarih geçti: kaydı, kaydeder kaydetmez o tarihle oluşturulur.	Dieser Termin ist vorbei: Die Buchung wird direkt nach dem Speichern mit diesem Datum erstellt.
+1764	This date has passed: it appears under due entries right after saving.	یہ تاریخ گزر چکی ہے: محفوظ کرتے ہی یہ واجب اندراجات میں نظر آئے گا۔	Bu tarih geçti: kaydeder kaydetmez zamanı gelenler arasında görünür.	Dieser Termin ist vorbei: Er erscheint direkt nach dem Speichern unter den fälligen Buchungen.
+1765	How to record	درج کرنے کا طریقہ	Kayıt yöntemi	Art der Buchung
+1766	The entry is recorded automatically, dated its due date, when you open the app.	ایپ کھولنے پر اندراج اپنی مقررہ تاریخ کے ساتھ خودکار درج ہو جاتا ہے۔	Kayıt, uygulamayı açtığınızda vade tarihiyle otomatik oluşturulur.	Die Buchung wird beim Öffnen der App automatisch mit ihrem Termin erstellt.
+1767	You get a reminder on its date, and you record it with one tap.	مقررہ تاریخ پر آپ کو یاد دہانی ملتی ہے، اور آپ ایک دباؤ سے اسے درج کرتے ہیں۔	Tarihinde hatırlatma alırsınız ve tek dokunuşla kaydedersiniz.	Du bekommst am Termin eine Erinnerung und buchst mit einem Tipp.
+1768	Record automatically	خودکار اندراج	Otomatik kaydet	Automatisch buchen
+1769	Reminder only	صرف یاد دہانی	Yalnızca hatırlat	Nur erinnern
+1770	Active	فعال	Etkin	Aktiv
+1771	Pause it without deleting it	حذف کیے بغیر عارضی طور پر روکیں	Silmeden duraklatın	Pausieren, ohne zu löschen
+1772	Add recurring entry	بار بار ہونے والا اندراج شامل کریں	Yinelenen kayıt ekle	Wiederkehrende Buchung hinzufügen
+1773	No recurring entries	کوئی بار بار ہونے والا اندراج نہیں	Yinelenen kayıt yok	Keine wiederkehrenden Buchungen
+1774	Add rent, a salary or a monthly installment once, and the app records it on its date or reminds you.	کرایہ، تنخواہ یا ماہانہ قسط ایک بار شامل کریں، ایپ اسے مقررہ تاریخ پر درج کرے گی یا آپ کو یاد دلائے گی۔	Kirayı, maaşı veya aylık taksiti bir kez ekleyin; uygulama tarihinde kaydeder ya da size hatırlatır.	Füge Miete, Gehalt oder Monatsrate einmal hinzu – die App bucht sie am Termin oder erinnert dich.
+1775	Reminder	یاد دہانی	Hatırlatma	Erinnerung
+1776	Needs editing	ترمیم درکار	Düzenleme gerekli	Muss bearbeitet werden
+1777	Next date	اگلی تاریخ	Sonraki tarih	Nächster Termin
+1778	An automatic entry is recorded with its due date when you open the app, even if you open it days later.	خودکار اندراج ایپ کھولنے پر اپنی مقررہ تاریخ کے ساتھ درج ہوتا ہے، چاہے آپ ایپ کئی دن بعد کھولیں۔	Otomatik kayıt, uygulamayı günler sonra açsanız bile vade tarihiyle oluşturulur.	Eine automatische Buchung wird beim Öffnen der App mit ihrem Termin erstellt, auch wenn du die App erst Tage später öffnest.
+1779	Every week	ہر ہفتے	Her hafta	Jede Woche
+1780	Every month	ہر ماہ	Her ay	Jeden Monat
+1781	Every year	ہر سال	Her yıl	Jedes Jahr
+1782	The recurring entry was not found	بار بار ہونے والا اندراج نہیں ملا	Yinelenen kayıt bulunamadı	Wiederkehrende Buchung nicht gefunden
+1783	This recurring entry's category no longer exists. Edit it first.	اس بار بار ہونے والے اندراج کا زمرہ اب موجود نہیں۔ پہلے اس میں ترمیم کریں۔	Bu yinelenen kaydın kategorisi artık yok. Önce düzenleyin.	Die Kategorie dieser wiederkehrenden Buchung gibt es nicht mehr. Bitte zuerst bearbeiten.
+1784	The person on this recurring entry is archived or deleted. Edit it first.	اس بار بار ہونے والے اندراج کا شخص آرکائیو یا حذف ہو چکا ہے۔ پہلے اس میں ترمیم کریں۔	Bu yinelenen kaydın kişisi arşivlenmiş veya silinmiş. Önce düzenleyin.	Die Person dieser wiederkehrenden Buchung ist archiviert oder gelöscht. Bitte zuerst bearbeiten.
+1785	Credit limit per customer: set it in the customer's details, and the app warns you before recording a debt above it	ہر گاہک کے لیے ادھار کی حد: گاہک کی تفصیلات میں مقرر کریں، اس سے زیادہ ادھار درج کرنے سے پہلے ایپ خبردار کرے گی	Müşteri başına borç limiti: müşteri bilgilerinden belirleyin; aşan bir borç kaydedilmeden önce uygulama uyarır	Kreditlimit pro Kunde: in den Kundendaten festlegen – die App warnt, bevor eine Schuld darüber gebucht wird
+1786	Recurring entries: rent, salaries and monthly installments are recorded automatically on their date, or the app reminds you (under “More”)	بار بار ہونے والے اندراجات: کرایہ، تنخواہ اور ماہانہ قسط مقررہ تاریخ پر خودکار درج ہوتے ہیں یا ایپ یاد دلاتی ہے («مزید» میں)	Yinelenen kayıtlar: kira, maaş ve aylık taksit tarihinde otomatik kaydedilir ya da uygulama hatırlatır («Daha fazla» altında)	Wiederkehrende Buchungen: Miete, Gehalt und Monatsrate werden am Termin automatisch gebucht oder die App erinnert dich (unter „Mehr“)
+1787	Monthly expense budget per category, with an alert at 80% and when exceeded	زمرے کے حساب سے اخراجات کا ماہانہ بجٹ، 80% پر اور تجاوز پر تنبیہ کے ساتھ	Kategoriye göre aylık gider bütçesi; %80'de ve aşıldığında uyarı	Monatliches Ausgabenbudget pro Kategorie, mit Warnung bei 80 % und bei Überschreitung
+1788	Voice input in “Record by sentence”: tap the microphone and say it (Android)	«جملے سے درج کریں» میں آواز سے اندراج: مائیکروفون دبائیں اور جملہ بولیں (اینڈرائیڈ)	«Cümleyle kaydet»te sesle giriş: mikrofona dokunun ve cümleyi söyleyin (Android)	Spracheingabe in „Per Satz erfassen“: Mikrofon antippen und den Satz sagen (Android)
+1789	A home screen widget showing “They owe” and “Owed to them” with a quick-entry button (Android, from Settings)	ہوم اسکرین ویجٹ جو «ان پر» اور «ان کا» دکھاتا ہے، ساتھ فوری اندراج کا بٹن (اینڈرائیڈ، ترتیبات سے)	«Borçlular» ve «Alacaklılar»ı gösteren, hızlı kayıt düğmeli ana ekran widget'ı (Android, Ayarlar'dan)	Startbildschirm-Widget mit „Sie schulden“ und „Ihnen geschuldet“ sowie Schnellerfassung (Android, in den Einstellungen)
+1790	Clearer wording in statistics and reports (“They owe” / “Owed to them”), and permanent delete for a person with no entries	اعداد و شمار اور رپورٹس میں واضح الفاظ («ان پر» / «ان کا»)، اور بغیر اندراج والے شخص کو مستقل حذف کرنے کی سہولت	İstatistik ve raporlarda daha net ifadeler («Borçlular» / «Alacaklılar») ve kaydı olmayan kişiyi kalıcı silme	Klarere Begriffe in Statistik und Berichten („Sie schulden“ / „Ihnen geschuldet“) und endgültiges Löschen einer Person ohne Buchungen

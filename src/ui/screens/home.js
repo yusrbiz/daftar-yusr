@@ -13,6 +13,7 @@ import { fmt } from '../../core/money.js';
 import { openNewTx, openContactForm, openExpenseForm } from './forms.js';
 import { startUpdateFlow } from './about.js';
 import { openBulkReminder } from './people.js';
+import { RecurringDueCard } from './recurring.js';
 
 function StatusLine() {
   const bs = kv('backupState') || {};
@@ -94,7 +95,7 @@ async function loadDemo() {
 function GettingStarted() {
   const steps = [
     [t('أضف أول عميل أو مورد'), t('اسمه ورقمه فقط، والباقي اختياري')],
-    [t('سجّل حركته'), t('زرّان فقط: «+ قبض» للدين الجديد، و«− صرف» للسداد')],
+    [t('سجّل حركته'), t('زرّان فقط: «+ دين» للدين الجديد، و«− سداد» لما يُسدَّد')],
     [t('أرسل له كشف حساب'), t('PDF أو صورة عبر واتساب')],
   ];
   return html`<div class="card start">
@@ -147,6 +148,7 @@ function OwnerHome() {
   return html`
     <${SummaryCard} />
     <${QuickBar} />
+    <${RecurringDueCard} />
     <${StartSteps} />
     ${lateMine.length > 0 && html`<div class="alertstrip mt12">
       <button class="grow row gap8" onClick=${() => go('report', { kind: 'overdue' })}>

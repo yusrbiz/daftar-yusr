@@ -2,4 +2,12 @@
 <resources>
     <color name="app_bg">#0D1116</color>
     <color name="splash_bg">#0D1116</color>
+    <color name="widget_bg">#161B22</color>
+    <color name="widget_text">#E8ECF1</color>
+    <color name="widget_text_2">#A2ADBB</color>
+    <color name="widget_me">#4CC48C</color>
+    <color name="widget_on">#F0905F</color>
+    <color name="widget_line">#2A313B</color>
+    <color name="widget_btn">#E9ECF0</color>
+    <color name="widget_btn_text">#12161C</color>
 </resources>

@@ -11,10 +11,11 @@ import { NotAllowed } from './common.js';
 
 const LABELS = {
   'business.setup': 'إنشاء الدفتر', 'business.edit': 'تعديل بيانات المحل', 'settings.edit': 'تعديل الإعدادات', 'settings.currencies': 'تغيير العملات',
-  'contact.create': 'إضافة شخص', 'contact.edit': 'تعديل بيانات شخص', 'contact.archive': 'أرشفة شخص', 'contact.unarchive': 'إلغاء أرشفة',
+  'contact.create': 'إضافة شخص', 'contact.edit': 'تعديل بيانات شخص', 'contact.archive': 'أرشفة شخص', 'contact.unarchive': 'إلغاء أرشفة', 'contact.delete': 'حذف شخص',
   'tx.create': 'تسجيل حركة', 'tx.create.closed': 'تسجيل حركة ضمن فترة مقفلة', 'tx.void': 'إلغاء حركة', 'tx.edit': 'تعديل حركة', 'tx.delete': 'حذف حركة (إلى السلة)', 'tx.restore': 'استرجاع حركة من السلة', 'tx.purge': 'حذف نهائي من السلة', 'tx.void.closed': 'إلغاء حركة ضمن فترة مقفلة',
   'tx.correct': 'تصحيح حركة', 'tx.correct.closed': 'تصحيح حركة ضمن فترة مقفلة', 'closure.auto': 'تصفير الحساب', 'account.settle': 'تسوية وإقفال حساب',
   'attachment.add': 'إضافة مرفق', 'attachment.unlink': 'إلغاء ربط مرفق', 'expense.create': 'تسجيل مصروف', 'expense.void': 'إلغاء مصروف', 'expense.correct': 'تصحيح مصروف',
+  'budget.edit': 'تعديل ميزانية المصاريف', 'recurring.create': 'إضافة حركة متكررة', 'recurring.edit': 'تعديل حركة متكررة', 'recurring.delete': 'حذف حركة متكررة',
   'category.create': 'إضافة تصنيف', 'category.edit': 'تعديل تصنيف', 'category.archive': 'إخفاء تصنيف', 'statement.export': 'إصدار كشف حساب',
   'security.pin': 'تغيير رمز القفل', 'security.pin.remove': 'إلغاء القفل', 'security.lock.on': 'تفعيل قفل التطبيق', 'security.lock.off': 'إيقاف قفل التطبيق', 'security.lock.migrate': 'التحويل إلى قفل الجوال', 'security.edit': 'تعديل إعدادات الأمان',
   'user.create': 'إضافة موظف', 'user.edit': 'تعديل موظف', 'user.delete': 'حذف موظف', login: 'دخول',

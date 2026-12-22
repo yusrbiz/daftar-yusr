@@ -10,7 +10,8 @@ import { CATALOG, CUR, activeCurrencies } from '../../core/money.js';
 import { useStore, Header, MenuItem, Toggle, Seg, Field, Empty, curName, curShort } from '../components.js';
 import { go, toast, toastError, confirmDialog, promptDialog, openSheet, SheetHead, actionSheet } from '../nav.js';
 import { useApp } from '../appstate.js';
-import { deviceAuthInfo, deviceAuth, notifPermission, isNative, platform } from '../../platform/native.js';
+import { deviceAuthInfo, deviceAuth, notifPermission, isNative, platform, widgetSupported, canPinWidget, pinWidget } from '../../platform/native.js';
+import { widgetShowsAmounts } from '../widget.js';
 import { fmtRelative, daysBetween, dayKey } from '../../core/util.js';
 import { catName } from './expenses.js';
 import { catIcon } from './forms.js';
@@ -32,6 +33,7 @@ export function MoreScreen() {
         <${MenuItem} icon="pie" title=${t('الإحصائيات')} sub=${t('شهر أو سنة أو مدة، للكل أو لشخص واحد')} onClick=${() => go('stats')} />
         <${MenuItem} icon="chart" title=${t('التقارير')} sub=${t('الذمم، المتأخرات، حركة الفترة، المصاريف')} onClick=${() => go('reports')} />
         <${MenuItem} icon="exchange" title=${t('تحويل عملة (صرف)')} sub=${t('حاسبة ذكية، وأرباح الصرف')} onClick=${() => go('exchange')} />
+        <${MenuItem} icon="calClock" title=${t('الحركات المتكررة')} sub=${t('إيجار، راتب، قسط شهري — تلقائيًا أو بتذكير')} onClick=${() => go('recurring')} />
         <${MenuItem} icon="people" title=${t('المصاريف المشتركة')} sub=${t('تقسيم المصاريف مع الشركاء أو الأصدقاء')} onClick=${() => go('members')} />
         <${MenuItem} icon="upload" title=${t('استيراد من Excel')} sub=${t('أضف العملاء وأرصدتهم من ملف')} onClick=${() => go('import')} />
         <${MenuItem} icon="drive" title=${t('النسخ الاحتياطي والاسترجاع')} sub=${`${t('آخر نسخة خارج الجوال')}: ${off}`} onClick=${() => go('backup')} />
@@ -55,6 +57,11 @@ export function MoreScreen() {
 // ======================= الإعدادات =======================
 export function SettingsScreen() {
   useStore();
+  const [canPin, setCanPin] = useState(false);
+  useEffect(() => { canPinWidget().then(setCanPin); }, []);
+  const addWidget = async () => {
+    try { if (!(await pinWidget())) toast(t('اضغط مطوّلًا على مكان فارغ في شاشة الجوال، ثم اختر «الأدوات»'), 'warn', 6000); } catch (e) { toastError(e); }
+  };
   if (!isOwner()) return html`<${Header} title=${t('الإعدادات')} /><${NotAllowed} />`;
   const b = business();
   const st = settings();
@@ -76,7 +83,16 @@ export function SettingsScreen() {
         <${MenuItem} icon="bell" title=${t('التذكيرات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: `${st.reminders.hour}:00` }) : t('متوقفة')} onClick=${() => go('reminders')} />
         <${MenuItem} icon="whatsapp" title=${t('رسائل واتساب')} sub=${t('نصوص الكشف والتذكير قابلة للتعديل')} onClick=${() => go('watemplates')} />
         <${MenuItem} icon="tag" title=${t('تصنيفات المصاريف')} onClick=${() => go('categories')} />
+        <${MenuItem} icon="piggy" title=${t('ميزانية المصاريف')} sub=${kv('budgets') ? t('محدّدة — تنبيه عند 80% وعند التجاوز') : t('غير محدّدة')} onClick=${() => go('budget')} />
       </div>
+      ${widgetSupported && html`<div class="card mt12">
+        <div class="bold">${t('أداة الشاشة الرئيسية')}</div>
+        <div class="tiny muted mb8">${t('تعرض على شاشة الجوال مجموع ما عليهم وما لهم، مع زر تسجيل سريع')}</div>
+        <div class="row between gap8"><div><div class="small">${t('إظهار المبالغ في الأداة')}</div><div class="tiny muted">${t('أوقفها إن كنت لا تريد أن يراها من يمسك جوالك')}</div></div><${Toggle} on=${widgetShowsAmounts()} onChange=${(v) => saveSettings({ widget: { showAmounts: v } }).catch(toastError)} /></div>
+        ${canPin
+          ? html`<button class="btn outline block mt12" onClick=${addWidget}><${Icon} name="plus" size=${18} />${t('إضافة الأداة إلى الشاشة الرئيسية')}</button>`
+          : html`<div class="hint mt8">${t('لإضافتها: اضغط مطوّلًا على مكان فارغ في شاشة الجوال، ثم «الأدوات»، ثم اختر «دفتر الديون».')}</div>`}
+      </div>`}
       <div class="card mt12">
         <div class="row between"><div><div class="bold">${t('تصغير الصور الملتقطة')}</div><div class="tiny muted">${t('يوفّر مساحة الجوال مع بقاء الصورة واضحة')}</div></div><${Toggle} on=${st.compressPhotos} onChange=${(v) => saveSettings({ compressPhotos: v }).catch(toastError)} /></div>
       </div>

@@ -87,7 +87,7 @@ function baseDoc(title, info) {
 
 const REPORTS = [
   { kind: 'stats', icon: 'pie', title: 'الإحصائيات والرسوم البيانية', sub: 'شهر أو سنة أو مدة: للكل أو للعملاء أو للموردين أو لشخص واحد' },
-  { kind: 'receivables', icon: 'scale', title: 'إجمالي الذمم', sub: 'مجموع ما لك وما عليك لكل عملة، مع كل الأرصدة' },
+  { kind: 'receivables', icon: 'scale', title: 'إجمالي الذمم', sub: 'مجموع ما عليهم وما لهم لكل عملة، مع كل الأرصدة' },
   { kind: 'debtors', icon: 'inArrow', title: 'أكبر المدينين', sub: 'من عليهم أكبر المبالغ لك' },
   { kind: 'overdue', icon: 'clock', title: 'الديون المتأخرة', sub: 'المتبقي من كل دين تجاوز موعده' },
   { kind: 'activity', icon: 'chart', title: 'حركة الفترة', sub: 'الديون الجديدة والتسديدات، مفصولة عن الافتتاحي والتسويات' },
@@ -143,7 +143,7 @@ export function ReportScreen({ kind }) {
     doc = baseDoc(t(meta.title), [[t('العملة'), curName(cur)], [t('التاريخ'), fmtDate(nowISO())]]);
     doc.sections.push({
       title: curName(cur),
-      summary: kind === 'receivables' ? [[t('مجموع لك'), `${fmt(tot.me[cur] || 0)} ${curShort(cur)}`], [t('مجموع عليك'), `${fmt(tot.on[cur] || 0)} ${curShort(cur)}`]] : [],
+      summary: kind === 'receivables' ? [[t('مجموع عليهم'), `${fmt(tot.me[cur] || 0)} ${curShort(cur)}`], [t('مجموع لهم'), `${fmt(tot.on[cur] || 0)} ${curShort(cur)}`]] : [],
       columns: [{ key: 'i', label: '#', width: '8%', align: 'c' }, { key: 'name', label: t('الاسم'), width: '42%' }, { key: 'phone', label: t('الهاتف'), width: '22%' }, { key: 'bal', label: t('الرصيد'), width: '28%', align: 'n' }],
       rows: list.map(({ c, v }, i) => ({ cells: { i: String(i + 1), name: c.name, phone: c.phone || '', bal: `${fmt(Math.abs(v))} ${curShort(cur)} ${v > 0 ? t('عليه') : t('له')}` }, raw: { bal: v / 100 } })),
     });
@@ -158,7 +158,7 @@ export function ReportScreen({ kind }) {
     for (const o of open) byCur[o.currency] = (byCur[o.currency] || 0) + (o.direction === 'me' ? (o.overdue ? o.overdueAmount : o.dueAmount) : 0);
     body = html`
       <div class="row between card mt12" style="padding:10px 14px"><span class="small">${t('إظهار ما يستحق خلال 7 أيام')}</span><button class=${`toggle ${dueSoon ? 'on' : ''}`} onClick=${() => setDueSoon(!dueSoon)}></button></div>
-      <div class="card mt12">${Object.keys(byCur).length ? Object.entries(byCur).map(([c, v]) => html`<div class="row between"><span class="muted small">${t('المتبقي المستحق لك')} (${curName(c)})</span><b><span class="num">${fmt(v)}</span> ${curShort(c)}</b></div>`) : html`<div class="muted center">${t('لا توجد ديون متأخرة')}</div>`}</div>
+      <div class="card mt12">${Object.keys(byCur).length ? Object.entries(byCur).map(([c, v]) => html`<div class="row between"><span class="muted small">${t('المتبقي المستحق عليهم')} (${curName(c)})</span><b><span class="num">${fmt(v)}</span> ${curShort(c)}</b></div>`) : html`<div class="muted center">${t('لا توجد ديون متأخرة')}</div>`}</div>
       ${open.length > 0 && html`<div class="list mt12">${open.map((o) => html`<button class="item" onClick=${() => go('tx', { id: o.t.id })}>
         <${Avatar} name=${o.contact.name} /><div class="grow"><div class="t1 wrapname">${o.contact.name}</div><div class="t2">#${o.t.ref} · ${o.direction === 'me' ? t('عليه') : t('له')} · ${t('الأصلي')} ${fmt(o.original)}${dueNow(o) !== o.remaining ? ` · ${t('المتبقي')} ${fmt(o.remaining)}` : ''}</div></div>
         <div class="end"><span class="amt-type"><${Money} cents=${dueNow(o)} currency=${o.currency} /></span><span class=${`badge ${o.overdue ? 'warn' : 'info'}`}>${dueLabel(o)}</span></div></button>`)}</div>`}`;
@@ -181,7 +181,7 @@ export function ReportScreen({ kind }) {
       else add(x.type, x.currency, x.amount);
     }
     const s = sums[cur] || { debt_me: 0, debt_on: 0, received: 0, paid: 0, opening_me: 0, opening_on: 0, settle: 0 };
-    const LINES = [['debt_me', 'ديون جديدة لك'], ['debt_on', 'ديون جديدة عليك'], ['received', 'قبض نقدي'], ['paid', 'دفع نقدي'], ['opening_me', 'أرصدة افتتاحية لك'], ['opening_on', 'أرصدة افتتاحية عليك'], ['settle', 'خصومات وتنازلات (ليست نقدًا)']];
+    const LINES = [['debt_me', 'ديون جديدة عليهم'], ['debt_on', 'ديون جديدة لهم'], ['received', 'قبض نقدي'], ['paid', 'دفع نقدي'], ['opening_me', 'أرصدة افتتاحية عليهم'], ['opening_on', 'أرصدة افتتاحية لهم'], ['settle', 'خصومات وتنازلات (ليست نقدًا)']];
     const shown = txs.filter((x) => (x.payCurrency || x.currency) === cur || x.currency === cur);
     body = html`
       <div class="mt12"><${PeriodPicker} value=${period} onChange=${setPeriod} /></div>${curChips}

@@ -96,15 +96,15 @@
 1139	Statistics	اعداد و شمار	İstatistikler	Statistiken
 1140	Receipts	وصولیاں	Tahsilatlar	Einnahmen
 1141	Payments	ادائیگیاں	Ödemeler	Zahlungen
-1142	Balance for you	آپ کے لیے بیلنس	Alacak bakiyesi	Ihr Guthaben
-1143	Balance you owe	آپ پر بیلنس	Borç bakiyesi	Ihre Schulden
+1142	Balance they owe	ان پر بیلنس	Alacak bakiyesi	Ihr Guthaben
+1143	Balance owed to them	ان کا بیلنس	Borç bakiyesi	Ihre Schulden
 1144	Discounts	رعایتیں	İndirimler	Rabatte
 1145	Expenses	اخراجات	Giderler	Ausgaben
 1146	Scope	دائرہ	Kapsam	Umfang
-1147	Balance for you at start	شروع میں آپ کے لیے بیلنس	Dönem başı alacak	Ihr Guthaben am Anfang
-1148	Balance for you at end	آخر میں آپ کے لیے بیلنس	Dönem sonu alacak	Ihr Guthaben am Ende
-1149	Balance you owe at start	شروع میں آپ پر بیلنس	Dönem başı borç	Ihre Schulden am Anfang
-1150	Balance you owe at end	آخر میں آپ پر بیلنس	Dönem sonu borç	Ihre Schulden am Ende
+1147	They owe at start	شروع میں ان پر بیلنس	Dönem başı alacak	Ihr Guthaben am Anfang
+1148	They owe at end	آخر میں ان پر بیلنس	Dönem sonu alacak	Ihr Guthaben am Ende
+1149	Owed to them at start	شروع میں ان کا بیلنس	Dönem başı borç	Ihre Schulden am Anfang
+1150	Owed to them at end	آخر میں ان کا بیلنس	Dönem sonu borç	Ihre Schulden am Ende
 1151	Number of transactions	لین دین کی تعداد	İşlem sayısı	Anzahl der Buchungen
 1152	Active people	فعال افراد	Aktif kişiler	Aktive Personen
 1153	Currency exchange: out	کرنسی تبادلہ: خارج	Döviz çevirme: çıkış	Währungstausch: Ausgang

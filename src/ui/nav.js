@@ -175,7 +175,7 @@ export function Overlays() {
     })}
     ${navState.busy && html`<div class="busy"><div class="box"><div class="spinner"></div><div class="bold center">${navState.busy.label}</div>
       ${navState.busy.progress != null && html`<div class="progress"><div style=${`width:${Math.round(navState.busy.progress * 100)}%`}></div></div>`}</div></div>`}
-    ${navState.toast && html`<div class=${`toast ${navState.toast.kind}`} key=${navState.toast.id}><${Icon} name=${navState.toast.kind === 'err' ? 'alert' : 'ok'} size=${20} /><span class="grow">${navState.toast.msg}</span>${navState.toast.action && html`<button class="toast-act" onClick=${() => { const a = navState.toast.action; navState.toast = null; notify(); a.run(); }}>${a11yLabel(navState.toast.action)}</button>`}</div>`}
+    ${navState.toast && html`<div class=${`toast ${navState.toast.kind}`} key=${navState.toast.id}><${Icon} name=${navState.toast.kind === 'ok' ? 'ok' : 'alert'} size=${20} /><span class="grow">${navState.toast.msg}</span>${navState.toast.action && html`<button class="toast-act" onClick=${() => { const a = navState.toast.action; navState.toast = null; notify(); a.run(); }}>${a11yLabel(navState.toast.action)}</button>`}</div>`}
   `;
 }
 

@@ -496,3 +496,64 @@ test('exchange rate accepts decimal comma', () => {
   assert.equal(parseRate('3.75').text, '3.75');
   assert.equal(parseRate('.5').text, '0.5');
 });
+
+// ---------- 1.5.0: الحركات المتكررة وميزانية المصاريف ----------
+import { nextDue, dueDates } from '../src/core/recurring.js';
+import { budgetStatus, budgetAlert, budgetLevel } from '../src/core/budget.js';
+
+test('الحركة الشهرية تحفظ يوم الشهر الأصلي حتى بعد شهر قصير', () => {
+  assert.equal(nextDue('2026-01-31', 'monthly', '2026-01-31'), '2026-02-28');
+  assert.equal(nextDue('2026-02-28', 'monthly', '2026-01-31'), '2026-03-31');
+  assert.equal(nextDue('2026-12-15', 'monthly', '2026-12-15'), '2027-01-15');
+  assert.equal(nextDue('2026-12-22', 'weekly', '2026-12-22'), '2026-12-29');
+  assert.equal(nextDue('2028-02-29', 'yearly', '2028-02-29'), '2029-02-28');
+  assert.equal(nextDue('2029-02-28', 'yearly', '2028-02-29'), '2030-02-28');
+});
+
+test('المواعيد المستحقة تُحسب حتى اليوم فقط وبحد أقصى', () => {
+  const tpl = { freq: 'monthly', start: '2026-09-05', nextDue: '2026-10-05' };
+  assert.deepEqual(dueDates(tpl, '2026-12-22'), { dates: ['2026-10-05', '2026-11-05', '2026-12-05'], next: '2027-01-05' });
+  assert.deepEqual(dueDates(tpl, '2026-10-04'), { dates: [], next: '2026-10-05' });
+  const weekly = { freq: 'weekly', start: '2026-01-01', nextDue: '2026-01-01' };
+  const r = dueDates(weekly, '2026-12-22', 12);
+  assert.equal(r.dates.length, 12);
+  assert.equal(r.next, '2026-03-26'); // الباقي يُعالج في المرة التالية
+});
+
+test('ميزانية المصاريف: النسبة والمستوى لكل تصنيف وللإجمالي', () => {
+  const b = { currency: 'SAR', total: 100000, cats: { rent: 50000, power: 20000, none: 0 } };
+  const ex = [
+    { id: '1', categoryId: 'rent', currency: 'SAR', amount: 30000, status: 'active' },
+    { id: '2', categoryId: 'power', currency: 'SAR', amount: 21000, status: 'active' },
+    { id: '3', categoryId: 'power', currency: 'USD', amount: 99999, status: 'active' }, // عملة أخرى لا تُحسب
+    { id: '4', categoryId: 'rent', currency: 'SAR', amount: 99999, status: 'void' }, // ملغى لا يُحسب
+  ];
+  const st = budgetStatus(b, ex);
+  assert.equal(st.spent, 51000);
+  assert.deepEqual({ pct: st.total.pct, level: st.total.level, left: st.total.left }, { pct: 51, level: 'ok', left: 49000 });
+  assert.deepEqual(st.cats.map((c) => [c.categoryId, c.pct, c.level]), [['rent', 60, 'ok'], ['power', 105, 'over']]);
+  assert.equal(budgetLevel(80, 100), 'near');
+  assert.equal(budgetLevel(100, 100), 'near');
+  assert.equal(budgetLevel(101, 100), 'over');
+  assert.equal(budgetStatus(null, ex), null);
+  assert.equal(budgetStatus({ currency: 'SAR', total: 0, cats: {} }, ex), null);
+});
+
+test('تنبيه الميزانية يظهر عند بلوغ 80% وعند التجاوز فقط، لا مع كل مصروف', () => {
+  const b = { currency: 'SAR', total: 0, cats: { rent: 100000 } };
+  const e = (id, amount) => ({ id, categoryId: 'rent', currency: 'SAR', amount, status: 'active', occurredAt: '2026-12-10T10:00:00.000Z' });
+  assert.equal(budgetAlert(b, [e('a', 50000)], e('b', 20000)), null); // 70%
+  const near = budgetAlert(b, [e('a', 50000)], e('b', 30000)); // 80%
+  assert.deepEqual([near.scope, near.level, near.pct], ['cat', 'near', 80]);
+  assert.equal(budgetAlert(b, [e('a', 85000)], e('b', 5000)), null); // كان قريبًا وبقي قريبًا
+  const over = budgetAlert(b, [e('a', 85000)], e('b', 20000));
+  assert.deepEqual([over.level, over.spent, over.budget], ['over', 105000, 100000]);
+  assert.equal(budgetAlert(b, [e('a', 105000)], e('b', 1000)), null); // متجاوز من قبل
+  assert.equal(budgetAlert(b, [e('a', 50000)], { ...e('b', 60000), currency: 'USD' }), null);
+  // المصروف موجود مسبقًا في قائمة الشهر (بعد الحفظ): لا يُحسب مرتين
+  const saved = e('b', 30000);
+  assert.equal(budgetAlert(b, [e('a', 50000), saved], saved).pct, 80);
+  // تجاوز الإجمالي مع بقاء التصنيف بلا ميزانية
+  const t = budgetAlert({ currency: 'SAR', total: 100000, cats: {} }, [e('a', 99000)], { ...e('b', 2000), categoryId: 'other' });
+  assert.deepEqual([t.scope, t.level], ['total', 'over']);
+});

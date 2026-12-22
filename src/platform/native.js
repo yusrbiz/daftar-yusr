@@ -10,6 +10,9 @@ import { BiometricAuth, BiometryType } from '@aparajita/capacitor-biometric-auth
 export const isNative = Capacitor.isNativePlatform();
 export const platform = Capacitor.getPlatform();
 const DaftarNative = registerPlugin('DaftarNative');
+// إضافة أصلية ثانية (أندرويد فقط): الإدخال الصوتي وأداة الشاشة الرئيسية
+const DaftarExtras = registerPlugin('DaftarExtras');
+const hasExtras = isNative && platform === 'android';
 
 // أثناء نوافذ خارجية (اختيار حساب Google، اختيار ملف، المشاركة…) لا يُقفل التطبيق عند العودة
 let extDepth = 0;
@@ -340,4 +343,52 @@ export async function pickPhoneContact() {
   const e = new Error('اختيار جهات الاتصال متاح داخل تطبيق أندرويد');
   e.code = 'NO_APP';
   throw e;
+}
+
+// ---------- الإدخال الصوتي ----------
+// أندرويد: نافذة الاستماع الرسمية في الجوال (لا تحتاج إذن ميكروفون للتطبيق). المتصفح: للتجربة أثناء التطوير. الآيفون: غير متاح حاليًا.
+const WebSR = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+export async function speechAvailable() {
+  if (hasExtras) { try { return !!(await DaftarExtras.speechAvailable()).available; } catch (_) { return false; } }
+  return !isNative && !!WebSR;
+}
+
+/** يفتح نافذة الاستماع ويعيد النص المنطوق، أو نصًا فارغًا إذا أُلغي الاستماع */
+export async function speechListen({ lang = 'ar-SA', prompt = '' } = {}) {
+  if (hasExtras) return external(async () => (await DaftarExtras.speechListen({ lang, prompt })).text || '');
+  if (isNative || !WebSR) return '';
+  return new Promise((resolve, reject) => {
+    const r = new WebSR();
+    r.lang = lang; r.interimResults = false; r.maxAlternatives = 1;
+    let done = false;
+    r.onresult = (ev) => { done = true; resolve(ev.results[0][0].transcript || ''); };
+    r.onerror = (ev) => { if (done) return; done = true; if (ev.error === 'no-speech' || ev.error === 'aborted') resolve(''); else reject(new Error('تعذر تشغيل الإدخال الصوتي على هذا الجهاز')); };
+    r.onend = () => { if (!done) resolve(''); };
+    r.start();
+  });
+}
+
+// ---------- أداة الشاشة الرئيسية (أندرويد) ----------
+export const widgetSupported = hasExtras;
+export async function updateHomeWidget(data) {
+  if (!hasExtras) return;
+  try { await DaftarExtras.updateWidget(data); } catch (e) { console.warn('widget', e); }
+}
+export async function canPinWidget() {
+  if (!hasExtras) return false;
+  try { return !!(await DaftarExtras.canPinWidget()).supported; } catch (_) { return false; }
+}
+export async function pinWidget() {
+  if (!hasExtras) return false;
+  return !!(await DaftarExtras.pinWidget()).requested;
+}
+/** الأمر الذي فُتح به التطبيق من الأداة (مثل «quick» لزر التسجيل السريع)، ويُقرأ مرة واحدة */
+export async function takeLaunchAction() {
+  if (!hasExtras) return '';
+  try { return (await DaftarExtras.takeLaunchAction()).action || ''; } catch (_) { return ''; }
+}
+export function onLaunchAction(handler) {
+  if (!hasExtras) return () => {};
+  const p = DaftarExtras.addListener('launchAction', () => handler());
+  return () => p.then((h) => h.remove());
 }

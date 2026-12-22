@@ -12,6 +12,7 @@ import { exportReport } from './reports.js';
 import { NotAllowed } from './common.js';
 import { SharedCard, SplitDetail } from './split.js';
 import { CashCard } from './cashbox.js';
+import { BudgetCard } from './budget.js';
 
 export function catName(c) {
   if (!c) return t('مصاريف أخرى');
@@ -70,6 +71,7 @@ export function ExpensesScreen({ pushed }) {
             <div class="barline"><div style=${`width:${Math.max(4, (r.v / max) * 100)}%`}></div></div></button>`;
         })}</div>`}
       </div>
+      <${BudgetCard} expenses=${all} />
       <${SharedCard} />
       <div class="search mt12"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث في المصاريف')} value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
       <div class="mt12"><${Chips} value=${cat} onChange=${setCat} options=${[{ v: 'all', l: t('الكل') }, ...cats.filter((c) => !c.archived || all.some((e) => e.categoryId === c.id)).map((c) => ({ v: c.id, l: catName(c), icon: catIcon(c.icon) }))]} /></div>

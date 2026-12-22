@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DaftarNativePlugin.class);
+        registerPlugin(DaftarExtrasPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -35,8 +35,8 @@
 34	Archive	آرکائیو	Arşivle	Archivieren
 35	Archive {name}?	{name} کو آرکائیو کریں؟	{name} arşivlensin mi?	{name} archivieren?
 36	Archive person	شخص آرکائیو	Kişiyi arşivle	Person archivieren
-37	Opening balances you owe	ابتدائی بیلنس جو آپ پر ہیں	Borçlu olduğunuz açılış bakiyeleri	Anfangssalden, die du schuldest
-38	Opening balances owed to you	ابتدائی بیلنس جو آپ کے ہیں	Alacaklı olduğunuz açılış bakiyeleri	Anfangssalden zu deinen Gunsten
+37	Opening balances owed to them	ابتدائی بیلنس جو ان کے ہیں	Borçlu olduğunuz açılış bakiyeleri	Anfangssalden, die du schuldest
+38	Opening balances they owe	ابتدائی بیلنس جو ان پر ہیں	Alacaklı olduğunuz açılış bakiyeleri	Anfangssalden zu deinen Gunsten
 39	Balances with no activity	بغیر لین دین والے بیلنس	Hareketsiz bakiyeler	Salden ohne Bewegung
 40	People with a balance and no activity for a while	وہ افراد جن کا بیلنس ہے مگر کچھ عرصے سے کوئی لین دین نہیں	Bakiyesi olup bir süredir işlem görmeyen kişiler	Personen mit Saldo ohne Bewegung seit einiger Zeit
 41	Add your customers and suppliers to record what you are owed and what you owe.	اپنے گاہک اور سپلائر شامل کریں تاکہ لینا اور دینا درج ہو۔	Alacak ve borçlarınızı kaydetmek için müşteri ve tedarikçilerinizi ekleyin.	Füge Kunden und Lieferanten hinzu, um Forderungen und Schulden zu erfassen.

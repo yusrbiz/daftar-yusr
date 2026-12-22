@@ -50,6 +50,7 @@ import i_info from 'lucide/dist/esm/icons/info.mjs';
 import i_trash from 'lucide/dist/esm/icons/trash.mjs';
 import i_contactBook from 'lucide/dist/esm/icons/book-user.mjs';
 import i_megaphone from 'lucide/dist/esm/icons/megaphone.mjs';
+import i_mic from 'lucide/dist/esm/icons/mic.mjs';
 import i_sort from 'lucide/dist/esm/icons/arrow-down-wide-narrow.mjs';
 import i_edit from 'lucide/dist/esm/icons/pencil.mjs';
 import i_undo from 'lucide/dist/esm/icons/undo-2.mjs';
@@ -157,6 +158,7 @@ const NODES = {
   trash: i_trash,
   contactBook: i_contactBook,
   megaphone: i_megaphone,
+  mic: i_mic,
   sort: i_sort,
   edit: i_edit,
   undo: i_undo,

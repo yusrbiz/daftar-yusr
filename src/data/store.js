@@ -5,7 +5,8 @@
 import * as db from './db.js';
 import { uid, nowISO, dayKey, norm, normCompact, intlPhone, cleanPhone } from '../core/util.js';
 import { CUR, activeCurrencies, setActiveCurrencies, parseRate, convert, pairKey } from '../core/money.js';
-import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure } from '../core/ledger.js';
+import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue } from '../core/ledger.js';
+import { FREQS, dueDates, nextDue } from '../core/recurring.js';
 import { fxLedger, solveExchange, ROUND_STEPS } from '../core/fx.js';
 import { computeShares, memberBalances, ME } from '../core/split.js';
 
@@ -317,7 +318,7 @@ const kvOp = (k, v) => ({ store: 'kv', op: 'put', value: { k, v } });
 // ---------- سجل التراجع: آخر 50 عملية ----------
 export const UNDO_MAX = 50;
 const UNDO_STORES = new Set(['contacts', 'txs', 'expenses', 'categories', 'closures', 'attachments', 'exchanges', 'kv']);
-const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles', 'cashbox', 'cashMoves']);
+const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles', 'cashbox', 'cashMoves', 'budgets']);
 const opKey = (op) => (op.op === 'delete' ? op.key : op.store === 'kv' ? op.value.k : op.value.id);
 
 /** يحفظ صورة كل سجل قبل التعديل وبعده، ليمكن التراجع عن العملية لاحقًا */
@@ -496,7 +497,22 @@ function cleanTerm(p) {
   return { kind: p.kind };
 }
 
-export function addContact({ name, phone, phone2, kind, note, location, payTerm }) {
+/** سقف الدين للعميل: مبلغ وعملة، أو لا شيء */
+function cleanLimit(l) {
+  if (!l || !l.amount) return null;
+  if (!Number.isSafeInteger(l.amount) || l.amount <= 0) fail('اكتب سقف الدين مبلغًا أكبر من صفر');
+  if (!CUR[l.currency]) fail('اختر العملة');
+  return { amount: l.amount, currency: l.currency };
+}
+/** حالة سقف الدين: المستخدَم منه ونسبته، وهل تجاوزه العميل. extra: دين جديد يُضاف قبل الحفظ */
+export function creditState(contact, bal, extra = 0) {
+  const l = contact && contact.creditLimit;
+  if (!l || !l.amount) return null;
+  const used = Math.max(0, (bal && bal[l.currency]) || 0) + extra;
+  return { limit: l.amount, currency: l.currency, used, pct: Math.round((used / l.amount) * 100), over: Math.max(0, used - l.amount) };
+}
+
+export function addContact({ name, phone, phone2, kind, note, location, payTerm, creditLimit }) {
   return serial(async () => {
     assertCan('contact.create');
     if (!name || !name.trim()) fail('اكتب اسم الشخص');
@@ -511,6 +527,7 @@ export function addContact({ name, phone, phone2, kind, note, location, payTerm 
       note: (note || '').trim(),
       location: cleanLocation(location),
       payTerm: cleanTerm(payTerm),
+      creditLimit: cleanLimit(creditLimit),
       archived: false,
       createdAt: nowISO(),
       updatedAt: nowISO(),
@@ -537,6 +554,7 @@ export function updateContact(id, patch) {
     if ('phone2' in patch) next.phone2 = cleanPhone(patch.phone2 || '');
     if ('location' in patch) next.location = cleanLocation(patch.location);
     if ('payTerm' in patch) next.payTerm = cleanTerm(patch.payTerm);
+    if ('creditLimit' in patch) next.creditLimit = cleanLimit(patch.creditLimit);
     await commit([{ store: 'contacts', op: 'put', value: next }, auditOp('contact.edit', 'contact', id, { before, after: next })], () => { S.contacts.set(id, next); }, { kind: 'contact.edit', name: next.name });
     return next;
   });
@@ -553,6 +571,23 @@ export function archiveContact(id, archived) {
     }
     const next = { ...before, archived: !!archived, archivedAt: archived ? nowISO() : null, updatedAt: nowISO() };
     await commit([{ store: 'contacts', op: 'put', value: next }, auditOp(archived ? 'contact.archive' : 'contact.unarchive', 'contact', id, {})], () => { S.contacts.set(id, next); }, { kind: archived ? 'contact.archive' : 'contact.unarchive', name: next.name });
+  });
+}
+
+/** الحذف النهائي متاح فقط لشخص لم تُسجَّل عليه أي حركة (ولا حتى ملغاة أو في السلة) */
+export function canDeleteContact(id) {
+  for (const t of S.txs.values()) if (t.contactId === id) return false;
+  for (const c of S.closures.values()) if (c.contactId === id) return false;
+  return true;
+}
+
+export function deleteContact(id) {
+  return serial(async () => {
+    assertCan('contact.archive');
+    const before = S.contacts.get(id);
+    if (!before) fail('الشخص غير موجود');
+    if (!canDeleteContact(id)) fail('لا يمكن حذف شخص سُجّلت عليه حركات، حتى الملغاة أو التي في السلة. يمكنك أرشفته بدلًا من ذلك.');
+    await commit([{ store: 'contacts', op: 'delete', key: id }, auditOp('contact.delete', 'contact', id, { before })], () => { S.contacts.delete(id); }, { kind: 'contact.delete', name: before.name });
   });
 }
 
@@ -1278,6 +1313,142 @@ export function expensesIn(startISO, endISO, { includeVoid = false } = {}) {
     .filter((e) => (includeVoid || e.status !== 'void') && (!startISO || e.occurredAt >= startISO) && (!endISO || e.occurredAt <= endISO))
     .filter((e) => u.role === 'owner' || e.createdBy === u.userId)
     .sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1));
+}
+
+// ---------- ميزانية المصاريف الشهرية ----------
+export const budgets = () => S.kv.budgets || null;
+
+/** حفظ الميزانية: إجمالي اختياري ومبلغ لكل تصنيف. null يلغيها */
+export function saveBudgets(input) {
+  return serial(async () => {
+    assertCan('settings');
+    let next = null;
+    if (input) {
+      if (!CUR[input.currency]) fail('اختر العملة');
+      const ok = (v) => Number.isSafeInteger(v) && v > 0;
+      const cats = {};
+      for (const [id, v] of Object.entries(input.cats || {})) if (ok(v) && S.categories.has(id)) cats[id] = v;
+      const total = ok(input.total) ? input.total : 0;
+      if (total || Object.keys(cats).length) next = { currency: input.currency, total, cats };
+    }
+    await commit([kvOp('budgets', next), auditOp('budget.edit', 'settings', 'budgets', { before: S.kv.budgets || null, after: next })], () => { S.kv.budgets = next; }, { kind: 'budget.edit' });
+    return next;
+  });
+}
+
+// ---------- الحركات المتكررة (إيجار، راتب، قسط شهري…) ----------
+export const recurringList = () => S.kv.recurring || [];
+
+/** هل ما زال القالب صالحًا للتسجيل؟ (التصنيف أو الشخص موجود وغير مؤرشف) */
+export function recurringValid(tpl) {
+  if (tpl.kind === 'expense') return S.categories.has(tpl.categoryId);
+  const c = S.contacts.get(tpl.contactId);
+  return !!c && !c.archived;
+}
+
+export function saveRecurring(input) {
+  return serial(async () => {
+    assertCan('settings');
+    const list = recurringList();
+    const before = input.id ? list.find((x) => x.id === input.id) : null;
+    if (!['expense', 'tx'].includes(input.kind)) fail('اختر نوع الحركة');
+    if (!Number.isSafeInteger(input.amount) || input.amount <= 0) fail('أدخل مبلغًا أكبر من صفر');
+    if (!CUR[input.currency]) fail('اختر العملة');
+    if (input.kind === 'expense' && !S.categories.has(input.categoryId)) fail('اختر التصنيف');
+    if (input.kind === 'tx') {
+      if (!S.contacts.has(input.contactId)) fail('اختر الشخص');
+      if (!USER_TYPES.includes(input.type)) fail('اختر نوع الحركة');
+    }
+    if (!FREQS.includes(input.freq)) fail('اختر التكرار');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(input.start || '')) fail('اختر تاريخ أول موعد');
+    const sameSchedule = before && before.start === input.start && before.freq === input.freq;
+    const rec = {
+      id: before ? before.id : uid(), kind: input.kind, title: (input.title || '').trim(), amount: input.amount, currency: input.currency,
+      categoryId: input.kind === 'expense' ? input.categoryId : null, contactId: input.kind === 'tx' ? input.contactId : null, type: input.kind === 'tx' ? input.type : null,
+      note: (input.note || '').trim(), freq: input.freq, start: input.start, mode: input.mode === 'remind' ? 'remind' : 'auto', active: input.active !== false,
+      nextDue: sameSchedule ? before.nextDue : input.start, createdAt: before ? before.createdAt : nowISO(), updatedAt: nowISO(),
+    };
+    // إعادة تشغيل قالب متوقف: لا تُسجَّل المواعيد التي فاتت أثناء التوقف
+    if (before && !before.active && rec.active) { const today = dayKey(); while (rec.nextDue < today) rec.nextDue = nextDue(rec.nextDue, rec.freq, rec.start); }
+    const next = before ? list.map((x) => (x.id === rec.id ? rec : x)) : [...list, rec];
+    await commit([kvOp('recurring', next), auditOp(before ? 'recurring.edit' : 'recurring.create', 'settings', rec.id, { after: rec })], () => { S.kv.recurring = next; });
+    return rec;
+  });
+}
+
+export function deleteRecurring(id) {
+  return serial(async () => {
+    assertCan('settings');
+    const next = recurringList().filter((x) => x.id !== id);
+    await commit([kvOp('recurring', next), auditOp('recurring.delete', 'settings', id, {})], () => { S.kv.recurring = next; });
+  });
+}
+
+function setRecurringNext(id, next) {
+  return serial(async () => {
+    const list = recurringList().map((x) => (x.id === id ? { ...x, nextDue: next, lastRunAt: nowISO() } : x));
+    await commit([kvOp('recurring', list)], () => { S.kv.recurring = list; });
+  });
+}
+
+/** تسجيل موعد واحد من قالب متكرر. الرقم المعرّف ثابت لكل موعد فلا تتكرر الحركة مهما أُعيدت المحاولة */
+function createFromRecurring(tpl, date) {
+  const id = `rec-${tpl.id}-${date}`;
+  const [y, m, d] = date.split('-').map(Number);
+  const occurredAt = date === dayKey() ? nowISO() : new Date(y, m - 1, d, 12, 0, 0).toISOString();
+  const note = tpl.note || tpl.title || '';
+  if (tpl.kind === 'expense') return addExpense({ id, amount: tpl.amount, currency: tpl.currency, categoryId: tpl.categoryId, note, occurredAt });
+  const c = S.contacts.get(tpl.contactId);
+  const isDebt = tpl.type === 'debt_me' || tpl.type === 'debt_on';
+  return addTx({ id, contactId: tpl.contactId, type: tpl.type, currency: tpl.currency, amount: tpl.amount, note, occurredAt, dueDate: isDebt ? termDue(c?.payTerm || null, date) || null : null });
+}
+
+let recBusy = false;
+const recFailed = new Set(); // قوالب تلقائية تعذّر تسجيلها في هذه الجلسة: تظهر للمستخدم ليعالجها
+/**
+ * يسجّل القوالب «التلقائية» المستحقة بتاريخ استحقاقها (عند فتح التطبيق أو العودة إليه).
+ * قوالب «التذكير» تبقى في قائمة المستحقات حتى يسجّلها المستخدم أو يتخطاها.
+ */
+export async function runRecurring(today = dayKey()) {
+  if (recBusy || !S.session) return [];
+  recBusy = true;
+  const made = [];
+  try {
+    for (const tpl of recurringList()) {
+      if (!tpl.active || tpl.mode !== 'auto' || !tpl.nextDue || tpl.nextDue > today || !recurringValid(tpl)) continue;
+      const { dates, next } = dueDates(tpl, today);
+      try {
+        for (const d of dates) made.push({ tpl, date: d, rec: await createFromRecurring(tpl, d) });
+        await setRecurringNext(tpl.id, next);
+        recFailed.delete(tpl.id);
+      } catch (e) { recFailed.add(tpl.id); console.warn('recurring', e); }
+    }
+  } finally { recBusy = false; }
+  return made;
+}
+
+/** المستحقات التي تنتظر المستخدم: تذكيرات حان موعدها، وقوالب تلقائية تعذّر تسجيلها */
+export function recurringPending(today = dayKey()) {
+  const out = [];
+  for (const tpl of recurringList()) {
+    if (!tpl.active || !tpl.nextDue || tpl.nextDue > today) continue;
+    if (tpl.mode === 'auto' && recurringValid(tpl) && !recFailed.has(tpl.id)) continue; // تُسجَّل تلقائيًا بعد لحظات
+    out.push({ tpl, date: tpl.nextDue, more: dueDates(tpl, today, 24).dates.length - 1 });
+  }
+  return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+}
+
+/** تسجيل أقرب موعد مستحق من قالب تذكير، أو تخطيه بلا تسجيل */
+export async function settleRecurring(id, record) {
+  const tpl = recurringList().find((x) => x.id === id);
+  if (!tpl || !tpl.nextDue) fail('الحركة المتكررة غير موجودة');
+  let rec = null;
+  if (record) {
+    if (!recurringValid(tpl)) fail(tpl.kind === 'expense' ? 'تصنيف هذه الحركة المتكررة لم يعد موجودًا. عدّلها أولًا.' : 'صاحب هذه الحركة المتكررة مؤرشف أو محذوف. عدّلها أولًا.');
+    rec = await createFromRecurring(tpl, tpl.nextDue);
+  }
+  await setRecurringNext(id, nextDue(tpl.nextDue, tpl.freq, tpl.start));
+  return rec;
 }
 
 // ---------- أسعار الصرف الحالية وتحويل العملة ----------

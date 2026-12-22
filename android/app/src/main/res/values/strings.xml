@@ -4,4 +4,10 @@
     <string name="title_activity_main">دفتر الديون والمصاريف YUSR</string>
     <string name="package_name">com.yaserh.daftar</string>
     <string name="custom_url_scheme">com.yaserh.daftar</string>
+    <string name="widget_name">دفتر الديون: عليهم ولهم</string>
+    <string name="widget_desc">مجموع ما عليهم وما لهم، مع زر تسجيل سريع</string>
+    <string name="widget_label_me">عليهم</string>
+    <string name="widget_label_on">لهم</string>
+    <string name="widget_add">تسجيل</string>
+    <string name="widget_add_plus">+ تسجيل</string>
 </resources>

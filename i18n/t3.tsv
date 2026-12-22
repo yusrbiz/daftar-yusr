@@ -67,14 +67,14 @@
 506	I paid money to {name}	میں نے {name} کو رقم ادا کی	{name} kişisine para ödedim	Ich habe {name} Geld bezahlt
 507	I paid money to the person	میں نے شخص کو رقم ادا کی	Kişiye para ödedim	Ich habe der Person Geld bezahlt
 508	1 minute	1 منٹ	1 dakika	1 Minute
-509	Debt owed by them	ان پر قرض	Ona ait borç	Schuld von ihm
+509	Debt they owe	ان پر قرض	Ona ait borç	Schuld von ihm
 510	I owe	مجھ پر قرض	Borçluyum	Ich schulde
 511	Debt owed to them	ان کا قرض	Onun alacağı	Schuld an ihn
 512	Owed to me	میرا قرض	Alacağım	Mir geschuldet
 513	Overdue debt: {name}	تاخیر شدہ قرض: {name}	Vadesi geçen borç: {name}	Überfällige Schuld: {name}
 514	Debt due: {name}	واجب الادا قرض: {name}	Vadesi gelen borç: {name}	Fällige Schuld: {name}
-515	New debts you owe	آپ پر نئے قرضے	Yeni borçlarınız	Neue Schulden von dir
-516	New debts owed to you	آپ کے نئے قرضے	Yeni alacaklarınız	Neue Forderungen
+515	New debts owed to them	ان کے نئے قرضے	Yeni borçlarınız	Neue Schulden von dir
+516	New debts they owe	ان پر نئے قرضے	Yeni alacaklarınız	Neue Forderungen
 517	paid	ادا کیا	ödendi	bezahlt
 518	Great	بہت خوب	Harika	Super
 519	Back	واپس	Geri	Zurück

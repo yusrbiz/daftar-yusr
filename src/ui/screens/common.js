@@ -2,7 +2,7 @@
 import { html } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
-import { S, analysis, isOwner } from '../../data/store.js';
+import { S, analysis, isOwner, creditState } from '../../data/store.js';
 import { TypeIcon, typeLabel, Money, Bal, Avatar, KIND_LABEL, curShort, nonZero, isDiscount, FLOW_META, typeForFlow } from '../components.js';
 import { openNewTx } from './forms.js';
 import { fmtRelative, fmtDate, daysBetween, dayKey } from '../../core/util.js';
@@ -32,17 +32,18 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
   const an = a || analysis(c.id);
   const overdue = an.open.filter((o) => o.overdue);
   const bals = nonZero(an.bal);
+  const overLimit = (creditState(c, an.bal)?.over || 0) > 0;
   // في قائمة الأشخاص يكفي تاريخ آخر حركة بلا وقت، فيبقى السطر قصيرًا
   const sub = [c.phone, an.last ? fmtDate(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
   const open = onClick || (() => go('person', { id: c.id }));
-  // زرّا «+ قبض» و«− صرف» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
+  // زرّا «+ دين» و«− سداد» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
   const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(FLOW_META[f].label)} — ${c.name}`}
     onClick=${(e) => { e.stopPropagation(); openNewTx({ contactId: c.id, type: typeForFlow(f, c, an.bal) }); }}><${Icon} name=${FLOW_META[f].icon} size=${18} stroke=${3.2} /></button>`;
   const body = html`
     <${Avatar} name=${c.name} />
     <div class="grow">
       <div class="t1 wrapname">${c.name}</div>
-      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}</div>
+      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}${overLimit && !hideBalance && html` <span class="badge danger">${t('تجاوز السقف')}</span>`}</div>
     </div>
     ${!hideBalance && html`<div class="end">
       ${bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`)}
@@ -52,7 +53,7 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
     <${Avatar} name=${c.name} />
     <div class="grow">
       <div class="t1 wrapname">${c.name}</div>
-      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}</div>
+      <div class="t2">${sub}${overdue.length > 0 && !hideBalance && html` <span class="badge warn">${t('متأخر')}</span>`}${overLimit && !hideBalance && html` <span class="badge danger">${t('تجاوز السقف')}</span>`}</div>
     </div>
     <div class="end">
       ${!hideBalance && (bals.length === 0 ? html`<${Bal} cents=${0} />` : bals.map((cur) => html`<${Bal} cents=${an.bal[cur]} currency=${cur} />`))}

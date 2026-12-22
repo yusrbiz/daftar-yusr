@@ -749,3 +749,31 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .preview .pr { flex-wrap: wrap; }
 .preview .pr .bal { flex-wrap: wrap; justify-content: flex-end; white-space: normal; }
 .preview .pr .bal > span:last-child { white-space: nowrap; }
+
+/* ===== 1.5.0: سقف الدين، الميزانية، الحركات المتكررة، الإدخال الصوتي ===== */
+.limitbar { border-top: 1px solid var(--line); padding-top: 10px; }
+.limitbar .progress > div { background: var(--me); }
+.limitbar.near .progress > div { background: var(--warn); }
+.limitbar.near b { color: var(--warn); }
+.limitbar.over .progress > div { background: var(--danger); }
+.limitbar.over b { color: var(--danger); }
+.toast.warn { background: #7A4B00; }
+.bline { margin-top: 12px; }
+.bline .progress > div { background: var(--me); }
+.bline.near .progress > div { background: var(--warn); }
+.bline.over .progress > div { background: var(--danger); }
+.bline .btxt { color: var(--text-2); }
+.bline.near .btxt { color: var(--warn); font-weight: 700; }
+.bline.over .btxt { color: var(--danger); font-weight: 700; }
+.brow { align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.brow:last-child { border-bottom: 0; }
+.recdue { border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent); }
+.recrow { display: flex; align-items: center; gap: 8px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+.recrow .btn.sm { flex: none; }
+.quickbar .qb-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; text-align: start; color: inherit; }
+.quickbar .qb-mic, .qmic { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--primary) 35%, transparent); }
+.qwrap { position: relative; }
+.qwrap .qinput.withmic { padding-inline-end: 62px; }
+.qwrap .qmic { position: absolute; inset-inline-end: 10px; bottom: 12px; }
+.qmic.on { animation: micPulse 1s ease-in-out infinite; }
+@keyframes micPulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 22%, transparent); } }
