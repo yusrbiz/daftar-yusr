@@ -22,6 +22,7 @@ export function applyAppearance() {
   const dark = st.theme === 'dark' || (st.theme === 'auto' && isNightNow());
   const root = document.documentElement;
   root.classList.toggle('dark', dark);
+  try { localStorage.setItem('daftar.dark', dark ? '1' : '0'); } catch (_) { /* لون شاشة البداية فقط */ }
   root.style.setProperty('--fs', `${16 * (st.fontScale || 1)}px`);
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', dark ? '#0D1116' : '#F3F5F8');

@@ -1,0 +1,1 @@
+schulden,schuldenbuch,ausgaben,kunden,lieferanten,kontoauszug,laden,kasse,raten,budget,händler

@@ -1,0 +1,6 @@
+• Geciken ödemeler ve ödeme günleri için bildirimler; saatleri ve günleri siz seçin
+• Müşteriye özel borç limiti ve aşılmadan önce uyarı
+• Tekrarlanan kayıtlar: kira, maaş ve taksit; otomatik veya hatırlatmalı
+• Aylık gider bütçesi ve yaklaşınca uyarı
+• Daha anlaşılır düğmeler: “+ Borç” ve “− Ödeme”
+• Birçok düzeltme, iyileştirme ve daha güçlü veri koruması

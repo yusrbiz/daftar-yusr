@@ -1,0 +1,4 @@
+• Notifications for late payments and due dates, at the hours and days you choose
+• Reminders for debts with no due date and for what you owe suppliers, plus a weekly summary
+• Light mode is now the default
+• Fixes and improvements

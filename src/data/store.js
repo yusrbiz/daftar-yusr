@@ -47,7 +47,7 @@ const fail = (m, c, p) => { throw new AppError(m, c, p); };
 
 // ---------- القيم الافتراضية ----------
 export const DEFAULT_SETTINGS = {
-  theme: 'auto',
+  theme: 'light', // النهاري هو الافتراضي؛ الليلي والتلقائي من الإعدادات
   fontScale: 1,
   lang: 'ar',
   currencies: ['SAR', 'USD'],

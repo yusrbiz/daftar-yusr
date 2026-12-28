@@ -1,0 +1,6 @@
+• Benachrichtigungen bei Zahlungsverzug und Fälligkeit, zu Uhrzeiten und Tagen Ihrer Wahl
+• Schuldenlimit je Kunde, mit Warnung vor dem Überschreiten
+• Wiederkehrende Buchungen: Miete, Gehalt und Raten, automatisch oder mit Erinnerung
+• Monatsbudget für Ausgaben mit Hinweis, wenn es knapp wird
+• Klarere Tasten: „+ Schuld“ und „− Zahlung“
+• Viele Fehlerbehebungen und besserer Datenschutz

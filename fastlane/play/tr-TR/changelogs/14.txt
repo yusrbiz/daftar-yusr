@@ -1,0 +1,4 @@
+• Geciken ödemeler ve ödeme günleri için bildirimler; saatleri ve günleri siz seçin
+• Vadesiz borçlar ve tedarikçilere borcunuz için hatırlatma, haftalık özet
+• Varsayılan görünüm artık açık
+• Düzeltmeler ve iyileştirmeler

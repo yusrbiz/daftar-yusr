@@ -1889,5 +1889,6 @@ export default {
 "اختر يومًا واحدًا على الأقل": "En az bir gün seçin",
 "حتى تذكّر العميل مبكرًا": "Müşteriye önceden hatırlatmanız için",
 "من يستحق عليه السداد اليوم": "Bugün kim ödeyecek",
-"يوم واحد": "1 gün"
+"يوم واحد": "1 gün",
+"المظهر النهاري هو الافتراضي الآن، ويمكنك اختيار الليلي أو التلقائي من الإعدادات": "Varsayılan görünüm artık açık; koyu veya otomatik görünümü Ayarlar’dan seçin"
 };

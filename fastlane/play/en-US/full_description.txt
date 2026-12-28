@@ -1,0 +1,35 @@
+A simple, fast debt book for shop owners and merchants — a replacement for the paper ledger. See at a glance who owes you, what you owe suppliers and where your money goes.
+
+■ Debts
+• Just two buttons for every entry, “+ Debt” and “− Payment”, next to every customer and supplier.
+• A clear balance for each person, with overdue amounts and the next due date.
+• Split a debt into installments and set a payment term per customer.
+• A credit limit per customer, with a warning before it is exceeded.
+• Documented discounts and settlements; earlier entries stay on record.
+
+■ Notifications
+• Late payment alerts: every day, every 3 days or every week.
+• Reminders before and on the due date, and for what you owe suppliers.
+• You choose the hours and days, and turn each type on or off.
+
+■ Account statements
+• For a month, a range or since the last settlement, as PDF, image or Excel.
+• Send statements and receipts on WhatsApp, with your shop logo.
+• Ready-made WhatsApp reminders for late payers.
+
+■ Expenses and cash box
+• Expenses by category, with photos of invoices and documents.
+• Cash box balance with deposits, withdrawals and counts.
+• A monthly budget, and recurring entries such as rent and salaries.
+• Split expenses with partners or friends.
+
+■ And more
+• One or two currencies, with currency exchange and its profits.
+• Statistics with charts for a month, a year or any range.
+• Import customers and balances from Excel.
+• A recycle bin, and undo for the last 50 actions.
+• Automatic daily backup on your phone, and an optional copy to your own Google Drive.
+• Lock the app with your fingerprint or phone passcode.
+• Light and dark mode, in five languages: Arabic, English, Urdu, Turkish and German.
+
+Your privacy comes first: your data stays on your phone only. No account, no servers, no ads, no tracking.

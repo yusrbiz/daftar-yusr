@@ -1889,5 +1889,6 @@ export default {
 "اختر يومًا واحدًا على الأقل": "Wählen Sie mindestens einen Tag",
 "حتى تذكّر العميل مبكرًا": "Damit Sie den Kunden rechtzeitig erinnern",
 "من يستحق عليه السداد اليوم": "Wer heute zahlen muss",
-"يوم واحد": "1 Tag"
+"يوم واحد": "1 Tag",
+"المظهر النهاري هو الافتراضي الآن، ويمكنك اختيار الليلي أو التلقائي من الإعدادات": "Das helle Design ist jetzt Standard; Dunkel oder Automatisch wählen Sie in den Einstellungen"
 };

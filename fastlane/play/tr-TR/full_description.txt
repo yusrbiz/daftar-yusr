@@ -1,0 +1,35 @@
+Esnaf ve tüccarlar için sade ve hızlı bir borç defteri; kâğıt veresiye defterinin yerini alır. Kimin size borcu var, tedarikçilere ne kadar borçlusunuz ve paranız nereye gidiyor, bir bakışta görün.
+
+■ Borçlar
+• Her kayıt için yalnızca iki düğme: “+ Borç” ve “− Ödeme”, her müşteri ve tedarikçinin yanında.
+• Her kişi için net bakiye, geciken tutar ve sıradaki ödeme günü.
+• Borcu taksitlere bölün, müşteriye özel ödeme süresi belirleyin.
+• Müşteriye özel borç limiti ve aşılmadan önce uyarı.
+• Kayıtlı indirim ve hesap kapatma; eski kayıtlar saklanır.
+
+■ Bildirimler
+• Geciken ödeme bildirimi: her gün, 3 günde bir veya her hafta.
+• Ödeme gününden önce ve o gün hatırlatma; tedarikçilere borcunuz için de.
+• Saatleri ve günleri siz seçin, her türü ayrı açıp kapatın.
+
+■ Hesap ekstresi
+• Bir ay, bir dönem veya son kapanıştan beri; PDF, resim veya Excel.
+• Ekstreyi ve makbuzu dükkânınızın logosuyla WhatsApp’tan gönderin.
+• Ödemesi gecikenler için hazır WhatsApp mesajları.
+
+■ Giderler ve kasa
+• Kategoriye göre giderler, fatura ve belge fotoğraflarıyla.
+• Kasa bakiyesi; para yatırma, çekme ve sayım.
+• Aylık bütçe; kira ve maaş gibi tekrarlanan kayıtlar.
+• Giderleri ortaklarınız veya arkadaşlarınızla bölüşün.
+
+■ Ve dahası
+• Bir veya iki para birimi, döviz değişimi ve kârı.
+• Ay, yıl veya istediğiniz dönem için grafikli istatistikler.
+• Müşterileri ve bakiyeleri Excel’den içe aktarın.
+• Çöp kutusu ve son 50 işlemi geri alma.
+• Telefonda günlük otomatik yedek ve isteğe bağlı olarak kendi Google Drive hesabınıza kopya.
+• Uygulamayı parmak izi veya telefon kilidiyle kilitleyin.
+• Açık ve koyu görünüm; beş dil: Arapça, İngilizce, Urduca, Türkçe ve Almanca.
+
+Önce gizliliğiniz: Verileriniz yalnızca telefonunuzda kalır. Hesap yok, sunucu yok, reklam yok, izleme yok.

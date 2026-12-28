@@ -1,0 +1,6 @@
+• Notifications for late payments and due dates, at the hours and days you choose
+• Credit limit per customer, with a warning before it is exceeded
+• Recurring entries: rent, salaries and installments, recorded automatically or with a reminder
+• Monthly expense budget with an alert when you get close
+• Clearer buttons: “+ Debt” and “− Payment”
+• Many fixes and improvements, and stronger data protection

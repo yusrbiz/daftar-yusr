@@ -1889,5 +1889,6 @@ export default {
 "اختر يومًا واحدًا على الأقل": "Choose at least one day",
 "حتى تذكّر العميل مبكرًا": "So you can remind the customer early",
 "من يستحق عليه السداد اليوم": "Who has to pay today",
-"يوم واحد": "1 day"
+"يوم واحد": "1 day",
+"المظهر النهاري هو الافتراضي الآن، ويمكنك اختيار الليلي أو التلقائي من الإعدادات": "Light mode is now the default; choose dark or automatic in Settings"
 };

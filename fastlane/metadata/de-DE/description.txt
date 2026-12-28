@@ -1,0 +1,35 @@
+Ein einfaches, schnelles Schuldenbuch für Ladenbesitzer und Händler – statt des Papierhefts. Sehen Sie auf einen Blick, wer Ihnen schuldet, was Sie Lieferanten schulden und wohin Ihr Geld geht.
+
+Schulden:
+• Nur zwei Tasten pro Buchung: „+ Schuld“ und „− Zahlung“, neben jedem Kunden und Lieferanten.
+• Klarer Saldo je Person, mit Rückständen und nächstem Zahlungstermin.
+• Schulden in Raten aufteilen, Zahlungsziel je Kunde festlegen.
+• Schuldenlimit je Kunde, mit Warnung vor dem Überschreiten.
+• Dokumentierte Rabatte und Kontoausgleich; frühere Buchungen bleiben erhalten.
+
+Benachrichtigungen:
+• Hinweis bei Zahlungsverzug: täglich, alle 3 Tage oder wöchentlich.
+• Erinnerung vor und am Fälligkeitstag, auch an Ihre Zahlungen an Lieferanten.
+• Uhrzeiten und Tage wählen Sie selbst; jede Art lässt sich ein- und ausschalten.
+
+Kontoauszug:
+• Für einen Monat, einen Zeitraum oder seit dem letzten Ausgleich, als PDF, Bild oder Excel.
+• Auszug und Quittung per WhatsApp senden, mit dem Logo Ihres Ladens.
+• Fertige WhatsApp-Erinnerungen für säumige Zahler.
+
+Ausgaben und Kasse:
+• Ausgaben nach Kategorie, mit Fotos von Rechnungen und Dokumenten.
+• Kassenstand mit Einlagen, Entnahmen und Zählung.
+• Monatsbudget und wiederkehrende Buchungen wie Miete und Gehälter.
+• Ausgaben mit Partnern oder Freunden teilen.
+
+Und mehr:
+• Eine oder zwei Währungen, mit Geldwechsel und Wechselgewinn.
+• Statistiken mit Diagrammen für Monat, Jahr oder Zeitraum.
+• Kunden und Salden aus Excel importieren.
+• Papierkorb und Rückgängig für die letzten 50 Vorgänge.
+• Automatische tägliche Sicherung auf dem Telefon, Kopie in iCloud Drive oder „Dateien“.
+• App mit Face ID oder Telefoncode sperren.
+• Helles und dunkles Design, fünf Sprachen: Arabisch, Englisch, Urdu, Türkisch und Deutsch.
+
+Ihre Privatsphäre zuerst: Ihre Daten bleiben nur auf Ihrem Telefon. Kein Konto, keine Server, keine Werbung, kein Tracking.
