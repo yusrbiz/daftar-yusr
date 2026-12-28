@@ -64,8 +64,8 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
 
 /** عدد الأيام بصياغة عربية صحيحة */
 export function daysText(n) {
+  if (n === 1) return t('يوم واحد');
   if (lang() !== 'ar') return t('{n} يوم', { n });
-  if (n === 1) return 'يوم واحد';
   if (n === 2) return 'يومين';
   if (n >= 3 && n <= 10) return `${n} أيام`;
   return `${n} يومًا`;

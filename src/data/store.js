@@ -7,6 +7,7 @@ import { uid, nowISO, dayKey, norm, normCompact, intlPhone, cleanPhone } from '.
 import { CUR, activeCurrencies, setActiveCurrencies, parseRate, convert, pairKey } from '../core/money.js';
 import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue } from '../core/ledger.js';
 import { FREQS, dueDates, nextDue } from '../core/recurring.js';
+import { normalizeReminders } from '../core/reminders.js';
 import { fxLedger, solveExchange, ROUND_STEPS } from '../core/fx.js';
 import { computeShares, memberBalances, ME } from '../core/split.js';
 
@@ -53,7 +54,7 @@ export const DEFAULT_SETTINGS = {
   inactiveDays: 60,
   compressPhotos: true,
   startTab: 'home', // الشاشة التي يبدأ عليها التطبيق: home | customers | suppliers | expenses
-  reminders: { enabled: true, hour: 9, dayBefore: true, overdue: true, hideDetails: false },
+  reminders: normalizeReminders(null), // التفاصيل في core/reminders.js
   waTemplates: {
     statement: 'مرحبًا [الاسم]، نرسل لك كشف حسابك لدى [اسم المحل] عن الفترة [الفترة]. يُرجى الاطلاع، وشكرًا لتعاملك معنا.',
     reminder: 'مرحبًا [الاسم]، تذكير ودي بأن المبلغ المتبقي المستحق بتاريخ [التاريخ] هو [المبلغ والعملة]. إذا تم السداد، يُرجى إبلاغنا لتحديث الحساب. شكرًا لك.',
@@ -131,7 +132,7 @@ function indexTx(t) {
 
 // ---------- القراءة ----------
 export const kv = (k) => S.kv[k];
-export const settings = () => ({ ...DEFAULT_SETTINGS, ...(S.kv.settings || {}), reminders: { ...DEFAULT_SETTINGS.reminders, ...(S.kv.settings?.reminders || {}) }, waTemplates: { ...DEFAULT_SETTINGS.waTemplates, ...(S.kv.settings?.waTemplates || {}) } });
+export const settings = () => ({ ...DEFAULT_SETTINGS, ...(S.kv.settings || {}), reminders: normalizeReminders(S.kv.settings?.reminders), waTemplates: { ...DEFAULT_SETTINGS.waTemplates, ...(S.kv.settings?.waTemplates || {}) } });
 export const business = () => S.kv.business || null;
 export const isOnboarded = () => !!S.kv.business;
 

@@ -499,6 +499,7 @@ test('exchange rate accepts decimal comma', () => {
 
 // ---------- 1.5.0: الحركات المتكررة وميزانية المصاريف ----------
 import { nextDue, dueDates } from '../src/core/recurring.js';
+import { normalizeReminders, planReminders } from '../src/core/reminders.js';
 import { budgetStatus, budgetAlert, budgetLevel } from '../src/core/budget.js';
 
 test('الحركة الشهرية تحفظ يوم الشهر الأصلي حتى بعد شهر قصير', () => {
@@ -658,4 +659,87 @@ test('سقف الدين: الرصيد المقدّم للعميل يُستهلك
   assert.equal(creditState(c, { SAR: -50000 }, 170000).over, 20000);
   assert.equal(creditState(c, { SAR: 90000 }, 20000).over, 10000);
   assert.equal(creditState(c, { SAR: -50000 }).used, 0);
+});
+
+// ---------- الإشعارات ----------
+test('الإشعارات: نقل الإعدادات القديمة ورفض القيم الفاسدة', () => {
+  const old = normalizeReminders({ enabled: true, hour: 18, dayBefore: false, overdue: false, hideDetails: true });
+  assert.deepEqual([old.times, old.beforeOn, old.lateOn, old.hideDetails], [['18:00'], false, false, true]);
+  const def = normalizeReminders(undefined);
+  assert.deepEqual([def.times, def.beforeOn, def.before, def.lateOn, def.late, def.enabled, def.days.length], [['09:00'], true, 1, true, 'every3', true, 7]);
+  const bad = normalizeReminders({ times: ['25:00', '9:00', '<x>', '17:30', '08:15', '17:30'], late: 'x', before: 99, weeklyDay: 9, dailyTime: '99:99', idle: 7, days: [9, 'x', 5, 5, -1] });
+  assert.deepEqual(bad.days, [5]);
+  assert.equal(normalizeReminders({ days: [] }).days.length, 7);
+  assert.deepEqual([bad.times, bad.late, bad.before, bad.weeklyDay, bad.dailyTime, bad.idle], [['08:15', '17:30'], 'every3', 1, 0, '21:00', 30]);
+  assert.equal(normalizeReminders({ times: ['01:00', '02:00', '03:00', '04:00', '05:00'] }).times.length, 4);
+});
+
+const DUE = (p) => ({ txId: 't', contactId: 'c', name: 'أحمد', dir: 'me', currency: 'SAR', i: 1, n: 1, remaining: 1000, due: '2026-12-20', ...p });
+const NOW = new Date(2026, 11, 28, 8, 0);
+const plan = (r, p = {}) => planReminders({ r: normalizeReminders(r), now: NOW, ...p });
+const days = (l, k) => l.filter((e) => e.kind === k).map((e) => e.day);
+
+test('الإشعارات: المتأخرون يتكررون حسب الاختيار حتى السداد', () => {
+  assert.equal(days(plan({ late: 'daily' }, { dues: [DUE()], horizon: 9 }), 'late').length, 10);
+  const e3 = days(plan({ late: 'every3' }, { dues: [DUE()], horizon: 29 }), 'late');
+  assert.equal(e3.length, 10);
+  assert.deepEqual(e3.slice(1).map((d, i) => (new Date(d) - new Date(e3[i])) / 864e5), Array(9).fill(3));
+  const w = days(plan({ late: 'weekly' }, { dues: [DUE()], horizon: 30 }), 'late');
+  assert.ok(w.length >= 4 && w.every((d) => new Date(`${d}T12:00`).getDay() === 0));
+  assert.equal(days(plan({ late: 'once' }, { dues: [DUE()] }), 'late').length, 0); // تأخر من قبل
+  assert.deepEqual(days(plan({ late: 'once' }, { dues: [DUE({ due: '2026-12-30' })] }), 'late'), ['2026-12-31']);
+  assert.equal(days(plan({ lateOn: false }, { dues: [DUE()] }), 'late').length, 0);
+  assert.equal(days(plan({ late: 'daily' }, { dues: [DUE({ remaining: 0 })] }), 'late').length, 0); // سُدّد
+});
+
+test('الإشعارات: أول يوم تأخر يصل دائمًا، والمتأخرون يُجمعون في إشعار واحد', () => {
+  const l = plan({ late: 'weekly', beforeOn: false, due: false }, { dues: [DUE({ due: '2026-12-29' }), DUE({ contactId: 'd', due: '2026-12-01' }), DUE({ contactId: 's', dir: 'on', due: '2026-12-01' })], horizon: 3 });
+  const d30 = l.filter((e) => e.day === '2026-12-30');
+  assert.equal(d30.length, 1);
+  assert.equal(d30[0].items.length, 2); // العميلان معًا، والمورد ليس في يومه
+});
+
+test('الإشعارات: الأوقات المختارة، والوقت الذي مضى لا يُجدول', () => {
+  const l = plan({ times: ['07:00', '09:30', '17:00'], late: 'daily' }, { dues: [DUE()], horizon: 1 });
+  assert.deepEqual(l.map((e) => `${e.day} ${e.at.getHours()}:${e.at.getMinutes()}`), ['2026-12-28 9:30', '2026-12-28 17:0', '2026-12-29 7:0', '2026-12-29 9:30', '2026-12-29 17:0']);
+  assert.ok(l.every((e) => e.at > NOW));
+});
+
+test('الإشعارات: قبل الموعد ويومه، والموردون يمكن إيقافهم', () => {
+  const dues = [DUE({ due: '2027-01-05' }), DUE({ contactId: 's', dir: 'on', due: '2027-01-05' })];
+  const l = plan({ before: 3, lateOn: false }, { dues });
+  assert.deepEqual(l.map((e) => [e.kind, e.dir, e.day]), [['before', 'me', '2027-01-02'], ['before', 'on', '2027-01-02'], ['due', 'me', '2027-01-05'], ['due', 'on', '2027-01-05']]);
+  assert.ok(plan({ suppliers: false }, { dues }).every((e) => e.dir === 'me'));
+  assert.equal(plan({ enabled: false }, { dues }).length, 0);
+});
+
+test('الإشعارات: ديون بلا موعد، والمتكررة، والمسائي، والأسبوعي، والنسخ، والحد الأقصى', () => {
+  const idle = [{ contactId: 'c', name: 'x', sums: { SAR: 5 }, base: '2026-12-10' }];
+  assert.deepEqual(days(plan({ idle: 30 }, { idle }), 'idle'), ['2027-01-09', '2027-02-08']);
+  assert.equal(days(plan({ idleOn: false }, { idle }), 'idle').length, 0);
+  assert.deepEqual(days(plan({}, { recs: [{ id: 'r', nextDue: '2026-12-20' }] }), 'recurring'), ['2026-12-28']); // موعد فات ولم يُسجَّل
+  assert.equal(days(plan({ daily: true }, {}), 'daily')[0], '2026-12-28');
+  assert.equal(days(plan({ daily: true }, { hasEntryToday: true }), 'daily')[0], '2026-12-29');
+  const w = days(plan({ weekly: true, weeklyDay: 4 }, {}), 'weekly');
+  assert.ok(w.length >= 6 && w.every((d) => new Date(`${d}T12:00`).getDay() === 4));
+  assert.deepEqual(days(plan({}, { backupBase: new Date(2026, 11, 28) }), 'backup'), ['2027-01-11']);
+  assert.equal(plan({ late: 'daily', times: ['09:00', '12:00', '15:00', '18:00'] }, { dues: [DUE()], limit: 60 }).length, 60);
+});
+
+test('الإشعارات: أيام الراحة لا يصل فيها شيء، ولا يضيع ما يقع فيها', () => {
+  const workdays = [0, 1, 2, 3, 4, 6]; // بلا الجمعة
+  const fri = '2027-01-01';
+  const l = plan({ days: workdays, late: 'once', before: 2 }, { dues: [DUE({ due: fri }), DUE({ contactId: 'x', due: '2026-12-31' })] });
+  assert.ok(l.every((e) => e.at.getDay() !== 5));
+  assert.deepEqual(l.map((e) => [e.kind, e.items[0].due, e.day, e.days]), [
+    ['before', '2026-12-31', '2026-12-29', 2], ['before', fri, '2026-12-30', 2],
+    ['due', '2026-12-31', '2026-12-31', 0], ['due', fri, '2026-12-31', 1], // موعد الجمعة يُذكَّر به الخميس
+    ['late', '2026-12-31', '2027-01-02', undefined], // تأخر الجمعة يصل السبت
+  ].map((x) => x));
+  assert.ok(plan({ days: workdays, late: 'daily', daily: true }, { dues: [DUE()], recs: [{ id: 'r', nextDue: fri }] }).every((e) => e.at.getDay() !== 5));
+  assert.deepEqual(days(plan({ days: workdays }, { recs: [{ id: 'r', nextDue: fri }] }), 'recurring'), ['2027-01-02']);
+  // يوم واحد في الأسبوع: لا يضيع دين ولا يتكرر
+  const one = plan({ days: [1], late: 'once', beforeOn: false, times: ['09:00'] }, { dues: [0, 1, 2, 3, 4, 5, 6].map((k) => DUE({ contactId: `c${k}`, due: `2027-01-0${k + 4 > 9 ? 9 : k + 4}` })) });
+  const seen = one.filter((e) => e.kind === 'late').flatMap((e) => e.items.map((x) => x.contactId)).sort();
+  assert.deepEqual(seen, ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
 });

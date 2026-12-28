@@ -104,12 +104,12 @@ export function ReportsScreen() {
     </div></div>`;
 }
 
-export function ReportScreen({ kind }) {
+export function ReportScreen({ kind, soon }) {
   useStore();
   const [cur, setCur] = useState(activeCurrencies()[0]);
   const [period, setPeriod] = useState(initPeriod());
   const [days, setDays] = useState(settings().inactiveDays || 60);
-  const [dueSoon, setDueSoon] = useState(false);
+  const [dueSoon, setDueSoon] = useState(!!soon);
   if (!isOwner()) return html`<${Header} title=${t('التقارير')} /><${NotAllowed} />`;
   const meta = REPORTS.find((r) => r.kind === kind) || REPORTS[0];
   const curs = activeCurrencies();

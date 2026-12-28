@@ -196,6 +196,18 @@ export async function scheduleNotifications(list) {
   }
 }
 
+/** إشعار فوري (للتجربة من صفحة الإعدادات) */
+export async function showNotification(n) {
+  if (!isNative) throw needNative();
+  await LocalNotifications.schedule({ notifications: [n] });
+}
+
+/** صفحة إشعارات التطبيق في إعدادات الجوال (عند رفض الإذن سابقًا لا يعرض النظام السؤال مرة أخرى) */
+export async function openNotificationSettings() {
+  if (!isNative) throw needNative();
+  await DaftarNative.openNotificationSettings();
+}
+
 export function onNotificationTap(handler) {
   if (!isNative) return () => {};
   const p = LocalNotifications.addListener('localNotificationActionPerformed', (ev) => handler(ev.notification?.extra || {}));

@@ -2,12 +2,14 @@ import { html, useState } from '../h.js';
 import { QuickBar } from './quick.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, business, homeTotals, recentTxs, isOwner, session, hasLock, logout, can, kv, analysis, hasDemoData, seedDemo, clearDemo, setKV } from '../../data/store.js';
+import { S, business, homeTotals, recentTxs, isOwner, session, hasLock, logout, can, kv, analysis, hasDemoData, seedDemo, clearDemo, setKV, settings } from '../../data/store.js';
 import { useStore, Money, Empty, curName, curShort, curColor, Avatar, Bal, fitFont } from '../components.js';
 import { activeCurrencies } from '../../core/money.js';
 import { TxRow, DueRow, SectionTitle, daysText } from './common.js';
 import { go, setTab, openSheet, confirmDialog, toast, toastError, withBusy } from '../nav.js';
-import { useApp } from '../appstate.js';
+import { useApp, setApp } from '../appstate.js';
+import { enableNotifications } from '../reminders.js';
+import { isNative } from '../../platform/native.js';
 import { fmtRelative, daysBetween, dayKey, fmtDate } from '../../core/util.js';
 import { fmt } from '../../core/money.js';
 import { openNewTx, openContactForm, openExpenseForm } from './forms.js';
@@ -28,6 +30,18 @@ function StatusLine() {
 
 export const OFFSITE_DAYS = 14;
 
+// سؤال الإشعارات: يظهر مرة، وإذا أغلقه المستخدم لا يعود إلا بعد شهر
+const NOTIF_ASK = 'daftar.notifAsk';
+const notifAskDue = () => { try { return Date.now() - Number(localStorage.getItem(NOTIF_ASK) || 0) > 30 * 864e5; } catch (_) { return false; } };
+const snoozeNotif = () => { try { localStorage.setItem(NOTIF_ASK, String(Date.now())); } catch (_) { /* */ } setApp({}); };
+async function askNotif() {
+  try {
+    if ((await enableNotifications()) === 'granted') { toast(t('تم تشغيل الإشعارات')); return; }
+    snoozeNotif();
+    go('reminders'); // رُفض الإذن: الشاشة تشرح كيف يُسمح به من إعدادات الجوال
+  } catch (e) { toastError(e); }
+}
+
 /** تنبيه واحد فقط في كل مرة، بترتيب الأهمية */
 function Banners() {
   const app = useApp();
@@ -41,6 +55,10 @@ function Banners() {
   }
   if (isOwner() && hasDemoData()) {
     return html`<div class="banner info"><${Icon} name="sparkles" size=${18} /><span class="grow">${t('هذه بيانات تجريبية للتجربة فقط')}</span><button class="btn outline" onClick=${removeDemo}>${t('حذفها')}</button></div>`;
+  }
+  if (isNative && isOwner() && app.notif && app.notif !== 'granted' && settings().reminders.enabled && notifAskDue() && homeTotals().open.some((o) => o.direction === 'me')) {
+    return html`<div class="banner info"><${Icon} name="bell" size=${18} /><span class="grow">${t('هل تريد إشعارًا عند تأخر العملاء عن السداد؟')}</span>
+      <button class="btn primary" onClick=${askNotif}>${t('نعم')}</button><button class="iconbtn" aria-label=${t('لاحقًا')} onClick=${snoozeNotif}><${Icon} name="x" size=${18} /></button></div>`;
   }
   if (isOwner() && S.txs.size >= 5) {
     const off = [bs.lastOffsiteAt, bs.lastDriveAt, bs.lastFolderAt].filter(Boolean).sort().pop();

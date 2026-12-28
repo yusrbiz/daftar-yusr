@@ -4,21 +4,22 @@ import { Icon } from '../icons.js';
 import { t, LANGS, lang, loadLang } from '../i18n.js';
 import {
   S, business, settings, saveSettings, saveBusiness, isOwner, hasLock, security, setDeviceLock, saveSecurity,
-  logout, session, trashList, categoriesList, saveCategory, archiveCategory, setCurrencies, usedCurrencies, kv, can, DEFAULT_SETTINGS,
+  logout, session, trashList, categoriesList, saveCategory, archiveCategory, setCurrencies, usedCurrencies, kv, can, DEFAULT_SETTINGS, hasDemoData,
 } from '../../data/store.js';
 import { CATALOG, CUR, activeCurrencies } from '../../core/money.js';
-import { useStore, Header, MenuItem, Toggle, Seg, Field, Empty, curName, curShort } from '../components.js';
+import { useStore, Header, MenuItem, Toggle, Seg, Field, TimeInput, Empty, curName, curShort } from '../components.js';
 import { go, toast, toastError, confirmDialog, promptDialog, openSheet, SheetHead, actionSheet } from '../nav.js';
-import { useApp } from '../appstate.js';
-import { deviceAuthInfo, deviceAuth, notifPermission, isNative, platform, widgetSupported, canPinWidget, pinWidget } from '../../platform/native.js';
+import { useApp, setApp } from '../appstate.js';
+import { deviceAuthInfo, deviceAuth, notifPermission, openNotificationSettings, isNative, platform, widgetSupported, canPinWidget, pinWidget } from '../../platform/native.js';
 import { widgetShowsAmounts } from '../widget.js';
 import { fmtRelative, daysBetween, dayKey } from '../../core/util.js';
 import { catName } from './expenses.js';
 import { catIcon } from './forms.js';
-import { NotAllowed } from './common.js';
+import { NotAllowed, daysText } from './common.js';
 import { applyAppearance } from '../theme.js';
 import { RatesCard } from './exchange.js';
-import { rescheduleReminders } from '../reminders.js';
+import { rescheduleReminders, enableNotifications, testNotification, upcomingReminders, whenText, weekdayName } from '../reminders.js';
+import { MAX_TIMES } from '../../core/reminders.js';
 
 export function MoreScreen() {
   useStore();
@@ -80,7 +81,7 @@ export function SettingsScreen() {
         <${Seg} small value=${st.startTab || 'home'} onChange=${(v) => saveSettings({ startTab: v }).then(() => toast(t('تم الحفظ'))).catch(toastError)} options=${[{ v: 'home', l: t('الرئيسية') }, { v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردين') }, { v: 'expenses', l: t('المصاريف') }]} />
       </div>
       <div class="list mt12">
-        <${MenuItem} icon="bell" title=${t('التذكيرات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: `${st.reminders.hour}:00` }) : t('متوقفة')} onClick=${() => go('reminders')} />
+        <${MenuItem} icon="bell" title=${t('الإشعارات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: st.reminders.times.join(' · ') }) : t('متوقفة')} onClick=${() => go('reminders')} />
         <${MenuItem} icon="whatsapp" title=${t('رسائل واتساب')} sub=${t('نصوص الكشف والتذكير قابلة للتعديل')} onClick=${() => go('watemplates')} />
         <${MenuItem} icon="tag" title=${t('تصنيفات المصاريف')} onClick=${() => go('categories')} />
         <${MenuItem} icon="piggy" title=${t('ميزانية المصاريف')} sub=${kv('budgets') ? t('محدّدة — تنبيه عند 80% وعند التجاوز') : t('غير محدّدة')} onClick=${() => go('budget')} />
@@ -261,34 +262,93 @@ export function SecurityScreen() {
     </div></div>`;
 }
 
-// ---------- التذكيرات ----------
+// ---------- الإشعارات ----------
+const WEEK = [6, 0, 1, 2, 3, 4, 5]; // يبدأ العرض بالسبت
+
 export function RemindersScreen() {
   useStore();
-  const st = settings();
-  const r = st.reminders;
-  const [perm, setPerm] = useState('');
-  useEffect(() => { notifPermission(false).then(setPerm); }, []);
+  const app = useApp();
+  const r = settings().reminders;
+  const [testing, setTesting] = useState(false);
+  useEffect(() => { notifPermission(false).then((p) => setApp({ notif: p })); }, []);
   const set = async (p) => {
     try {
       const next = { ...r, ...p };
-      if (next.enabled) { const g = await notifPermission(true); setPerm(g); }
+      if (p.enabled) await enableNotifications();
       await saveSettings({ reminders: next });
       rescheduleReminders();
     } catch (e) { toastError(e); }
   };
-  return html`<${Header} title=${t('التذكيرات')} />
+  const allow = async () => {
+    try { if ((await enableNotifications()) !== 'granted') await openNotificationSettings(); } catch (e) { toastError(e); }
+  };
+  const test = async () => {
+    if (testing) return;
+    setTesting(true);
+    try {
+      if ((await enableNotifications()) !== 'granted') toast(t('الإشعارات غير مسموحة للتطبيق. اسمح بها من إعدادات الجوال.'), 'warn', 5000);
+      else { await testNotification(); toast(t('أُرسل إشعار تجربة إلى جوالك')); }
+    } catch (e) { toastError(e); }
+    setTesting(false);
+  };
+  const setTime = (i, v) => { const times = [...new Set(r.times.map((x, k) => (k === i ? v : x)))].sort(); set({ times }); };
+  const addTime = () => {
+    // الوقت المقترح: بعد آخر وقت بأربع ساعات، أو أول ساعة غير مستخدمة
+    const used = new Set(r.times);
+    const last = Number(r.times[r.times.length - 1].slice(0, 2));
+    const h = [last + 4, 17, 13, 9, 20, 11, 8].find((x) => x <= 22 && !used.has(`${String(x).padStart(2, '0')}:00`));
+    set({ times: [...r.times, `${String(h).padStart(2, '0')}:00`].sort() });
+  };
+  const toggleDay = (d) => {
+    const days = r.days.includes(d) ? r.days.filter((x) => x !== d) : [...r.days, d].sort();
+    if (!days.length) { toast(t('اختر يومًا واحدًا على الأقل'), 'warn'); return; }
+    set({ days });
+  };
+  // كل نوع: عنوان وشرح وزر تشغيل وإيقاف، وتحته خياره عند تشغيله
+  const row = (title, sub, key, more) => html`<div class="nrow"><div class="row between gap8"><div class="grow"><div class="small bold">${title}</div><div class="tiny muted">${sub}</div></div><${Toggle} label=${title} on=${r[key]} onChange=${(v) => set({ [key]: v })} /></div>${r[key] && more ? html`<div class="nopt">${more}</div>` : ''}</div>`;
+  const pick = (value, onChange, options, label) => html`<select class="select" aria-label=${label} value=${String(value)} onChange=${(e) => onChange(e.target.value)}>${options.map(([v, l]) => html`<option value=${String(v)}>${l}</option>`)}</select>`;
+  const next = r.enabled ? upcomingReminders()[0] : null;
+  const blocked = isNative && r.enabled && app.notif && app.notif !== 'granted';
+  return html`<${Header} title=${t('الإشعارات')} />
     <div class="scroll"><div class="page">
       <div class="card">
-        <div class="row between"><div><div class="bold">${t('تذكير بالديون المستحقة')}</div><div class="tiny muted">${t('غدًا، اليوم، وعند التأخر — بالمبلغ المتبقي فقط')}</div></div><${Toggle} on=${r.enabled} onChange=${(v) => set({ enabled: v })} /></div>
-        ${perm && perm !== 'granted' && r.enabled && html`<div class="note warn mt12"><${Icon} name="bell" size=${18} /><span class="grow">${t('الإشعارات غير مسموحة للتطبيق. اسمح بها من إعدادات الجوال.')}</span></div>`}
+        <div class="row between gap8"><div><div class="bold">${t('تشغيل الإشعارات')}</div><div class="tiny muted">${t('تعمل من داخل جوالك دون إنترنت ودون أي رسوم')}</div></div><${Toggle} label=${t('تشغيل الإشعارات')} on=${r.enabled} onChange=${(v) => set({ enabled: v })} /></div>
+        ${blocked && html`<div class="note warn mt12"><${Icon} name="bell" size=${18} /><span class="grow">${t('الجوال لا يسمح لهذا التطبيق بإرسال الإشعارات.')}</span></div>
+          <button class="btn primary block mt8" onClick=${allow}>${t('السماح بالإشعارات')}</button>`}
+        ${r.enabled && !blocked && (next
+          ? html`<div class="note info mt12"><${Icon} name="bell" size=${18} /><span class="grow"><b>${t('الإشعار القادم')}: <span dir="ltr" class="num">${whenText(next.at)}</span></b><br />${next.title}</span></div>`
+          : html`<div class="hint mt12">${hasDemoData() ? t('لا تُرسل إشعارات عن البيانات التجريبية. تبدأ بعد حذفها وتسجيل بياناتك.') : t('لا يوجد ما يستدعي إشعارًا الآن.')}</div>`)}
       </div>
       ${r.enabled && html`<div class="card mt12">
-        <${Field} label=${t('وقت التذكير')}><select class="select" value=${r.hour} onChange=${(e) => set({ hour: Number(e.target.value) })}>${[7, 8, 9, 10, 11, 12, 14, 16, 18, 20].map((h) => html`<option value=${h}>${h}:00</option>`)}</select></${Field}>
-        <div class="row between mt12"><span class="small">${t('قبل الاستحقاق بيوم')}</span><${Toggle} on=${r.dayBefore} onChange=${(v) => set({ dayBefore: v })} /></div>
-        <div class="row between mt12"><span class="small">${t('بعد التأخر')}</span><${Toggle} on=${r.overdue} onChange=${(v) => set({ overdue: v })} /></div>
-        <div class="row between mt12"><div><div class="small">${t('إخفاء الأسماء والمبالغ في الإشعار')}</div><div class="tiny muted">${t('للخصوصية على شاشة القفل')}</div></div><${Toggle} on=${r.hideDetails} onChange=${(v) => set({ hideDetails: v })} /></div>
-      </div>`}
-      <div class="hint mt12">${t('لا يرسل التطبيق أي رسالة واتساب تلقائيًا. التذكير يصلك أنت، ثم ترسل للشخص بعد مراجعة النص.')}</div>
+        <div class="bold">${t('أوقات الإشعارات')}</div>
+        <div class="tiny muted mb8">${t('تصلك تذكيرات السداد في كل وقت تحدده هنا. اضغط على الوقت لتغييره.')}</div>
+        ${r.times.map((x, i) => html`<div class="row gap8 mt8" key=${x}><${TimeInput} value=${x} label=${t('وقت الإشعار')} onInput=${(v) => setTime(i, v)} />
+          ${r.times.length > 1 && html`<button class="iconbtn soft" aria-label=${`${t('حذف')} ${x}`} onClick=${() => set({ times: r.times.filter((y) => y !== x) })}><${Icon} name="trash" size=${18} /></button>`}</div>`)}
+        ${r.times.length < MAX_TIMES && html`<button class="btn outline block mt12" onClick=${addTime}><${Icon} name="plus" size=${18} />${t('إضافة وقت آخر')}</button>`}
+        <div class="bold mt16">${t('أيام الإشعارات')}</div>
+        <div class="tiny muted mb8">${t('أوقف أيام راحتك. ما يقع فيها يصلك قبلها أو بعدها ولا يضيع.')}</div>
+        <div class="ndays">${WEEK.map((d) => html`<button class=${`chip ${r.days.includes(d) ? 'on' : ''}`} aria-pressed=${r.days.includes(d) ? 'true' : 'false'} aria-label=${weekdayName(d)} onClick=${() => toggleDay(d)}>${weekdayName(d, true)}</button>`)}</div>
+      </div>
+      <div class="card mt12">
+        <div class="bold">${t('ديون العملاء والموردين')}</div>
+        ${row(t('المتأخرون عن السداد'), t('بعد مرور موعد السداد'), 'lateOn', pick(r.late, (v) => set({ late: v }), [['once', t('مرة واحدة')], ['daily', t('كل يوم')], ['every3', t('كل 3 أيام')], ['weekly', t('كل أسبوع')]], t('المتأخرون عن السداد')))}
+        ${row(t('قبل موعد السداد'), t('حتى تذكّر العميل مبكرًا'), 'beforeOn', pick(r.before, (v) => set({ before: Number(v) }), [...[1, 2, 3].map((n) => [n, t('قبل {n}', { n: daysText(n) })]), [7, t('قبل أسبوع')]], t('قبل موعد السداد')))}
+        ${row(t('في يوم السداد'), t('من يستحق عليه السداد اليوم'), 'due')}
+        ${row(t('ديون بلا موعد'), t('عميل عليه دين ولم تُسجَّل له أي حركة'), 'idleOn', pick(r.idle, (v) => set({ idle: Number(v) }), [15, 30, 60, 90].map((n) => [n, t('كل {n}', { n: daysText(n) })]), t('ديون بلا موعد')))}
+        ${row(t('ما عليك للموردين'), t('ذكّرني أيضًا بمواعيد الدفع التي عليّ'), 'suppliers')}
+      </div>
+      <div class="card mt12">
+        <div class="bold">${t('تذكيرات أخرى')}</div>
+        ${row(t('الحركات المتكررة'), t('التي اخترت لها «تذكير فقط»'), 'recurring')}
+        ${row(t('ملخص أسبوعي'), t('مجموع ما عليهم وما لهم والمتأخر'), 'weekly', pick(r.weeklyDay, (v) => set({ weeklyDay: Number(v) }), WEEK.map((d) => [d, weekdayName(d)]), t('يوم الملخص')))}
+        ${row(t('تسجيل حركات اليوم'), t('مساءً، فقط إذا لم تسجّل أي حركة في اليوم'), 'daily', html`<${TimeInput} value=${r.dailyTime} label=${t('تسجيل حركات اليوم')} onInput=${(v) => set({ dailyTime: v })} />`)}
+        ${row(t('النسخ الاحتياطي'), t('بعد 14 يومًا دون نسخة خارج الجوال'), 'backup')}
+      </div>
+      <div class="card mt12">
+        <div class="row between gap8"><div><div class="small bold">${t('إخفاء الأسماء والمبالغ في الإشعار')}</div><div class="tiny muted">${t('للخصوصية على شاشة القفل')}</div></div><${Toggle} label=${t('إخفاء الأسماء والمبالغ في الإشعار')} on=${r.hideDetails} onChange=${(v) => set({ hideDetails: v })} /></div>
+      </div>
+      ${isNative && html`<button class="btn outline block mt12" disabled=${testing} onClick=${test}><${Icon} name="bell" size=${18} />${t('أرسل إشعار تجربة الآن')}</button>`}`}
+      <div class="hint mt12">${t('قد يؤخّر الجوال الإشعار قليلًا لتوفير البطارية.')} ${t('لا يرسل التطبيق أي رسالة واتساب تلقائيًا. التذكير يصلك أنت، ثم ترسل للشخص بعد مراجعة النص.')}</div>
     </div></div>`;
 }
 

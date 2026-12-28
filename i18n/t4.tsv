@@ -59,7 +59,7 @@
 718	Amount the person owes you (sale on credit or loan)	شخص پر آپ کی رقم (ادھار فروخت یا قرض)	Kişinin size borcu (veresiye satış veya borç)	Betrag, den die Person dir schuldet (Kreditverkauf oder Darlehen)
 719	Amount you owe the person (purchase on credit)	شخص کی آپ پر رقم (ادھار خریداری)	Kişiye borcunuz (veresiye alış)	Betrag, den du der Person schuldest (Kreditkauf)
 720	Overdue	تاخیر شدہ	Gecikmiş	Überfällig
-721	Overdue {n}	تاخیر {n}	{n} gecikmiş	Überfällig seit {n}
+721	Overdue {n}	تاخیر {n}	{n} gecikmiş	Überfällig: {n}
 722	Continue	جاری رکھیں	Devam	Weiter
 723	Only available if the balance is zero	صرف اس وقت دستیاب جب بیلنس صفر ہو	Yalnızca bakiye sıfırsa	Nur bei Saldo null
 724	Off	بند	Kapalı	Aus

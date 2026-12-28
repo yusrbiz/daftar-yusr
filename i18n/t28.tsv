@@ -137,3 +137,79 @@
 1811	The internet connection dropped before it finished. Try again.	عمل مکمل ہونے سے پہلے انٹرنیٹ منقطع ہو گیا۔ دوبارہ کوشش کریں۔	İşlem bitmeden internet bağlantısı kesildi. Tekrar deneyin.	Die Internetverbindung brach vor dem Abschluss ab. Bitte erneut versuchen.
 1812	Google Drive backup is stronger: it resumes if the internet drops, checks that the copy arrived intact, and lets you change the account	Google Drive بیک اپ مزید مضبوط: انٹرنیٹ منقطع ہونے پر وہیں سے جاری رہتا ہے، تصدیق کرتا ہے کہ کاپی صحیح پہنچی، اور اکاؤنٹ بدلا جا سکتا ہے	Google Drive yedeği güçlendirildi: internet kesilirse kaldığı yerden sürer, kopyanın sağlam ulaştığını denetler ve hesabı değiştirebilirsiniz	Google-Drive-Sicherung verbessert: Sie wird nach Verbindungsabbruch fortgesetzt, die Kopie wird geprüft, und das Konto lässt sich wechseln
 1813	Google Drive was not linked. Try again, choose your account, then accept the permission.	Google Drive لنک نہیں ہوا۔ دوبارہ کوشش کریں، اپنا اکاؤنٹ منتخب کریں پھر اجازت دیں۔	Google Drive bağlanmadı. Tekrar deneyin, hesabınızı seçip izni onaylayın.	Google Drive wurde nicht verknüpft. Bitte erneut versuchen, Konto auswählen und die Berechtigung bestätigen.
+1814	in {n}	{n} بعد	{n} sonra	noch {n}
+1815	You have overdue debts that have not been paid	آپ کے کچھ ادھار کی ادائیگی میں تاخیر ہے	Ödenmemiş gecikmiş alacaklarınız var	Sie haben überfällige, unbezahlte Forderungen
+1816	You owe debts that are past due	آپ کے ذمے واجب ادائیگیاں تاخیر کا شکار ہیں	Vadesi geçmiş borçlarınız var	Sie haben überfällige Schulden
+1817	You have payments due to you	آپ کو ملنے والی ادائیگیوں کا وقت ہے	Size yapılacak ödemeler var	Fällige Zahlungen an Sie
+1818	You have payments to make	آپ کو ادائیگیاں کرنی ہیں	Yapmanız gereken ödemeler var	Fällige Zahlungen von Ihnen
+1819	Late payment: {name}	ادائیگی میں تاخیر: {name}	Geciken ödeme: {name}	Zahlungsverzug: {name}
+1820	Your overdue debt: {name}	آپ کا تاخیر شدہ قرض: {name}	Gecikmiş borcunuz: {name}	Ihre überfällige Schuld: {name}
+1821	Payment due: {name}	ادائیگی کی تاریخ: {name}	Ödeme günü: {name}	Zahlung fällig: {name}
+1822	You need to pay: {name}	آپ کو ادا کرنا ہے: {name}	Ödemeniz gereken: {name}	Sie müssen zahlen: {name}
+1823	Late payments: {who}	ادائیگی میں تاخیر: {who}	Geciken ödemeler: {who}	Zahlungsverzug: {who}
+1824	Your overdue debts: {who}	آپ کے تاخیر شدہ قرض: {who}	Gecikmiş borçlarınız: {who}	Ihre überfälligen Schulden: {who}
+1825	Payments due: {who}	ادائیگیوں کی تاریخ: {who}	Ödeme günleri: {who}	Fällige Zahlungen: {who}
+1826	Payments you owe: {who}	آپ کی واجب ادائیگیاں: {who}	Yapacağınız ödemeler: {who}	Ihre fälligen Zahlungen: {who}
+1827	You have debts with no payment for a while	کچھ ادھار کی کافی عرصے سے ادائیگی نہیں ہوئی	Uzun süredir ödenmeyen alacaklarınız var	Es gibt Schulden ohne Zahlung seit längerer Zeit
+1828	No payment for a while: {name}	کافی عرصے سے ادائیگی نہیں: {name}	Uzun süredir ödeme yok: {name}	Lange keine Zahlung: {name}
+1829	No payment for a while: {who}	کافی عرصے سے ادائیگی نہیں: {who}	Uzun süredir ödeme yok: {who}	Lange keine Zahlung: {who}
+1830	no activity for {n}	{n} سے کوئی اندراج نہیں	{n} hareketsiz	ohne Buchung: {n}
+1831	Did you record today’s entries?	کیا آپ نے آج کے اندراج کر لیے؟	Bugünkü kayıtları girdiniz mi?	Haben Sie heute alles gebucht?
+1832	Nothing was recorded today. Record debts and payments before you forget them.	آج کوئی اندراج نہیں ہوا۔ بھولنے سے پہلے ادھار اور ادائیگیاں درج کریں۔	Bugün hiç kayıt girilmedi. Unutmadan borçları ve ödemeleri kaydedin.	Heute wurde nichts gebucht. Erfassen Sie Schulden und Zahlungen, bevor Sie sie vergessen.
+1833	Weekly summary	ہفتے کا خلاصہ	Haftanın özeti	Wochenübersicht
+1834	Open the app to see the summary	خلاصہ دیکھنے کے لیے ایپ کھولیں	Özeti görmek için uygulamayı açın	App öffnen, um die Übersicht zu sehen
+1835	No open debts	کوئی کھلا ادھار نہیں	Açık borç yok	Keine offenen Schulden
+1836	Notifications are working	اطلاعات کام کر رہی ہیں	Bildirimler çalışıyor	Benachrichtigungen funktionieren
+1837	This is how your debt book reminders will arrive.	کھاتے کی یاد دہانیاں آپ کو اسی طرح ملیں گی۔	Borç defteri hatırlatmaları size böyle gelecek.	So kommen die Erinnerungen Ihres Schuldenbuchs an.
+1838	Notifications	اطلاعات	Bildirimler	Benachrichtigungen
+1839	Turn on notifications	اطلاعات چالو کریں	Bildirimleri aç	Benachrichtigungen einschalten
+1840	They run on your phone, with no internet and no fees	یہ آپ کے فون پر چلتی ہیں، بغیر انٹرنیٹ اور بغیر فیس	Telefonunuzda çalışır; internet ve ücret gerekmez	Sie laufen auf Ihrem Telefon, ohne Internet und ohne Gebühren
+1841	Your phone does not allow this app to send notifications.	آپ کا فون اس ایپ کو اطلاعات بھیجنے کی اجازت نہیں دے رہا۔	Telefonunuz bu uygulamanın bildirim göndermesine izin vermiyor.	Ihr Telefon erlaubt dieser App keine Benachrichtigungen.
+1842	Allow notifications	اطلاعات کی اجازت دیں	Bildirimlere izin ver	Benachrichtigungen erlauben
+1843	Next notification	اگلی اطلاع	Sıradaki bildirim	Nächste Benachrichtigung
+1844	No notifications are sent for sample data. They start after you delete it and record your own.	نمونہ ڈیٹا کے لیے اطلاعات نہیں بھیجی جاتیں۔ اسے حذف کر کے اپنا ڈیٹا درج کرنے پر شروع ہوں گی۔	Örnek veriler için bildirim gönderilmez. Onları silip kendi verilerinizi girince başlar.	Für Beispieldaten gibt es keine Benachrichtigungen. Sie beginnen, sobald Sie eigene Daten erfassen.
+1845	There is nothing to notify you about right now.	ابھی اطلاع دینے کی کوئی بات نہیں۔	Şu anda bildirilecek bir şey yok.	Zurzeit gibt es nichts zu melden.
+1846	Notification times	اطلاعات کے اوقات	Bildirim saatleri	Benachrichtigungszeiten
+1847	Payment reminders arrive at every time you set here. Tap a time to change it.	ادائیگی کی یاد دہانیاں یہاں مقرر ہر وقت پر آئیں گی۔ وقت بدلنے کے لیے اس پر ٹیپ کریں۔	Ödeme hatırlatmaları burada belirlediğiniz her saatte gelir. Değiştirmek için saate dokunun.	Zahlungserinnerungen kommen zu jeder hier festgelegten Zeit. Zum Ändern auf die Zeit tippen.
+1848	Notification time	اطلاع کا وقت	Bildirim saati	Uhrzeit
+1849	Add another time	ایک اور وقت شامل کریں	Başka saat ekle	Weitere Uhrzeit
+1850	Customer and supplier debts	گاہکوں اور سپلائرز کے ادھار	Müşteri ve tedarikçi borçları	Schulden von Kunden und Lieferanten
+1851	Late payers	ادائیگی میں تاخیر والے	Ödemesi gecikenler	Säumige Zahler
+1852	After the due date has passed	ادائیگی کی تاریخ گزرنے کے بعد	Ödeme günü geçtikten sonra	Nach Ablauf des Fälligkeitstags
+1853	Once	ایک بار	Bir kez	Einmal
+1854	Every day	ہر روز	Her gün	Täglich
+1855	Every 3 days	ہر 3 دن	3 günde bir	Alle 3 Tage
+1856	Every {n}	ہر {n}	Her {n}	Alle {n}
+1857	Before the due date	ادائیگی کی تاریخ سے پہلے	Ödeme gününden önce	Vor dem Fälligkeitstag
+1858	A week before	ایک ہفتہ پہلے	Bir hafta önce	Eine Woche vorher
+1859	{n} before	{n} پہلے	{n} önce	{n} vorher
+1860	On the due date	ادائیگی کے دن	Ödeme gününde	Am Fälligkeitstag
+1861	Debts with no due date	بغیر تاریخ کے ادھار	Vadesiz borçlar	Schulden ohne Termin
+1862	A customer owes you and has had no entries	گاہک پر ادھار ہے اور کوئی اندراج نہیں ہوا	Borcu olan ve hareketi olmayan müşteri	Kunde mit Schulden, aber ohne neue Buchung
+1863	What you owe suppliers	سپلائرز کو آپ کی ادائیگیاں	Tedarikçilere borcunuz	Ihre Schulden bei Lieferanten
+1864	Also remind me of payments I have to make	مجھے اپنی ادائیگیوں کی بھی یاد دہانی کرائیں	Yapacağım ödemeleri de hatırlat	Auch an meine eigenen Zahlungen erinnern
+1865	Other reminders	دیگر یاد دہانیاں	Diğer hatırlatmalar	Weitere Erinnerungen
+1866	Those set to “Reminder only”	جن کے لیے «صرف یاد دہانی» منتخب ہے	“Yalnızca hatırlat” seçilenler	Die auf „Nur erinnern“ stehen
+1867	Weekly summary	ہفتہ وار خلاصہ	Haftalık özet	Wochenübersicht
+1868	Total owed to you, owed by you, and overdue	وصول طلب، واجب الادا اور تاخیر شدہ کا مجموعہ	Alacak, borç ve geciken toplamı	Summe der Forderungen, Schulden und Rückstände
+1869	Summary day	خلاصے کا دن	Özet günü	Tag der Übersicht
+1870	Record today’s entries	آج کے اندراج	Günlük kayıt	Tägliche Buchungen
+1871	In the evening, only if you recorded nothing that day	شام کو، صرف اگر دن میں کوئی اندراج نہ ہو	Akşam, yalnızca o gün kayıt girmediyseniz	Abends, nur wenn an dem Tag nichts gebucht wurde
+1872	After 14 days without a copy outside the phone	فون سے باہر کاپی کے بغیر 14 دن بعد	Telefon dışında yedek olmadan 14 gün sonra	Nach 14 Tagen ohne Kopie außerhalb des Telefons
+1873	Send a test notification now	ابھی آزمائشی اطلاع بھیجیں	Şimdi deneme bildirimi gönder	Jetzt Testbenachrichtigung senden
+1874	A test notification was sent to your phone	آپ کے فون پر آزمائشی اطلاع بھیج دی گئی	Telefonunuza deneme bildirimi gönderildi	Eine Testbenachrichtigung wurde gesendet
+1875	Your phone may delay a notification slightly to save battery.	بیٹری بچانے کے لیے فون اطلاع میں تھوڑی تاخیر کر سکتا ہے۔	Telefon, pil tasarrufu için bildirimi biraz geciktirebilir.	Ihr Telefon kann Benachrichtigungen etwas verzögern, um Akku zu sparen.
+1876	Do you want a notification when customers are late to pay?	کیا آپ گاہکوں کی ادائیگی میں تاخیر پر اطلاع چاہتے ہیں؟	Müşteriler ödemede gecikince bildirim ister misiniz?	Benachrichtigen, wenn Kunden zu spät zahlen?
+1877	Notifications are on	اطلاعات چالو ہو گئیں	Bildirimler açıldı	Benachrichtigungen sind eingeschaltet
+1878	Could not open the phone settings	فون کی ترتیبات نہیں کھل سکیں	Telefon ayarları açılamadı	Telefoneinstellungen konnten nicht geöffnet werden
+1879	Yes	ہاں	Evet	Ja
+1880	Notifications for late payers: every day, every 3 days or every week until they pay	ادائیگی میں تاخیر والوں کی اطلاع: ادائیگی تک ہر روز، ہر 3 دن یا ہر ہفتے	Ödemesi gecikenler için bildirim: ödenene kadar her gün, 3 günde bir veya her hafta	Benachrichtigungen zu säumigen Zahlern: täglich, alle 3 Tage oder wöchentlich, bis bezahlt ist
+1881	Choose the notification hours and days yourself, with an on/off switch for each type	اطلاعات کے اوقات اور دن خود منتخب کریں، ہر قسم کے لیے الگ بٹن	Bildirim saatlerini ve günlerini siz seçin; her tür için aç/kapat düğmesi	Wählen Sie Uhrzeiten und Tage selbst, mit einem Schalter für jede Art
+1882	Reminders before the due date, for debts with no due date, and for what you owe suppliers	ادائیگی کی تاریخ سے پہلے، بغیر تاریخ کے ادھار، اور سپلائرز کی ادائیگیوں کی یاد دہانی	Ödeme gününden önce, vadesiz borçlar ve tedarikçilere borcunuz için hatırlatma	Erinnerungen vor dem Fälligkeitstag, zu Schulden ohne Termin und zu Ihren Schulden bei Lieferanten
+1883	Optional weekly summary and evening reminder to record the day’s entries	اختیاری ہفتہ وار خلاصہ اور شام کو اندراج کی یاد دہانی	İsteğe bağlı haftalık özet ve akşam kayıt hatırlatması	Auf Wunsch: Wochenübersicht und abendliche Erinnerung ans Buchen
+1884	Notification days	اطلاعات کے دن	Bildirim günleri	Benachrichtigungstage
+1885	Turn off your days off. Anything that falls on them arrives before or after, so nothing is lost.	اپنے آرام کے دن بند کریں۔ ان میں آنے والی اطلاع پہلے یا بعد میں مل جائے گی، کچھ ضائع نہیں ہوگا۔	Dinlenme günlerinizi kapatın. O günlere denk gelenler öncesinde veya sonrasında gelir, kaybolmaz.	Schalten Sie Ihre freien Tage aus. Was darauf fällt, kommt davor oder danach und geht nicht verloren.
+1886	Choose at least one day	کم از کم ایک دن منتخب کریں	En az bir gün seçin	Wählen Sie mindestens einen Tag
+1887	So you can remind the customer early	تاکہ آپ گاہک کو پہلے سے یاد دلا سکیں	Müşteriye önceden hatırlatmanız için	Damit Sie den Kunden rechtzeitig erinnern
+1888	Who has to pay today	آج کس کی ادائیگی ہے	Bugün kim ödeyecek	Wer heute zahlen muss
+1889	1 day	1 دن	1 gün	1 Tag

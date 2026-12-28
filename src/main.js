@@ -160,7 +160,14 @@ async function boot() {
     checkLaunch();
   });
 
-  onNotificationTap((extra) => { if (extra?.txId && S.txs.has(extra.txId)) go('tx', { id: extra.txId }); else if (extra?.route === 'backup') go('backup'); else if (extra?.route === 'recurring') go('recurring'); });
+  onNotificationTap((extra) => {
+    const x = extra || {};
+    if (x.txId && S.txs.has(x.txId)) go('tx', { id: x.txId });
+    else if (x.person && S.contacts.has(x.person)) go('person', { id: x.person });
+    else if (x.route === 'overdue') go('report', { kind: 'overdue', soon: !!x.soon });
+    else if (x.route === 'receivables' || x.route === 'debtors') go('report', { kind: x.route });
+    else if (x.route === 'backup' || x.route === 'recurring') go(x.route);
+  });
 
   initWidget();
   onLaunchAction(checkLaunch);

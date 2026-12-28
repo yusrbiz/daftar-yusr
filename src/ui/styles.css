@@ -340,7 +340,7 @@ html:not([lang=ar]):not([lang=ur]) .seg button { hyphens: auto; overflow-wrap: a
 
 .toggle { position: relative; width: 50px; height: 30px; flex: none; border-radius: 999px; background: var(--line-2); transition: background .2s; }
 .toggle::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: inset-inline-start .2s; }
-.toggle.on { background: var(--primary); }
+.toggle.on { background: #1FA463; } /* أخضر في الوضعين: التشغيل واضح من أول نظرة */
 .toggle.on::after { inset-inline-start: 23px; }
 
 .preview { border-radius: 16px; padding: 12px 14px; background: var(--surface-2); border: 1px dashed var(--line-2); }
@@ -651,7 +651,7 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .card.start .sn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font-weight: 800; flex: none; }
 .or { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: .8rem; margin: 14px 0 10px; }
 .or:before, .or:after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.startmini .stepchip { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 10px; background: var(--surface-3); font-size: .74rem; font-weight: 700; color: var(--text-2); }
+.startmini .stepchip { min-width: 0; overflow-wrap: anywhere; display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 10px; background: var(--surface-3); font-size: .74rem; font-weight: 700; color: var(--text-2); }
 .startmini .stepchip.ok { background: var(--me-soft); color: var(--me); }
 
 .logo-pick { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
@@ -778,3 +778,11 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .qwrap .qmic { position: absolute; inset-inline-end: 10px; bottom: 12px; }
 .qmic.on { animation: micPulse 1s ease-in-out infinite; }
 @keyframes micPulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 22%, transparent); } }
+/* صفحة الإشعارات */
+.nrow { padding-block: 12px; border-top: 1px solid var(--line); }
+.nrow:last-child { padding-bottom: 0; }
+.bold + .nrow { margin-top: 10px; }
+.nopt { margin-top: 10px; display: flex; }
+.nopt .select { min-height: 44px; }
+.ndays { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.ndays .chip { justify-content: center; padding-inline: 2px; font-size: min(.86rem, 4vw); }

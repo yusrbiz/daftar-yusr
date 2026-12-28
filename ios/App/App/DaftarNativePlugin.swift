@@ -22,6 +22,7 @@ public class DaftarNativePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDe
         CAPPluginMethod(name: "openFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "printPdf", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSecure", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openNotificationSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pickContact", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pickFolder", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "folderStatus", returnType: CAPPluginReturnPromise),
@@ -230,6 +231,20 @@ public class DaftarNativePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDe
 
     @objc func setSecure(_ call: CAPPluginCall) {
         call.resolve()
+    }
+
+    // MARK: - إعدادات التطبيق في الجوال (للسماح بالإشعارات بعد رفضها)
+
+    @objc func openNotificationSettings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else {
+                call.reject("تعذر فتح إعدادات الجوال", "SETTINGS_FAILED")
+                return
+            }
+            UIApplication.shared.open(url, options: [:]) { _ in
+                call.resolve()
+            }
+        }
     }
 
     // MARK: - اختيار جهة اتصال (لا يحتاج إذنًا: يصل الاسم والرقم المختاران فقط)

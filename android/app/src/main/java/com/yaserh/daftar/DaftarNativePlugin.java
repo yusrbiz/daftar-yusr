@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
+import android.provider.Settings;
+import android.os.Build;
 import android.provider.DocumentsContract;
 import android.content.UriPermission;
 import android.os.Bundle;
@@ -304,6 +306,25 @@ public class DaftarNativePlugin extends Plugin {
                 call.reject("تعذرت الطباعة: " + e.getMessage(), "ERROR", e);
             }
         });
+    }
+
+    /** يفتح صفحة إشعارات التطبيق في إعدادات الجوال */
+    @PluginMethod
+    public void openNotificationSettings(PluginCall call) {
+        try {
+            Intent i;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                i.putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName());
+            } else {
+                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("تعذر فتح إعدادات الجوال", "SETTINGS_FAILED", e);
+        }
     }
 
     @PluginMethod

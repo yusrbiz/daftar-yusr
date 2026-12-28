@@ -221,6 +221,15 @@ export function DateInput({ type = 'date', value, onInput, min, max, style, requ
   </label>`;
 }
 
+/** حقل وقت: يعرض الساعة بأرقام إنجليزية (21:00) ومنتقي الوقت الأصلي فوقه شفاف. لا يقبل التفريغ */
+export function TimeInput({ value, onInput, label, style }) {
+  const change = (e) => { if (!/^\d\d:\d\d/.test(e.target.value)) { e.target.value = value; return; } onInput(e.target.value.slice(0, 5)); };
+  return html`<label class="datein input" style=${style}>
+    <span class="dv">${value}</span><${Icon} name="clock" size=${18} />
+    <input type="time" value=${value} onChange=${change} aria-label=${`${label || ''} ${value}`.trim()} />
+  </label>`;
+}
+
 /** اختيار العملة: يختفي تلقائيًا إذا كان صاحب المحل يستخدم عملة واحدة */
 export function CurrencySeg({ value, onChange, small, extra = [] }) {
   const list = [...new Set([...activeCurrencies(), ...extra])];

@@ -96,7 +96,7 @@
 1330	Shop address (optional)	دکان کا پتہ (اختیاری)	Dükkan adresi (isteğe bağlı)	Geschäftsadresse (optional)
 1331	Example: Riyadh, Al-Naseem district, street ...	مثال: ریاض، النسیم محلہ، گلی ...	Örnek: Riyad, En-Nesim mahallesi, cadde ...	Beispiel: Riad, Viertel Al-Naseem, Straße ...
 1332	Could not read the image	تصویر پڑھی نہیں جا سکی	Resim okunamadı	Bild konnte nicht gelesen werden
-1333	Due in {n}	{n} میں واجب	{n} sonra vadesi geliyor	Fällig in {n}
+1333	Due in {n}	{n} میں واجب	{n} sonra vadesi geliyor	Fällig, noch {n}
 1334	Did you mean {r}?	کیا آپ کا مطلب {r} ہے؟	{r} mi demek istediniz?	Meintest du {r}?
 1335	Use {r}	{r} استعمال کریں	{r} kullan	{r} verwenden
 1336	It looks like you typed the rate the other way round	لگتا ہے آپ نے ریٹ الٹا لکھا ہے	Kuru ters yazmışsınız gibi görünüyor	Du hast den Kurs anscheinend umgekehrt eingegeben
