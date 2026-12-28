@@ -183,7 +183,7 @@ export function CurrenciesScreen() {
         <button class="btn primary block mt16" onClick=${save}>${t('حفظ')}</button></div>
       <${RatesCard} />
       <button class="btn outline block mt12" onClick=${() => go('exchange')}><${Icon} name="exchange" size=${20} />${t('تحويل عملة (صرف)')}</button>
-      <div class="note info mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('كل عملة لها رصيد مستقل ولا تُجمع العملات في رقم واحد. العملة التي عليها حركات لا يمكن إزالتها حتى لا تضيع أرصدتها.')}${used.size ? html`<div class="tiny mt8">${t('عملات عليها حركات')}: ${[...used].map((c) => `${curName(c)} ${CUR[c]?.short || ''}`).join('، ')}</div>` : ''}</span></div>
+      <div class="note info mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('كل عملة لها رصيد مستقل ولا تُجمع العملات في رقم واحد. العملة التي عليها حركات لا يمكن إزالتها حتى لا تضيع أرصدتها.')}${used.size ? html`<div class="tiny mt8">${t('عملات عليها حركات')}: ${[...used].map((c) => `${curName(c)} ${curShort(c)}`).join('، ')}</div>` : ''}</span></div>
       <div class="sec-title"><h2>${t('العملات المتاحة ورموزها')}</h2></div>
       <div class="list">${CATALOG.map((c) => html`<div class="item plain"><span class="avatar" style="background:var(--surface-3);font-size:.9rem">${c.short}</span><div class="grow"><div class="t1">${curName(c.code)}</div><div class="t2 num">${c.code}</div></div>${activeCurrencies().includes(c.code) && html`<span class="badge ok">${t('مستخدمة')}</span>`}</div>`)}</div>
     </div></div>`;

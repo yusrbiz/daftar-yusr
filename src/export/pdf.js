@@ -4,6 +4,8 @@
 import { jsPDF } from 'jspdf';
 import { toCanvas, getFontEmbedCSS } from 'html-to-image';
 import { business } from '../data/store.js';
+import { safeImageData } from '../core/util.js';
+import { RAW } from './cell.js';
 
 const PAGE_W = 794; // A4 بدقة 96
 const PAGE_H = 1123;
@@ -13,8 +15,9 @@ const FOOTER_H = 34;
 let fontCSS = null;
 
 function esc(s) {
-  return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
 
 const CSS = `
 .pdfpage{width:${PAGE_W}px;height:${PAGE_H}px;background:#fff;color:#111827;font-family:'Cairo',Tahoma,sans-serif;position:relative;box-sizing:border-box;padding:${MARGIN}px ${MARGIN}px ${MARGIN + FOOTER_H}px;direction:rtl;font-size:13px;line-height:1.55;overflow:hidden}
@@ -91,7 +94,8 @@ table.p-t.st tr.alt td{background:#F1F5F9}
 /** ترويسة موحدة: الشعار واسم المحل والهاتف والعنوان */
 function brandHTML(h, big) {
   const sub = [h.shopPhone || h.shopSub, h.address].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(' · ');
-  return `<div class="brand">${h.logo ? `<img src="${h.logo}" alt="">` : ''}<div><div class="${big ? 's-shop' : 'p-shop'}">${esc(h.shop)}</div>${sub ? `<div class="bsub">${sub}</div>` : ''}</div></div>`;
+  const logo = safeImageData(h.logo);
+  return `<div class="brand">${logo ? `<img src="${logo}" alt="">` : ''}<div><div class="${big ? 's-shop' : 'p-shop'}">${esc(h.shop)}</div>${sub ? `<div class="bsub">${sub}</div>` : ''}</div></div>`;
 }
 
 function headerHTML(doc) {
@@ -133,7 +137,7 @@ function theadHTML(sec) {
 }
 
 function cellHTML(v) {
-  return v && typeof v === 'object' ? v.html : esc(v ?? '');
+  return v && typeof v === 'object' ? v[RAW] ?? '' : esc(v ?? '');
 }
 
 function rowHTML(sec, r, i = 0) {

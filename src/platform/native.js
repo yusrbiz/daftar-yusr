@@ -301,9 +301,23 @@ function needNative() {
   e.code = 'NO_NATIVE';
   return e;
 }
-export async function driveAuth(interactive = true) {
+/**
+ * إذن الوصول إلى Drive. account: البريد المربوط حتى تذهب النسخ إلى الحساب نفسه دائمًا،
+ * choose: يعرض قائمة الحسابات أولًا، invalidToken: إذن رفضته Google فيُمسح ويُطلب غيره.
+ */
+export async function driveAuth({ interactive = true, account = '', choose = false, invalidToken = '' } = {}) {
   if (!isNative) throw needNative();
-  return interactive ? external(() => DaftarNative.driveAuth({ interactive })) : DaftarNative.driveAuth({ interactive });
+  const go = () => DaftarNative.driveAuth({ interactive, account, choose, invalidToken });
+  return interactive ? external(go) : go();
+}
+/** ينفّذ طلبًا على Drive، وإذا انتهت صلاحية الإذن أثناءه يجدده مرة واحدة ويعيد الطلب */
+export async function withDrive(auth, account, fn) {
+  try { return await fn(auth.token); } catch (e) {
+    if (e?.code !== 'TOKEN_EXPIRED') throw e;
+    const fresh = await driveAuth({ interactive: false, account, invalidToken: auth.token });
+    auth.token = fresh.token;
+    return fn(fresh.token);
+  }
 }
 export async function driveSignOut() {
   if (!isNative) return;
@@ -322,13 +336,17 @@ export async function driveDelete(token, id) {
   return DaftarNative.driveDelete({ token, id });
 }
 /** تنزيل نسخة من Drive وإعادتها كبايتات */
-export async function driveDownload(token, id) {
+export async function driveDownload(token, id, md5 = '') {
   if (!isNative) throw needNative();
-  const r = await DaftarNative.driveDownload({ token, id });
+  const r = await DaftarNative.driveDownload({ token, id, md5 });
   const { Filesystem } = await import('@capacitor/filesystem');
   const { base64ToBytes } = await import('../core/crypto.js');
-  const f = await Filesystem.readFile({ path: r.path });
-  return typeof f.data === 'string' ? base64ToBytes(f.data) : new Uint8Array(await f.data.arrayBuffer());
+  try {
+    const f = await Filesystem.readFile({ path: r.path });
+    return typeof f.data === 'string' ? base64ToBytes(f.data) : new Uint8Array(await f.data.arrayBuffer());
+  } finally {
+    Filesystem.deleteFile({ path: r.path }).catch(() => {}); // لا نترك نسخة من البيانات في الملفات المؤقتة
+  }
 }
 
 /** اختيار شخص من جهات اتصال الجوال: يعيد {name, phone} */

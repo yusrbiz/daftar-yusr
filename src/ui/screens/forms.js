@@ -7,12 +7,12 @@ import {
   S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner, creditState,
   addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
 } from '../../data/store.js';
-import { parseAmount, centsToInput, cleanAmountInput, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
+import { parseAmount, centsToInput, amountText, digitsInt, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
 import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey, phoneHint } from '../../core/util.js';
 import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
-  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput } from '../components.js';
+  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput, catName } from '../components.js';
 import { openSheet, toast, toastError, confirmDialog, promptDialog, SheetHead, go } from '../nav.js';
 import { AttachmentPicker, AttachmentGrid } from '../attachments.js';
 import { remove as removeFile } from '../../platform/files.js';
@@ -118,7 +118,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
 
   // الاستحقاق التلقائي من مدة سداد الشخص، مع إمكانية التغيير لهذه الفاتورة
   const contactTerm = contact?.payTerm || null;
-  const term = termPick === null ? contactTerm : termPick === 'custom' ? { kind: 'custom', days: Math.max(1, parseInt(String(customDays).replace(/\D/g, ''), 10) || contactTerm?.days || 30) } : { kind: termPick };
+  const term = termPick === null ? contactTerm : termPick === 'custom' ? { kind: 'custom', days: Math.max(1, digitsInt(customDays) || contactTerm?.days || 30) } : { kind: termPick };
   const termKind = termPick === null ? contactTerm?.kind || 'none' : termPick;
   const startKey = dayKey(when ? new Date(localInputToISO(when)) : new Date());
   const autoDue = isDebt ? termDue(term, startKey) : null;
@@ -171,8 +171,10 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       owed = type === 'received' ? Math.max(0, base) : Math.max(0, -base);
       over = Math.max(0, settleCents - owed);
     }
+    // عند إعادة الحفظ بعد كتابة سبب الفترة المقفلة لا يُسأل المستخدم الأسئلة نفسها مرة ثانية
+    const asked = typeof closedReason === 'string';
     const overLines = over ? `\n${t('المتبقي بعملة الدين')}: ${fmt(owed)} ${curShort(currency)}\n${t('الزيادة')}: ${fmt(over)} ${curShort(currency)} — ${type === 'received' ? t('تُسجَّل رصيدًا مقدّمًا لصالح {name}', { name: contact.name }) : t('تُسجَّل رصيدًا لك عند {name}', { name: contact.name })}` : '';
-    if (xc) {
+    if (asked) { /* سبق التأكيد */ } else if (xc) {
       const ok = await confirmDialog({
         title: over ? t('المبلغ المكافئ أكبر من المتبقي') : t('تأكيد التسديد بعملة مختلفة'),
         message: `${t('المبلغ المدفوع')}: ${fmt(cents)} ${curShort(payCurrency)}\n${t('سعر الصرف')}: 1 ${curName(rBase)} = ${parseRate(rate).text} ${curName(rQuote)}\n${t('المبلغ المكافئ بعملة الدين')}: ${fmt(settleCents)} ${curShort(currency)}${overLines}\n${t('الرصيد بعد الحفظ')}: ${preview ? balWords(preview.next, currency) : ''}`,
@@ -247,7 +249,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     <${SheetHead} title=${editing ? t('تعديل الحركة رقم {ref}', { ref: orig.ref }) : orig ? t('تصحيح الحركة رقم {ref}', { ref: orig.ref }) : t('حركة جديدة')} close=${() => close()} />
     <div class="sh-body">
       ${contact
-        ? html`<button class="card row" style="width:100%;padding:12px 14px;text-align:start" onClick=${async () => { if (orig) return; const id = await pickContact(); if (id) setContactId(id); }}>
+        ? html`<button class="card row" style="width:100%;padding:12px 14px;text-align:start" onClick=${async () => { if (orig) return; const id = await pickContact(); if (id) { setContactId(id); setTargetId(''); } }}>
             <${Avatar} name=${contact.name} />
             <div class="grow"><div class="bold wrapname">${contact.name}</div>
               <div class="small">${nonZero(an.bal).length ? nonZero(an.bal).map((c) => html`<${Bal} cents=${an.bal[c]} currency=${c} /> `) : html`<span class="muted">${t('الرصيد مسوّى')}</span>`}</div>
@@ -407,7 +409,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
   const [opCur, setOpCur] = useState(primaryCurrency());
   const [opDir, setOpDir] = useState('me');
   const [opAmt, setOpAmt] = useState('');
-  const [opDate, setOpDate] = useState(new Date().toISOString().slice(0, 10));
+  const [opDate, setOpDate] = useState(dayKey());
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const similar = name.trim().length >= 2 || phone.length >= 7 ? findSimilar(name, phone, contact?.id) : [];
@@ -433,7 +435,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
       if (!p.ok) { setErr(t('أدخل مبلغ الرصيد الافتتاحي أو ألغِ الخيار')); return; }
       op = p.cents;
     }
-    const payTerm = termKind === 'none' ? null : termKind === 'custom' ? { kind: 'custom', days: parseInt(termDays.replace(/\D/g, ''), 10) || 0 } : { kind: termKind };
+    const payTerm = termKind === 'none' ? null : termKind === 'custom' ? { kind: 'custom', days: digitsInt(termDays) } : { kind: termKind };
     let creditLimit = null;
     if (kind !== 'supplier' && limit.trim()) {
       const p = parseAmount(limit);
@@ -443,6 +445,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
     setSaving(true);
     try {
       let c;
+      if (op && !opDate) { setSaving(false); setErr(t('اختر التاريخ')); return; }
       if (editing) c = await updateContact(contact.id, { name, phone, phone2, kind, note, location, payTerm, creditLimit });
       else {
         c = await addContact({ name, phone, phone2, kind, note, location, payTerm, creditLimit });
@@ -475,7 +478,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
         <input class="input ltr" type="tel" inputmode="tel" value=${phone} onInput=${(e) => setPhone(e.target.value)} placeholder=${phoneHint(b?.countryCode)} />
       </${Field}>
       ${showPhone2
-        ? html`<${Field} label=${t('رقم ثانٍ (اختياري)')}><div class="row"><input class="input ltr" type="tel" inputmode="tel" value=${phone2} onInput=${(e) => setPhone2(e.target.value)} placeholder="05xx xxx xxx" /><button class="iconbtn" aria-label=${t('إزالة')} onClick=${() => { setPhone2(''); setShowPhone2(false); }}><${Icon} name="x" /></button></div></${Field}>`
+        ? html`<${Field} label=${t('رقم ثانٍ (اختياري)')}><div class="row"><input class="input ltr" type="tel" inputmode="tel" value=${phone2} onInput=${(e) => setPhone2(e.target.value)} placeholder=${phoneHint(b?.countryCode)} /><button class="iconbtn" aria-label=${t('إزالة')} onClick=${() => { setPhone2(''); setShowPhone2(false); }}><${Icon} name="x" /></button></div></${Field}>`
         : html`<button class="link mt8" onClick=${() => setShowPhone2(true)}>+ ${t('إضافة رقم ثانٍ')}</button>`}
       ${similar.length > 0 && html`<div class="note warn mt12"><${Icon} name="warn" size=${18} /><span class="grow">${similar.slice(0, 3).map((s) => html`<div><b>${s.c.name}</b> ${s.samePhone ? t('(نفس الرقم)') : t('(اسم مشابه)')}</div>`)}<div class="tiny">${t('لن يُدمج أي حساب تلقائيًا.')}</div></span></div>`}
       <${Field} label=${t('نوع التعامل')}>
@@ -486,7 +489,7 @@ function ContactForm({ close, contact, name: name0, kind: kind0 }) {
         ${termKind === 'custom' && html`<div class="row mt8"><input class="input ltr" inputmode="numeric" style="max-width:120px" value=${termDays} onInput=${(e) => setTermDays(e.target.value)} placeholder="45" /><span class="small muted">${t('يومًا')}</span></div>`}
       </${Field}>
       ${kind !== 'supplier' && html`<${Field} label=${t('سقف الدين (اختياري)')} hint=${t('ينبّهك التطبيق قبل تسجيل دين يتجاوز هذا المبلغ')}>
-        <div class="row gap8" style="align-items:center"><input class="input ltr" inputmode="decimal" style="max-width:170px" value=${limit} onInput=${(e) => setLimit(cleanAmountInput(e.target.value))} placeholder="0" />
+        <div class="row gap8" style="align-items:center"><input class="input ltr" inputmode="decimal" style="max-width:170px" value=${limit} onInput=${(e) => setLimit(amountText(e.target.value))} placeholder="0" />
           ${activeCurrencies().length > 1 ? html`<div class="grow"><${CurrencySeg} small value=${limitCur} onChange=${setLimitCur} /></div>` : html`<span class="small muted">${curName(limitCur)}</span>`}</div>
       </${Field}>`}
       <div class="field"><label>${t('العنوان على الخريطة (اختياري)')}</label>
@@ -515,13 +518,14 @@ function OpeningForm({ close, contactId }) {
   const [cur, setCur] = useState(primaryCurrency());
   const [dir, setDir] = useState('me');
   const [amt, setAmt] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(dayKey());
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const save = async () => {
     const p = parseAmount(amt);
     if (!p.ok) { setErr(t(p.error)); return; }
+    if (!date) { setErr(t('اختر التاريخ')); return; }
     setSaving(true);
     try {
       const [y, m, d] = date.split('-').map(Number);
@@ -540,7 +544,7 @@ function OpeningForm({ close, contactId }) {
       <div class="note info mb12"><${Icon} name="info" size=${18} /><span class="grow">${t('رصيد سابق لـ{name} قبل استخدام التطبيق. لا يُعتبر مبلغًا مقبوضًا ولا مصروفًا.', { name: c?.name })}</span></div>
       <${Seg} value=${dir} onChange=${setDir} options=${[{ v: 'me', l: t('لك عليه') }, { v: 'on', l: t('له عليك') }]} />
       <div class="amount-box mt12"><${CurrencySeg} small value=${cur} onChange=${setCur} /><${AmountInput} value=${amt} onInput=${setAmt} autoFocus /></div>
-      <${Field} label=${t('بتاريخ')}><${DateInput} type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /></${Field}>
+      <${Field} label=${t('بتاريخ')}><${DateInput} required type="date" value=${date} onInput=${(e) => setDate(e.target.value)} /></${Field}>
       <${Field} label=${t('ملاحظة')}><input class="input" value=${note} onInput=${(e) => setNote(e.target.value)} placeholder=${t('مثال: من الدفتر الورقي')} /></${Field}>
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
     </div>
@@ -723,7 +727,7 @@ function ExpenseForm({ close, correct, pre }) {
       </div>
       <div class="flabel mt16 mb8">${t('التصنيف')}</div>
       <div class="row wrap gap6">
-        ${cats.map((c) => html`<button class=${`chip ${cat === c.id ? 'on' : ''}`} onClick=${() => setCat(c.id)}><${Icon} name=${catIcon(c.icon)} size=${16} />${c.name}</button>`)}
+        ${cats.map((c) => html`<button class=${`chip ${cat === c.id ? 'on' : ''}`} onClick=${() => setCat(c.id)}><${Icon} name=${catIcon(c.icon)} size=${16} />${catName(c)}</button>`)}
       </div>
       <div class="field mt16"><input class="input" placeholder=${t('ملاحظة (اختياري)')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
       ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">

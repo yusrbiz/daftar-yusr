@@ -7,7 +7,7 @@ import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
 import { termDue } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
-import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
+import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL, catName } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
 import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon, confirmLimit } from './forms.js';
 import { speechAvailable, speechListen } from '../../platform/native.js';
@@ -15,7 +15,7 @@ import { speechAvailable, speechListen } from '../../platform/native.js';
 function exampleName() {
   const last = recentTxs(1)[0];
   const c = last ? S.contacts.get(last.contactId) : [...S.contacts.values()].find((x) => !x.archived);
-  return c ? c.name.split(' ')[0] : t('أحمد');
+  return c ? c.name.split(/\s+/).slice(0, 2).join(' ') : t('أحمد'); // كلمتان: «مؤسسة» أو «أبو» وحدها ليست اسمًا
 }
 
 function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
@@ -187,7 +187,7 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
           ${!contact && !newName && !candidates.length && html`<button class="btn outline block" onClick=${choose}><${Icon} name="user" size=${18} />${t('اختر الشخص')}</button>`}
         </div>`}
 
-        ${kind === 'expense' && html`<div class="row wrap gap6 mt12">${cats.map((c) => html`<button class=${`chip ${categoryId === c.id ? 'on' : ''}`} onClick=${() => setOv({ ...ov, categoryId: c.id })}><${Icon} name=${catIcon(c.icon)} size=${16} />${c.name}</button>`)}</div>`}
+        ${kind === 'expense' && html`<div class="row wrap gap6 mt12">${cats.map((c) => html`<button class=${`chip ${categoryId === c.id ? 'on' : ''}`} onClick=${() => setOv({ ...ov, categoryId: c.id })}><${Icon} name=${catIcon(c.icon)} size=${16} />${catName(c)}</button>`)}</div>`}
 
         ${(occurredAt || p.note) && html`<div class="qmeta mt12">
           ${occurredAt && html`<div><${Icon} name="calendar" size=${16} /> ${fmtDate(occurredAt)}</div>`}

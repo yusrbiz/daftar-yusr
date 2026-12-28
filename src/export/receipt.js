@@ -2,9 +2,10 @@
 import { toCanvas } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import { ensureFontCSS } from './pdf.js';
+import { safeImageData } from '../core/util.js';
 
 const W = 860;
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CSS = `
 .rcpt{width:${W}px;background:#fff;color:#111827;font-family:'Cairo',Tahoma,sans-serif;box-sizing:border-box;padding:0;direction:rtl;position:relative}
@@ -47,10 +48,11 @@ const CSS = `
 `;
 
 function html(r) {
+  const logo = safeImageData(r.logo);
   const sub = [r.shopPhone ? `<span class="ph">${esc(r.shopPhone)}</span>` : '', r.address ? esc(r.address) : ''].filter(Boolean).join(' · ');
   return `
     <div class="rc-top">
-      <div class="rc-brand">${r.logo ? `<img src="${r.logo}" alt="">` : ''}<div><div class="rc-shop">${esc(r.shop)}</div>${sub ? `<div class="rc-sub">${sub}</div>` : ''}</div></div>
+      <div class="rc-brand">${logo ? `<img src="${logo}" alt="">` : ''}<div><div class="rc-shop">${esc(r.shop)}</div>${sub ? `<div class="rc-sub">${sub}</div>` : ''}</div></div>
       <div class="rc-kind"><b>${esc(r.title)}</b><span>${esc(r.refLabel)}</span></div>
     </div>
     <div class="rc-accent"></div>

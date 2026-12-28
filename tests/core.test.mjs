@@ -557,3 +557,105 @@ test('تنبيه الميزانية يظهر عند بلوغ 80% وعند الت
   const t = budgetAlert({ currency: 'SAR', total: 100000, cats: {} }, [e('a', 99000)], { ...e('b', 2000), categoryId: 'other' });
   assert.deepEqual([t.scope, t.level], ['total', 'over']);
 });
+
+// ---------- 1.5.2: سلامة النسخ المسترجَعة، والأرقام المكتوبة، وسقف الدين ----------
+const { sanitizeBackup, safeAttachmentPath } = await import('../src/core/backupcheck.js');
+const { safeImageData } = await import('../src/core/util.js');
+const { amountText, digitsInt } = await import('../src/core/money.js');
+const { creditState } = await import('../src/data/store.js');
+
+const H64 = 'a'.repeat(64);
+const okTx = { id: 't1', ref: 1, contactId: 'c1', type: 'debt_me', currency: 'SAR', amount: 1000, effect: 1000, occurredAt: '2026-01-01T10:00:00.000Z', createdAt: '2026-01-01T10:00:00.000Z', status: 'active', note: 'بضاعة' };
+const okData = () => ({
+  format: 'daftar-backup', version: 1,
+  contacts: [{ id: 'c1', name: 'أحمد', phone: '0501234567', phoneIntl: '966501234567', kind: 'customer', createdAt: '2026-01-01T10:00:00.000Z', creditLimit: { amount: 5000, currency: 'SAR' }, payTerm: { kind: 'custom', days: 45 }, location: null }],
+  txs: [{ ...okTx, installments: [{ due: '2026-02-01', amount: 500 }, { due: '2026-03-01', amount: 500 }] }], expenses: [], categories: [], closures: [], exchanges: [],
+  attachments: [{ id: 'a1', path: 'attachments/a1.jpg', sha256: H64, mime: 'image/jpeg', kind: 'image', name: 'صورة.jpg', size: 10, thumb: 'data:image/jpeg;base64,AAAA', ownerId: 't1', createdAt: '2026-01-01T10:00:00.000Z' }],
+  kv: [{ k: 'business', v: { name: 'محل', phone: '05', logo: 'data:image/png;base64,AAAA', countryCode: '966' } }, { k: 'settings', v: { lang: 'ar', currencies: ['SAR', 'USD'], fontScale: 1.12 } }],
+});
+
+test('نسخة سليمة تمرّ من التنقية دون أي تغيير في بياناتها', () => {
+  const d = okData();
+  const s = sanitizeBackup(d);
+  assert.deepEqual(s.txs, d.txs);
+  assert.deepEqual(s.attachments, d.attachments);
+  assert.deepEqual(s.contacts[0].creditLimit, d.contacts[0].creditLimit);
+  assert.deepEqual(s.contacts[0].payTerm, d.contacts[0].payTerm);
+  assert.deepEqual(s.kv[0].v, { ...d.kv[0].v, address: '' });
+  assert.deepEqual(s.kv[1], d.kv[1]);
+});
+
+test('مسارات المرفقات في ملف مسترجَع لا تخرج من مجلد المرفقات', () => {
+  for (const p of ['../../databases/x.db', 'attachments/../../shared_prefs/a.xml', '/data/data/com.x/y', 'attachments/..', 'backups/pool/x', 'file:///sdcard/a.pdf', null, 5]) {
+    const r = safeAttachmentPath(p, '../a/b');
+    assert.match(r, /^attachments\/[A-Za-z0-9_-]+\.[a-z0-9]+$/, String(p));
+  }
+  assert.equal(safeAttachmentPath('attachments/0b1c-22.pdf', 'x'), 'attachments/0b1c-22.pdf');
+  const d = okData();
+  d.attachments[0].path = '../../evil.js'; d.attachments[0].sha256 = '../x'; d.attachments[0].mime = 'text/html"><b'; d.attachments[0].thumb = 'https://evil.example/x.png';
+  const a = sanitizeBackup(d).attachments[0];
+  assert.equal(a.path, 'attachments/a1.bin'); assert.equal(a.sha256, ''); assert.equal(a.mime, 'application/octet-stream'); assert.equal(a.thumb, null);
+});
+
+test('صورة الشعار تُقبل بصيغة data:image فقط', () => {
+  assert.equal(safeImageData('data:image/png;base64,iVBORw0KGgo='), 'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(safeImageData('x" onerror="alert(1)'), '');
+  assert.equal(safeImageData('data:image/png;base64,AA" onerror="alert(1)'), '');
+  assert.equal(safeImageData('data:image/svg+xml;base64,AAAA'), '');
+  assert.equal(safeImageData('https://evil.example/a.png'), '');
+  assert.equal(safeImageData(undefined), '');
+});
+
+test('ملف فيه مبالغ أو عملات غير صالحة يُرفض كاملًا، والكائنات الدخيلة تُهمل', () => {
+  for (const patch of [{ amount: '1000' }, { amount: NaN }, { effect: 1.5 }, { currency: '__proto__' }, { currency: 5 }, { id: '' }]) {
+    const d = okData(); d.txs[0] = { ...d.txs[0], ...patch };
+    assert.throws(() => sanitizeBackup(d), /تالف/, JSON.stringify(patch));
+  }
+  const d = okData();
+  d.txs[0].note = { html: '<img src=x onerror=alert(1)>' };
+  d.contacts[0].name = { a: 1 };
+  const s = sanitizeBackup(d);
+  assert.equal(s.txs[0].note, ''); assert.equal(s.contacts[0].name, '؟');
+  assert.throws(() => sanitizeBackup({ ...okData(), txs: { length: 1 } }), /تالف/);
+  const p = sanitizeBackup({ ...okData(), txs: JSON.parse(`[${JSON.stringify(okTx).slice(0, -1)},"__proto__":{"polluted":1}}]`) });
+  assert.equal(p.txs[0].polluted, undefined); assert.equal({}.polluted, undefined);
+});
+
+test('مبالغ ملف الاستيراد: الفاصلة العشرية والسالب بكل أشكاله', () => {
+  assert.equal(cellAmount('12,50'), 1250);
+  assert.equal(cellAmount('1.250,50'), 125050);
+  assert.equal(cellAmount('1,250.50'), 125050);
+  assert.equal(cellAmount('1,250'), 125000);
+  assert.equal(cellAmount('١٬٢٥٠٫٥'), 125050);
+  assert.equal(cellAmount('−100'), -10000);
+  assert.equal(cellAmount('100-'), -10000);
+  assert.equal(cellAmount('(100)'), -10000);
+  assert.equal(cellAmount('.5'), 50);
+  assert.equal(cellAmount('–'), 0);
+  assert.equal(cellAmount('abc'), null);
+});
+
+test('حقول الأيام والمبالغ الصغيرة تقبل الأرقام العربية والأردية', () => {
+  assert.equal(digitsInt('٤٥'), 45);
+  assert.equal(digitsInt('۴۵ يوم'), 45);
+  assert.equal(digitsInt(''), 0);
+  assert.equal(amountText('١٢٫٥ ر.س'), '12٫5.');
+  assert.equal(parseAmount(amountText('12,50')).cents, 1250);
+  assert.equal(parseAmount(amountText('١٢٫٥')).cents, 1250);
+  assert.equal(parseAmount(amountText('1,500')).cents, 150000);
+});
+
+test('رقم محلي قصير يبدأ بأرقام مفتاح الدولة لا يُعد دوليًا', () => {
+  assert.equal(intlPhone('96512345', '965'), '96596512345'); // الكويت
+  assert.equal(intlPhone('96812345', '968'), '96896812345'); // عُمان
+  assert.equal(intlPhone('96551234567', '965'), '96551234567');
+  assert.equal(intlPhone('966501234567', '966'), '966501234567');
+});
+
+test('سقف الدين: الرصيد المقدّم للعميل يُستهلك قبل احتساب الدين', () => {
+  const c = { creditLimit: { amount: 100000, currency: 'SAR' } };
+  assert.equal(creditState(c, { SAR: -500000 }, 120000).over, 0);
+  assert.equal(creditState(c, { SAR: -50000 }, 170000).over, 20000);
+  assert.equal(creditState(c, { SAR: 90000 }, 20000).over, 10000);
+  assert.equal(creditState(c, { SAR: -50000 }).used, 0);
+});

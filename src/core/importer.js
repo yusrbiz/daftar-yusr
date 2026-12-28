@@ -1,5 +1,5 @@
 // استيراد العملاء والموردين وأرصدتهم من جدول (Excel أو CSV) — دوال نقية قابلة للاختبار
-import { CATALOG, toLatinDigits } from './money.js';
+import { CATALOG, toLatinDigits, normalizeSeparators } from './money.js';
 import { norm } from './util.js';
 
 const H = {
@@ -37,9 +37,10 @@ export function cellAmount(v) {
   const raw = toLatinDigits(String(v)).trim();
   if (!raw) return 0;
   if (!/\d/.test(raw)) return /^[-–—]+$/.test(raw) ? 0 : null;
-  let s = raw.replace(/[٫]/g, '.').replace(/[٬,\s]/g, '').replace(/[^\d.\-()]/g, '');
-  const neg = /^-|^\(.*\)$/.test(s);
-  s = s.replace(/[-()]/g, '');
+  // الفاصلة قد تكون عشرية (12,50) أو للآلاف (1,250)، والسالب بعلامة قبل الرقم أو بعده أو بين قوسين
+  let s = raw.replace(/[−–—]/g, '-').replace(/[^\d.,٫٬،\-()]/g, '');
+  const neg = /^-|-$|^\(.*\)$/.test(s);
+  s = normalizeSeparators(s.replace(/[-()]/g, '')).replace(/^\./, '0.');
   if (!/^\d+(\.\d{1,2})?\d*$/.test(s)) return null;
   const n = Math.round(Number(s) * 100);
   return Number.isSafeInteger(n) ? (neg ? -n : n) : null;

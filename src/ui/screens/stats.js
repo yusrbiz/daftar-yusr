@@ -128,13 +128,15 @@ export function computeStats({ period, scope, oneId, cur }) {
   const closing = balAt();
   // الأرصدة لكل شخص: أول المدة وآخرها
   const rows = [];
+  const openBy = new Map();
+  const closeBy = new Map();
+  for (const x of all) {
+    if (startISO && x.occurredAt < startISO) openBy.set(x.contactId, (openBy.get(x.contactId) || 0) + x.effect);
+    if (!endISO || x.occurredAt <= endISO) closeBy.set(x.contactId, (closeBy.get(x.contactId) || 0) + x.effect);
+  }
   for (const c of contacts) {
-    let o = 0; let cl = 0;
-    for (const x of all) {
-      if (x.contactId !== c.id) continue;
-      if (startISO && x.occurredAt < startISO) o += x.effect;
-      if (!endISO || x.occurredAt <= endISO) cl += x.effect;
-    }
+    const o = openBy.get(c.id) || 0;
+    const cl = closeBy.get(c.id) || 0;
     const p = per.get(c.id);
     if (!p && !o && !cl) continue;
     rows.push({ c, opening: o, closing: cl, debts: p?.debts || 0, pays: p?.pays || 0, disc: p?.disc || 0 });
@@ -163,7 +165,7 @@ function PeriodPicker({ value: p, onChange }) {
   return html`<div>
     <${Seg} small value=${p.kind} onChange=${(k) => onChange({ ...p, kind: k })} options=${[{ v: 'month', l: t('شهر') }, { v: 'year', l: t('سنة') }, { v: 'range', l: t('مدة') }, { v: 'all', l: t('الكل') }]} />
     ${(p.kind === 'month' || p.kind === 'year') && html`<div class="monthnav mt8"><button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button><span class="m">${p.kind === 'year' ? p.y : monthLabel(p.y, p.m)}</span><button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button></div>`}
-    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
+    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} required type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} required type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
   </div>`;
 }
 

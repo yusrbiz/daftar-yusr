@@ -134,6 +134,11 @@ export function norm(s) {
     .trim();
 }
 
+/** يقبل صورة محفوظة داخل البيانات فقط (data:image)، وأي شيء آخر يُهمل حتى لا يدخل نص غريب في المستندات */
+export function safeImageData(v) {
+  return typeof v === 'string' && /^data:image\/(png|jpe?g|webp|gif|bmp);base64,[A-Za-z0-9+/=\s]+$/.test(v) ? v : '';
+}
+
 export function normCompact(s) { return norm(s).replace(/\s/g, ''); }
 
 // ---------- الهاتف ----------
@@ -151,7 +156,8 @@ export function intlPhone(p, countryCode = '963') {
   if (s.startsWith('+')) return s.slice(1).replace(/\+/g, '');
   s = s.replace(/\+/g, '');
   if (s.startsWith('00')) return s.slice(2);
-  if (s.startsWith(countryCode)) return s;
+  // رقم محلي قصير قد يبدأ صدفة بأرقام مفتاح الدولة (الكويت 965xxxxx وعُمان 968xxxxx): لا يُعد دوليًا إلا إذا كان أطول
+  if (s.startsWith(countryCode) && s.length >= countryCode.length + 7) return s;
   if (s.startsWith('0')) return countryCode + s.replace(/^0+/, '');
   if (s.length <= 10) return countryCode + s;
   return s;

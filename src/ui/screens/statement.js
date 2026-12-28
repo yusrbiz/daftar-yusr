@@ -1,5 +1,5 @@
 // كشف الحساب: اختيار الفترة، العرض، الإرسال عبر واتساب، الحفظ على الجوال، الطباعة، Excel
-import { html, useState, useEffect, useMemo } from '../h.js';
+import { html, useState, useEffect, useMemo, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang, langDir, isRtl } from '../i18n.js';
 import { S, txsOf, closuresOf, business, settings, logStatement, peekStatementRef, attachmentsOf, updateContact, isOwner } from '../../data/store.js';
@@ -8,9 +8,10 @@ import { fmt, activeCurrencies } from '../../core/money.js';
 import { fmtDate, fmtTime, monthLabel, dayKey, intlPhone, prettyIntl, safeFileName, norm, nowISO, phoneHint } from '../../core/util.js';
 import { useStore, Header, Chips, Seg, Empty, Bal, Money, TypeIcon, typeLabel, curShort, curName, curColor, curHex, Toggle, Field, rateText, curList, isDiscount, DateInput } from '../components.js';
 import { go, openSheet, SheetHead, toast, toastError, actionSheet, withBusy } from '../nav.js';
-import { writeTemp, writeBytes, makeShareable, DATA } from '../../platform/files.js';
+import { writeTemp, makeShareable, DATA } from '../../platform/files.js';
 import { shareToWhatsApp, shareFiles, saveFileAs, printPdf, openFileExternal, openWhatsAppText } from '../../platform/native.js';
 import { NotAllowed } from './common.js';
+import { rawCell } from '../../export/cell.js';
 
 export function fillTemplate(tpl, v) {
   return String(tpl || '')
@@ -59,7 +60,7 @@ function extraLines(tx, withNotes) {
 const LRI = '⁦';
 const PDI = '⁩';
 const iso = (x) => `${LRI}${x}${PDI}`;
-const escH = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const escH = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** إجماليات قسم العملة: إجمالي الدفعات، الإجمالي بعد الدفعات، الخصم، الصافي */
 export function secTotals(s) {
@@ -115,7 +116,7 @@ export function buildStatementDoc({ contact, st, period, ref, opts, filterDesc }
     const tot = secTotals(s);
     const rows = [];
     if (s.opening !== 0) {
-      rows.push({ cells: { type: { html: `<div class="ty">${escH(t('رصيد سابق'))}</div>` }, debit: s.opening > 0 ? fmt(s.opening) : '-', credit: s.opening < 0 ? fmt(-s.opening) : '-' },
+      rows.push({ cells: { type: rawCell(`<div class="ty">${escH(t('رصيد سابق'))}</div>`), debit: s.opening > 0 ? fmt(s.opening) : '-', credit: s.opening < 0 ? fmt(-s.opening) : '-' },
         raw: { type: t('رصيد سابق'), debit: s.opening > 0 ? s.opening / 100 : null, credit: s.opening < 0 ? -s.opening / 100 : null } });
     }
     for (const r of s.rows) {
@@ -126,11 +127,11 @@ export function buildStatementDoc({ contact, st, period, ref, opts, filterDesc }
       rows.push({
         cls: r.void ? 'void' : '',
         cells: {
-          type: { html: `<div class="ty">${escH(typeWord(tx))}</div><div class="dt">${escH(iso(dt))}</div>${extra.map((e) => `<div class="ex">${escH(e)}</div>`).join('')}` },
+          type: rawCell(`<div class="ty">${escH(typeWord(tx))}</div><div class="dt">${escH(iso(dt))}</div>${extra.map((e) => `<div class="ex">${escH(e)}</div>`).join('')}`),
           debit: !r.void && tx.effect > 0 ? fmt(tx.effect) : '-',
           credit: !r.void && tx.effect < 0 ? fmt(-tx.effect) : '-',
         },
-        raw: { type: `${typeWord(tx)} ${dt}`, debit: !r.void && tx.effect > 0 ? tx.effect / 100 : null, credit: !r.void && tx.effect < 0 ? -tx.effect / 100 : null },
+        raw: { type: `${typeWord(tx)} ${dt}${extra.length ? ` · ${extra.join(' · ')}` : ''}`, debit: !r.void && tx.effect > 0 ? tx.effect / 100 : null, credit: !r.void && tx.effect < 0 ? -tx.effect / 100 : null },
       });
     }
     const val = (c) => [fmt(Math.abs(c)), sym];
@@ -237,8 +238,8 @@ export function StatementScreen({ contactId }) {
       </div>`}
       ${kind === 'range' && html`<div class="mt8"><${Chips} options=${shortcuts} value=${null} onChange=${applyShortcut} /></div>`}
       ${kind === 'range' && html`<div class="row mt8">
-        <div class="grow"><div class="flabel">${t('من')}</div><${DateInput} type="date" value=${from} onInput=${(e) => setFrom(e.target.value)} /></div>
-        <div class="grow"><div class="flabel">${t('إلى')}</div><${DateInput} type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></div>
+        <div class="grow"><div class="flabel">${t('من')}</div><${DateInput} required type="date" value=${from} onInput=${(e) => setFrom(e.target.value)} /></div>
+        <div class="grow"><div class="flabel">${t('إلى')}</div><${DateInput} required type="date" value=${to} onInput=${(e) => setTo(e.target.value)} /></div>
       </div>`}
       ${curs.length > 1 && html`<div class="mt8"><${Chips} value=${currency} onChange=${setCurrency} options=${[{ v: 'all', l: t('كل العملات') }, ...curs.map((x) => ({ v: x, l: curName(x) }))]} /></div>`}
       ${showSearch && html`<div class="mt8">
@@ -303,8 +304,14 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
   const ref = useMemo(() => peekStatementRef(), []);
   const intl = intlPhone(phone, business()?.countryCode || '963');
 
+  // كل تغيير في الخيارات يبدأ تجهيزًا جديدًا، ونتيجة التجهيز الأقدم تُهمل حتى لا تحلّ محل الأحدث
+  const turn = useRef(0);
+  const urlsRef = useRef([]);
+  useEffect(() => () => { turn.current = -1; urlsRef.current.forEach((u) => URL.revokeObjectURL(u)); }, []);
   const generate = async () => {
-    setBusy(true); setErr(''); setProgress(0);
+    const my = ++turn.current;
+    const live = () => turn.current === my;
+    setBusy(true); setErr(''); setProgress(0); setGen(null);
     try {
       const doc = buildStatementDoc({ contact, st, period, ref, opts: { notes, internalNote }, filterDesc });
       const base = safeFileName(`${t('كشف حساب')} - ${contact.name} - ${periodFileLabel(period)} - ${dayKey()}`);
@@ -318,8 +325,11 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
         files.push(main);
       } else {
         const { renderDocument } = await import('../../export/pdf.js');
-        const r = await renderDocument(doc, { onProgress: setProgress, images: true });
+        const r = await renderDocument(doc, { onProgress: (p) => live() && setProgress(p), images: true });
+        if (!live()) return;
         urls = r.images.map((b) => URL.createObjectURL(b));
+        urlsRef.current.forEach((u) => URL.revokeObjectURL(u));
+        urlsRef.current = urls;
         if (format === 'images') {
           for (let i = 0; i < r.images.length; i++) {
             const bytes = new Uint8Array(await r.images[i].arrayBuffer());
@@ -329,19 +339,17 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
         } else {
           main = await writeTemp(`${base}.pdf`, r.pdf, 'application/pdf');
           files.push(main);
-          // نسخة محفوظة من الكشف الصادر كما هو وقت الإصدار
-          try { await writeBytes(`statements/${ref}-${Date.now()}.pdf`, r.pdf, DATA); } catch (_) { /* غير ضروري */ }
         }
       }
+      if (!live()) return;
       setGen({ main, files, urls, doc, base });
     } catch (e) {
-      setErr(t(e.message || String(e)));
+      if (live()) setErr(t(e.message || String(e)));
     }
-    setBusy(false);
+    if (live()) setBusy(false);
   };
 
-  useEffect(() => { if (mode !== 'excel') generate(); }, [format, notes, internalNote]);
-  useEffect(() => { if (mode === 'excel') generate(); }, []);
+  useEffect(() => { generate(); }, [format, notes, internalNote]);
 
   const log = (how) => logStatement({
     contactId: contact.id, periodLabel: pLabel, period, format, how, fileName: gen?.main?.name,

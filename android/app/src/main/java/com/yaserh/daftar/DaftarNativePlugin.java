@@ -34,10 +34,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
@@ -83,7 +79,19 @@ public class DaftarNativePlugin extends Plugin {
         }
         if (p == null) return null;
         File f = new File(p);
-        return f.exists() ? f : null;
+        return f.exists() && insideApp(f) ? f : null;
+    }
+
+    /** لا نشارك ولا نفتح إلا ملفًا داخل مجلدات التطبيق الخاصة، مهما كان المسار المطلوب */
+    private boolean insideApp(File f) {
+        try {
+            String p = f.getCanonicalPath();
+            File[] roots = { getContext().getFilesDir(), getContext().getCacheDir(), getContext().getExternalFilesDir(null), getContext().getExternalCacheDir() };
+            for (File r : roots) {
+                if (r != null && p.startsWith(r.getCanonicalPath() + File.separator)) return true;
+            }
+        } catch (java.io.IOException ignore) { }
+        return false;
     }
 
     private Uri contentUri(File f) {
@@ -557,8 +565,7 @@ public class DaftarNativePlugin extends Plugin {
             String email = knownEmail == null ? "" : knownEmail;
             if (email.isEmpty()) {
                 try {
-                    JSONObject about = new JSONObject(httpText("GET", "https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)", token));
-                    email = about.getJSONObject("user").optString("emailAddress", "");
+                    email = drive.email(token);
                 } catch (Exception ignore) { }
             }
             JSObject ret = new JSObject();
@@ -568,9 +575,53 @@ public class DaftarNativePlugin extends Plugin {
         }).start();
     }
 
-    /** تسجيل الدخول بحساب Google والحصول على إذن مجلد التطبيق في Drive. interactive=false لا يعرض أي نافذة. */
+    private static final String GOOGLE_TYPE = "com.google";
+
+    private static android.accounts.Account accountOf(PluginCall call) {
+        String email = call.getString("account", "");
+        return email != null && email.contains("@") ? new android.accounts.Account(email, GOOGLE_TYPE) : null;
+    }
+
+    /**
+     * تسجيل الدخول بحساب Google والحصول على إذن مجلد التطبيق في Drive. interactive=false لا يعرض أي نافذة.
+     * account: البريد المربوط، حتى تذهب النسخة اليومية إلى الحساب نفسه دائمًا. choose: يعرض قائمة الحسابات أولًا.
+     * invalidToken: إذن رفضته Google، فيُمسح من ذاكرة الجوال قبل طلب غيره.
+     */
     @PluginMethod
     public void driveAuth(final PluginCall call) {
+        final String invalid = call.getString("invalidToken", "");
+        if (invalid != null && !invalid.isEmpty()) {
+            new Thread(() -> {
+                try { com.google.android.gms.auth.GoogleAuthUtil.clearToken(getContext(), invalid); } catch (Exception ignore) { }
+                getActivity().runOnUiThread(() -> authStart(call));
+            }).start();
+            return;
+        }
+        if (Boolean.TRUE.equals(call.getBoolean("choose", false))) {
+            try {
+                Intent pick = android.accounts.AccountManager.newChooseAccountIntent(null, null, new String[] { GOOGLE_TYPE }, null, null, null, null);
+                startActivityForResult(call, pick, "driveAccountPicked");
+            } catch (Exception e) {
+                authStart(call);
+            }
+            return;
+        }
+        authStart(call);
+    }
+
+    @ActivityCallback
+    private void driveAccountPicked(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        String email = result.getData() == null ? null : result.getData().getStringExtra(android.accounts.AccountManager.KEY_ACCOUNT_NAME);
+        if (result.getResultCode() != Activity.RESULT_OK || email == null || email.isEmpty()) {
+            call.reject("تم الإلغاء", "CANCELED");
+            return;
+        }
+        call.getData().put("account", email);
+        authStart(call);
+    }
+
+    private void authStart(final PluginCall call) {
         final boolean interactive = !Boolean.FALSE.equals(call.getBoolean("interactive", true));
         // 1) هل خدمات Google Play موجودة وحديثة؟
         try {
@@ -596,9 +647,11 @@ public class DaftarNativePlugin extends Plugin {
 
         // 2) الطريقة الحديثة
         try {
-            AuthorizationRequest request = AuthorizationRequest.builder()
-                .setRequestedScopes(Arrays.asList(new Scope(DRIVE_SCOPE)))
-                .build();
+            AuthorizationRequest.Builder rb = AuthorizationRequest.builder()
+                .setRequestedScopes(Arrays.asList(new Scope(DRIVE_SCOPE)));
+            android.accounts.Account acc = accountOf(call);
+            if (acc != null) rb.setAccount(acc);
+            AuthorizationRequest request = rb.build();
             Identity.getAuthorizationClient(getActivity())
                 .authorize(request)
                 .addOnSuccessListener(result -> {
@@ -661,19 +714,19 @@ public class DaftarNativePlugin extends Plugin {
     private int legacyStep = 0; // 1 = اختيار الحساب، 2 = موافقة الصلاحية
 
     @SuppressWarnings("deprecation")
-    private com.google.android.gms.auth.api.signin.GoogleSignInClient signInClient() {
-        com.google.android.gms.auth.api.signin.GoogleSignInOptions gso =
+    private com.google.android.gms.auth.api.signin.GoogleSignInClient signInClient(String email) {
+        com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder gso =
             new com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN)
                 .requestEmail()
-                .requestScopes(new Scope(DRIVE_SCOPE))
-                .build();
-        return com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(getActivity(), gso);
+                .requestScopes(new Scope(DRIVE_SCOPE));
+        if (email != null && email.contains("@")) gso.setAccountName(email);
+        return com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(getActivity(), gso.build());
     }
 
     @SuppressWarnings("deprecation")
     private void legacyAuth(final PluginCall call, final boolean interactive) {
         try {
-            signInClient().silentSignIn()
+            signInClient(call.getString("account", "")).silentSignIn()
                 .addOnSuccessListener(acc -> fetchLegacyToken(call, acc, interactive))
                 .addOnFailureListener(e -> {
                     if (!interactive) { call.reject("يلزم تسجيل الدخول بحساب Google", "NEED_CONSENT"); return; }
@@ -682,7 +735,7 @@ public class DaftarNativePlugin extends Plugin {
                     try {
                         pendingLegacyCall = call;
                         legacyStep = 1;
-                        legacyLauncher.launch(signInClient().getSignInIntent());
+                        legacyLauncher.launch(signInClient(call.getString("account", "")).getSignInIntent());
                     } catch (Exception ex) {
                         pendingLegacyCall = null;
                         rejectAuth(call, ex);
@@ -763,46 +816,33 @@ public class DaftarNativePlugin extends Plugin {
     @PluginMethod
     public void driveSignOut(final PluginCall call) {
         try {
-            signInClient().signOut().addOnCompleteListener(t -> call.resolve());
+            signInClient("").signOut().addOnCompleteListener(t -> call.resolve());
         } catch (Exception e) {
             call.resolve();
         }
     }
 
-    private HttpURLConnection open(String method, String url, String token) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setRequestMethod(method);
-        c.setConnectTimeout(20000);
-        c.setReadTimeout(120000);
-        c.setRequestProperty("Authorization", "Bearer " + token);
-        return c;
-    }
+    private final DriveApi drive = new DriveApi();
 
-    private String readAll(InputStream in) throws Exception {
-        if (in == null) return "";
-        ByteArrayOutputStream bo = new ByteArrayOutputStream();
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
-        return bo.toString("UTF-8");
-    }
-
-    private String httpText(String method, String url, String token) throws Exception {
-        HttpURLConnection c = open(method, url, token);
-        int code = c.getResponseCode();
-        String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
-        c.disconnect();
-        if (code >= 400) throw new Exception("HTTP " + code + " " + body);
-        return body;
-    }
-
-    private String driveFail(Exception e) {
+    /** يرفض الطلب برسالة مفهومة. الرمز TOKEN_EXPIRED يجعل التطبيق يطلب إذنًا جديدًا ويعيد المحاولة وحده */
+    private void rejectDrive(PluginCall call, Exception e) {
         String m = String.valueOf(e.getMessage());
-        if (m.contains("HTTP 401")) return "انتهت صلاحية الدخول. أعد ربط Google Drive.";
-        if (m.contains("HTTP 403") && m.contains("storageQuotaExceeded")) return "مساحة Google Drive ممتلئة";
-        if (m.contains("HTTP 403")) return "Google Drive غير مفعّل لهذا التطبيق (راجع إعداد Google في ملف اقرأني)";
-        if (e instanceof java.net.UnknownHostException || e instanceof java.net.SocketTimeoutException || e instanceof java.net.ConnectException) return "لا يوجد اتصال بالإنترنت";
-        return "تعذر الاتصال بـ Google Drive: " + m;
+        int code = e instanceof DriveApi.HttpError ? ((DriveApi.HttpError) e).code : 0;
+        if (code == 401) { call.reject("انتهت صلاحية الدخول. أعد ربط Google Drive.", "TOKEN_EXPIRED", e); return; }
+        String msg;
+        if (code == 403 && m.contains("storageQuotaExceeded")) msg = "مساحة Google Drive ممتلئة";
+        else if (code == 403 && m.contains("ateLimitExceeded")) msg = "خدمة Google Drive مشغولة الآن. حاول بعد قليل.";
+        else if (code == 403 && m.toLowerCase(java.util.Locale.US).contains("insufficient")) msg = "لم يُمنح التطبيق إذن الحفظ في Google Drive. أعد الربط ووافق على الإذن.";
+        else if (code == 403) msg = "Google Drive غير مفعّل لهذا التطبيق (راجع إعداد Google في ملف اقرأني)";
+        else if (code == 404) msg = "النسخة غير موجودة في Google Drive";
+        else if (code > 0) msg = "خدمة Google Drive مشغولة الآن. حاول بعد قليل.";
+        else if (e instanceof DriveApi.VerifyError) msg = "وصلت النسخة إلى Google Drive ناقصة فحُذفت. حاول مرة أخرى.";
+        else if (e instanceof java.net.UnknownHostException || e instanceof java.net.ConnectException) msg = "لا يوجد اتصال بالإنترنت";
+        else if (e instanceof java.io.IOException) msg = "انقطع الاتصال بالإنترنت قبل اكتمال العملية. حاول مرة أخرى.";
+        else msg = "تعذر الاتصال بـ Google Drive: " + m;
+        JSObject d = new JSObject();
+        d.put("detail", m.length() > 300 ? m.substring(0, 300) : m);
+        call.reject(msg, "DRIVE_FAILED", e, d);
     }
 
     @PluginMethod
@@ -815,38 +855,15 @@ public class DaftarNativePlugin extends Plugin {
             return;
         }
         new Thread(() -> {
-            HttpURLConnection c = null;
             try {
-                String boundary = "daftar" + System.currentTimeMillis();
-                JSONObject meta = new JSONObject();
-                meta.put("name", name);
-                meta.put("parents", new JSONArray().put("appDataFolder"));
-                byte[] head = ("--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta.toString() + "\r\n--" + boundary + "\r\nContent-Type: application/octet-stream\r\n\r\n").getBytes(StandardCharsets.UTF_8);
-                byte[] tail = ("\r\n--" + boundary + "--").getBytes(StandardCharsets.UTF_8);
-                c = open("POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,size", token);
-                c.setDoOutput(true);
-                c.setRequestProperty("Content-Type", "multipart/related; boundary=" + boundary);
-                c.setFixedLengthStreamingMode(head.length + f.length() + tail.length);
-                try (OutputStream out = c.getOutputStream(); InputStream in = new FileInputStream(f)) {
-                    out.write(head);
-                    byte[] buf = new byte[65536];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                    out.write(tail);
-                    out.flush();
-                }
-                int code = c.getResponseCode();
-                String body = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
-                if (code >= 400) throw new Exception("HTTP " + code + " " + body);
-                JSONObject j = new JSONObject(body);
+                JSONObject j = drive.upload(token, f, name);
                 JSObject ret = new JSObject();
                 ret.put("id", j.optString("id"));
                 ret.put("bytes", f.length());
+                ret.put("verified", !j.optString("md5Checksum", "").isEmpty());
                 call.resolve(ret);
             } catch (Exception e) {
-                call.reject(driveFail(e), "DRIVE_FAILED", e);
-            } finally {
-                if (c != null) c.disconnect();
+                rejectDrive(call, e);
             }
         }).start();
     }
@@ -860,26 +877,23 @@ public class DaftarNativePlugin extends Plugin {
         }
         new Thread(() -> {
             try {
-                String url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=200&orderBy=" + Uri.encode("createdTime desc") + "&fields=" + Uri.encode("files(id,name,size,createdTime)");
-                JSONObject j = new JSONObject(httpText("GET", url, token));
-                JSONArray in = j.optJSONArray("files");
+                JSONArray in = drive.list(token);
                 JSArray arr = new JSArray();
-                if (in != null) {
-                    for (int i = 0; i < in.length(); i++) {
-                        JSONObject o = in.getJSONObject(i);
-                        JSObject r = new JSObject();
-                        r.put("id", o.optString("id"));
-                        r.put("name", o.optString("name"));
-                        r.put("size", o.optLong("size", 0));
-                        r.put("createdTime", o.optString("createdTime"));
-                        arr.put(r);
-                    }
+                for (int i = 0; i < in.length(); i++) {
+                    JSONObject o = in.getJSONObject(i);
+                    JSObject r = new JSObject();
+                    r.put("id", o.optString("id"));
+                    r.put("name", o.optString("name"));
+                    r.put("size", o.optLong("size", 0));
+                    r.put("createdTime", o.optString("createdTime"));
+                    r.put("md5", o.optString("md5Checksum"));
+                    arr.put(r);
                 }
                 JSObject ret = new JSObject();
                 ret.put("files", arr);
                 call.resolve(ret);
             } catch (Exception e) {
-                call.reject(driveFail(e), "DRIVE_FAILED", e);
+                rejectDrive(call, e);
             }
         }).start();
     }
@@ -888,32 +902,22 @@ public class DaftarNativePlugin extends Plugin {
     public void driveDownload(final PluginCall call) {
         final String token = call.getString("token");
         final String id = call.getString("id");
+        final String md5 = call.getString("md5", "");
         if (token == null || id == null) {
             call.reject("بيانات ناقصة", "BAD_ARGS");
             return;
         }
         new Thread(() -> {
-            HttpURLConnection c = null;
             File dest = new File(getContext().getCacheDir(), "drive-restore.daftar");
             try {
-                c = open("GET", "https://www.googleapis.com/drive/v3/files/" + Uri.encode(id) + "?alt=media", token);
-                int code = c.getResponseCode();
-                if (code >= 400) throw new Exception("HTTP " + code + " " + readAll(c.getErrorStream()));
-                long total = 0;
-                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(dest)) {
-                    byte[] buf = new byte[65536];
-                    int n;
-                    while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); total += n; }
-                    out.flush();
-                }
+                long total = drive.download(token, id, md5, dest);
                 JSObject ret = new JSObject();
                 ret.put("path", Uri.fromFile(dest).toString());
                 ret.put("bytes", total);
                 call.resolve(ret);
             } catch (Exception e) {
-                call.reject(driveFail(e), "DRIVE_FAILED", e);
-            } finally {
-                if (c != null) c.disconnect();
+                dest.delete();
+                rejectDrive(call, e);
             }
         }).start();
     }
@@ -928,13 +932,10 @@ public class DaftarNativePlugin extends Plugin {
         }
         new Thread(() -> {
             try {
-                HttpURLConnection c = open("DELETE", "https://www.googleapis.com/drive/v3/files/" + Uri.encode(id), token);
-                int code = c.getResponseCode();
-                c.disconnect();
-                if (code >= 400 && code != 404) throw new Exception("HTTP " + code);
+                drive.delete(token, id);
                 call.resolve();
             } catch (Exception e) {
-                call.reject(driveFail(e), "DRIVE_FAILED", e);
+                rejectDrive(call, e);
             }
         }).start();
     }

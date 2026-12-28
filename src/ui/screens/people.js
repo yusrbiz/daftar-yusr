@@ -200,7 +200,7 @@ export function PersonScreen({ id }) {
         </div>`}
         ${expanded && dueSummary.map((d) => html`<div class="mt12" style="border-top:1px solid var(--line);padding-top:10px">
           <div class="row between"><span class="small">${d.dir === 'me' ? t('إجمالي المستحق عليه') : t('إجمالي المستحق له')}</span><b><${Money} cents=${d.total} currency=${d.cur} /></b></div>
-          ${d.next && html`<div class="row between mt8"><span class="small">${t('أقرب موعد سداد')}</span><span class="row gap6"><b class="num small"><${Money} cents=${d.next.dueAmount} currency=${d.cur} /></b><span class=${`badge ${d.next.overdue ? 'warn' : 'info'}`}>${dueLabel(d.next)}</span></span></div>`}
+          ${d.next && html`<div class="row between wrap gap6 mt8"><span class="small">${t('أقرب موعد سداد')}</span><span class="row wrap gap6"><b class="num small"><${Money} cents=${d.next.dueAmount} currency=${d.cur} /></b><span class=${`badge ${d.next.overdue ? 'warn' : 'info'}`}>${dueLabel(d.next)}</span></span></div>`}
           ${d.overdueAmt > 0 && html`<div class="row between mt8"><span class="small" style="color:var(--warn)">${t('متأخر')}</span><b class="num" style="color:var(--warn)"><${Money} cents=${d.overdueAmt} currency=${d.cur} /></b></div>`}
           <div class="tiny muted mt4">${t('{n} ديون مفتوحة', { n: d.count })}</div>
         </div>`)}

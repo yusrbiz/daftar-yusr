@@ -3,15 +3,14 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, budgets, saveBudgets, categoriesList, expensesIn, isOwner } from '../../data/store.js';
-import { useStore, Header, Field, CurrencySeg, curShort, curName } from '../components.js';
+import { useStore, Header, Field, CurrencySeg, curShort, curName, catName } from '../components.js';
 import { go, back, toast, toastError, confirmDialog } from '../nav.js';
 import { budgetStatus, budgetAlert, NEAR_PCT } from '../../core/budget.js';
-import { fmt, parseAmount, centsToInput, cleanAmountInput, primaryCurrency, activeCurrencies } from '../../core/money.js';
+import { fmt, parseAmount, centsToInput, amountText, primaryCurrency, activeCurrencies } from '../../core/money.js';
 import { monthRange } from '../../core/util.js';
 import { catIcon } from './forms.js';
 import { NotAllowed } from './common.js';
 
-const catName = (c) => (!c ? t('مصاريف أخرى') : c.key && !c.renamed ? t(c.name) : c.name);
 
 /** بطاقة «ميزانية الشهر» في صفحة المصاريف: المصروف من كل ميزانية ونسبته */
 export function BudgetCard({ expenses }) {
@@ -87,7 +86,7 @@ export function BudgetScreen() {
     if (!(await confirmDialog({ title: t('إلغاء الميزانية؟'), message: t('تُحذف مبالغ الميزانية فقط، والمصاريف المسجّلة لا تتأثر.'), ok: t('إلغاء الميزانية'), cancel: t('رجوع'), danger: true }))) return;
     try { await saveBudgets(null); toast(t('أُلغيت الميزانية')); back(); } catch (e) { toastError(e); }
   };
-  const amountIn = (value, onChange) => html`<input class="input ltr" inputmode="decimal" style="width:132px;flex:none;text-align:center" value=${value || ''} placeholder="—" onInput=${(e) => onChange(cleanAmountInput(e.target.value))} />`;
+  const amountIn = (value, onChange) => html`<input class="input ltr" inputmode="decimal" style="width:132px;flex:none;text-align:center" value=${value || ''} placeholder="—" onInput=${(e) => onChange(amountText(e.target.value))} />`;
   return html`<${Header} title=${t('ميزانية المصاريف')} />
     <div class="scroll"><div class="page">
       <div class="note info"><${Icon} name="piggy" size=${18} /><span class="grow">${t('حدّد مبلغًا شهريًا للتصنيفات التي تريد مراقبتها. يظهر التقدّم في صفحة المصاريف، وينبّهك التطبيق عند بلوغ {p}% وعند التجاوز.', { p: NEAR_PCT })}</span></div>

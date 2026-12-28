@@ -3,6 +3,8 @@ import { html, useState, useEffect, useRef } from './h.js';
 import { Icon } from './icons.js';
 import { t } from './i18n.js';
 import { business } from '../data/store.js';
+import { toLatinDigits } from '../core/money.js';
+import { platform } from '../platform/native.js';
 import { openSheet, SheetHead, toast, promptDialog } from './nav.js';
 import { Field } from './components.js';
 
@@ -13,7 +15,9 @@ const CENTERS = { 966: [24.7136, 46.6753, 11], 963: [33.5138, 36.2765, 12], 961:
 
 /** استخراج إحداثيات من رابط خرائط أو نص "lat,lng" */
 export function parseLocationText(s) {
-  const txt = decodeURIComponent(String(s || '')).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/،/g, ',');
+  let raw = String(s || '');
+  try { raw = decodeURIComponent(raw); } catch (_) { /* نص فيه علامة % عادية: نقرؤه كما هو */ }
+  const txt = toLatinDigits(raw).replace(/،/g, ',').replace(/٫/g, '.');
   const pats = [/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/, /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/, /[?&](?:q|ll|query|destination|center)=(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/, /geo:(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/, /^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/];
   for (const re of pats) {
     const m = txt.match(re);
@@ -30,6 +34,8 @@ export function mapsUrl(loc) { return `https://www.google.com/maps/search/?api=1
 export function directionsUrl(loc) { return `https://www.google.com/maps/dir/?api=1&destination=${loc.lat},${loc.lng}`; }
 
 export function openInMaps(loc, label = '') {
+  // الآيفون لا يفتح روابط geo: فنستخدم رابط خرائط Apple
+  if (platform === 'ios') { window.open(`https://maps.apple.com/?ll=${loc.lat},${loc.lng}&q=${encodeURIComponent(label || `${loc.lat},${loc.lng}`)}`, '_system'); return; }
   const q = `${loc.lat},${loc.lng}${label ? `(${encodeURIComponent(label)})` : ''}`;
   window.open(`geo:${loc.lat},${loc.lng}?q=${q}`, '_system');
 }

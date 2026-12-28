@@ -1,7 +1,7 @@
 // حسابات الصرف الذكي: الحاسبة بثلاثة حقول، العمولة والتقريب، وأرباح الصرف بمتوسط التكلفة.
 // كل المبالغ أعداد صحيحة بالسنت، والأسعار نصوص تُحسب بدقة 6 منازل (BigInt).
 
-import { parseRate, convert, rateBase, CUR } from './money.js';
+import { parseRate, convert, rateBase, CUR, toLatinDigits } from './money.js';
 
 const SCALE = 1000000n;
 
@@ -41,7 +41,7 @@ export const ROUND_STEPS = [0, 5, 10, 25, 50, 100, 500, 1000, 5000, 10000];
 
 /** نسبة العمولة كنص (حتى منزلتين) إلى نقاط أساس (1% = 100) */
 export function parsePct(text) {
-  const t = String(text ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g, '.').trim();
+  const t = toLatinDigits(text).replace(/[٫,،]/g, '.').replace(/[%٪\s]/g, '');
   if (!t) return { ok: true, bp: 0 };
   if (!/^\d{1,2}(\.\d{1,2})?$/.test(t)) return { ok: false, error: 'أدخل نسبة عمولة صحيحة' };
   const [i, f = ''] = t.split('.');

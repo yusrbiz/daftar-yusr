@@ -80,6 +80,16 @@ export function normalizeSeparators(input) {
   return t;
 }
 
+/** حقل مبلغ صغير بلا تنسيق أثناء الكتابة: يبقي الأرقام والفواصل كما كتبها المستخدم، وparseAmount يفهمها عند الحفظ */
+export function amountText(s) {
+  return toLatinDigits(s).replace(/[^0-9.,٫٬،]/g, '').slice(0, 20);
+}
+
+/** عدد صحيح من حقل أيام أو ما شابهه، بأي أرقام كُتب (٤٥ أو 45). يعيد 0 إذا كان فارغًا */
+export function digitsInt(s) {
+  return parseInt(toLatinDigits(s).replace(/\D/g, ''), 10) || 0;
+}
+
 /** تنظيف نص المبلغ أثناء الكتابة: يبقي الأرقام وفاصلة عشرية واحدة */
 export function cleanAmountInput(s) {
   let t = toLatinDigits(s).replace(/[٫]/g, '.').replace(/[٬,\s]/g, '');

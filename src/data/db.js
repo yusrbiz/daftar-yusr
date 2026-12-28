@@ -21,33 +21,44 @@ export function openDB() {
     };
     req.onsuccess = () => {
       const db = req.result;
-      db.onversionchange = () => db.close();
+      const drop = () => { dbp = null; };
+      db.onversionchange = () => { db.close(); drop(); };
+      db.onclose = drop; // قد يغلق النظام الاتصال والتطبيق في الخلفية (الآيفون خصوصًا): نفتحه من جديد عند أول طلب
       resolve(db);
     };
     req.onerror = () => reject(req.error || new Error('تعذر فتح قاعدة البيانات'));
     req.onblocked = () => reject(new Error('قاعدة البيانات مشغولة، أغلق التطبيق وأعد فتحه'));
   });
+  dbp.catch(() => { dbp = null; });
   return dbp;
 }
 
+const lost = (e) => !!e && (e.name === 'InvalidStateError' || (e.name === 'UnknownError' && /connection|server lost/i.test(String(e.message))));
+/** ينفّذ الطلب، وإن كان الاتصال بقاعدة البيانات قد انقطع يفتحه من جديد ويعيد المحاولة مرة واحدة (المعاملة الفاشلة لا تكتب شيئًا) */
+async function withDB(run) {
+  try { return await run(await openDB()); } catch (e) {
+    if (!lost(e)) throw e;
+    dbp = null;
+    return run(await openDB());
+  }
+}
+
 export async function getAll(store) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
+  return withDB((db) => new Promise((resolve, reject) => {
     const tx = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).getAll();
     req.onsuccess = () => resolve(req.result || []);
     req.onerror = () => reject(req.error);
-  });
+  }));
 }
 
 export async function getOne(store, key) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
+  return withDB((db) => new Promise((resolve, reject) => {
     const tx = db.transaction(store, 'readonly');
     const req = tx.objectStore(store).get(key);
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
-  });
+  }));
 }
 
 /**
@@ -70,12 +81,11 @@ function withTxJournal(ops) {
 }
 
 export async function count(store) {
-  const db = await openDB();
-  return new Promise((resolve, reject) => {
+  return withDB((db) => new Promise((resolve, reject) => {
     const req = db.transaction(store, 'readonly').objectStore(store).count();
     req.onsuccess = () => resolve(req.result || 0);
     req.onerror = () => reject(req.error);
-  });
+  }));
 }
 
 /** قراءة سريعة لكل الحركات: من النسخة المجمّعة + التغييرات، مع تحقق من العدد. تعيد {txs, fast, dirty} */
@@ -108,9 +118,8 @@ export async function writeBatch(ops) {
 
 async function rawBatch(ops) {
   if (!ops.length) return;
-  const db = await openDB();
   const stores = [...new Set(ops.map((o) => o.store))];
-  return new Promise((resolve, reject) => {
+  return withDB((db) => new Promise((resolve, reject) => {
     let tx;
     try {
       tx = db.transaction(stores, 'readwrite', { durability: 'strict' });
@@ -118,7 +127,8 @@ async function rawBatch(ops) {
       tx = db.transaction(stores, 'readwrite');
     }
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(normalizeError(tx.error));
+    // عند خطأ في طلب واحد لا يكون خطأ المعاملة قد سُجّل بعد، فنأخذه من الطلب نفسه حتى تظهر الرسالة الصحيحة
+    tx.onerror = (ev) => reject(normalizeError(tx.error || ev?.target?.error));
     tx.onabort = () => reject(normalizeError(tx.error || new Error('أُلغيت عملية الحفظ')));
     try {
       for (const o of ops) {
@@ -132,7 +142,7 @@ async function rawBatch(ops) {
       try { tx.abort(); } catch (_) { /* ignore */ }
       reject(normalizeError(e));
     }
-  });
+  }));
 }
 
 function normalizeError(e) {

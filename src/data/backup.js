@@ -10,7 +10,8 @@ import { uid, nowISO, dayKey } from '../core/util.js';
 import { sha256, decryptWithPassword, readEncryptedHeader } from '../core/crypto.js';
 import { writeText, readText, writeBytes, readBytes, exists, remove, copyFile, listDir, writeTemp, DATA } from '../platform/files.js';
 import { balanceOf } from '../core/ledger.js';
-import { writeFileToFolder, listBackupFolder, deleteFromFolder, backupFolderOk, driveAuth, driveUpload, driveList, driveDelete } from '../platform/native.js';
+import { sanitizeBackup } from '../core/backupcheck.js';
+import { writeFileToFolder, listBackupFolder, deleteFromFolder, backupFolderOk, driveAuth, withDrive, driveUpload, driveList, driveDelete } from '../platform/native.js';
 
 export const FORMAT = 'daftar-backup';
 export const VERSION = 1;
@@ -136,8 +137,10 @@ async function prune() {
   const all = await listBackups();
   const del = [];
   const keep = (kind, n) => {
-    const ok = all.filter((b) => b.kind === kind && b.status === 'ok').sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-    if (ok.length > n) del.push(...ok.slice(n));
+    // النسخ «الجزئية» (نقصها مرفق مفقود) تُعد معها، وإلا تراكمت نسخة كل يوم بلا حذف. ونبقي دائمًا آخر نسخة كاملة
+    const done = all.filter((b) => b.kind === kind && (b.status === 'ok' || b.status === 'partial')).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+    const lastFull = done.find((b) => b.status === 'ok');
+    del.push(...done.slice(n).filter((b) => b !== lastFull));
   };
   keep('daily', KEEP_DAILY);
   keep('manual', KEEP_MANUAL);
@@ -161,7 +164,13 @@ async function prune() {
 }
 
 /** النسخة اليومية الآلية: تعمل عند فتح التطبيق والعودة إليه وبعد أول عملية في اليوم */
-export async function runDailyIfDue() {
+let dailyRun = null;
+export function runDailyIfDue() {
+  // نداءان متزامنان (فتح التطبيق ثم أول عملية) يشتركان في المحاولة نفسها، فلا تُرفع النسخة مرتين
+  if (!dailyRun) dailyRun = dailyIfDue().finally(() => { dailyRun = null; });
+  return dailyRun;
+}
+async function dailyIfDue() {
   if (!S.kv.business) return null;
   if (!S.txs.size && !S.contacts.size && !S.expenses.size) return null;
   const all = await listBackups();
@@ -211,22 +220,40 @@ export async function runFolderBackupIfDue(force = false) {
 const DRIVE_KEEP = 30;
 export const DRIVE_PREFIX = 'daftar-';
 
-export async function runDriveBackupIfDue(force = false) {
+/** إذن الحساب المربوط نفسه دون أي نافذة. إن تعذر بالاسم نجرب الحساب الافتراضي، ولا نقبله إلا إذا كان هو المربوط */
+async function driveToken(account) {
+  try { return await driveAuth({ interactive: false, account }); } catch (e) {
+    if (!account || !['NEED_CONSENT', 'AUTH_FAILED'].includes(e?.code)) throw e;
+    const r = await driveAuth({ interactive: false }).catch(() => null);
+    if (r && String(r.email).toLowerCase() === account.toLowerCase()) return r;
+    throw e;
+  }
+}
+
+let driveRun = null;
+/** ترفع النسخة إلى Drive. نداءان متزامنان (اليومي و«نسخ الآن») يشتركان في الرفع نفسه */
+export function runDriveBackupIfDue(force = false) {
+  if (!driveRun) driveRun = driveBackup(force).finally(() => { driveRun = null; });
+  return driveRun;
+}
+async function driveBackup(force) {
   const st = S.kv.drive;
   if (!st?.email) return null;
   const bs = S.kv.backupState || {};
   if (!force && bs.lastDriveDay === dayKey()) return null;
+  const account = String(st.email).includes('@') ? st.email : '';
   let name;
   try {
-    const { token } = await driveAuth(false);
+    const auth = await driveToken(account);
     const r = await exportBackup();
     name = `${DRIVE_PREFIX}${dayKey()}-${Date.now().toString().slice(-5)}.daftar`;
-    await driveUpload(token, r.file, name);
+    // لا يعود الرفع بنجاح إلا بعد مطابقة حجم الملف وبصمته عند Google مع الملف على الجوال
+    await withDrive(auth, account, (token) => driveUpload(token, r.file, name));
     // الاحتفاظ بآخر 30 نسخة فقط (الحذف بعد نجاح الرفع)
     try {
-      const files = (await driveList(token)).filter((f) => f.name.startsWith(DRIVE_PREFIX) && f.name.endsWith('.daftar'));
+      const files = (await driveList(auth.token)).filter((f) => f.name.startsWith(DRIVE_PREFIX) && f.name.endsWith('.daftar'));
       files.sort((a, b) => (a.createdTime < b.createdTime ? 1 : -1));
-      for (const f of files.slice(DRIVE_KEEP)) await driveDelete(token, f.id);
+      for (const f of files.slice(DRIVE_KEEP)) await driveDelete(auth.token, f.id);
     } catch (_) { /* التنظيف غير ضروري لنجاح النسخة */ }
     await setKV('backupState', { ...(S.kv.backupState || {}), lastDriveAt: nowISO(), lastDriveDay: dayKey(), driveError: null });
     return { name, size: r.size };
@@ -260,6 +287,10 @@ export async function exportBackup(onProgress) {
   }
   zip.file('daftar.json', JSON.stringify({ app: 'daftar', format: FORMAT, createdAt: data.createdAt, dataUntil: data.dataUntil, appVersion, counts: data.checks.counts, shop: data.kv.find((r) => r.k === 'business')?.v?.name || '' }));
   const zbytes = await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } }, (m) => onProgress && onProgress(0.6 + 0.4 * (m.percent / 100)));
+  // نفتح الملف الناتج كما سيُفتح عند الاسترجاع، فلا تُحفظ خارج الجوال نسخة لا يمكن استرجاعها
+  const check = await openBackupFile(zbytes);
+  const want = data.checks.counts;
+  if (['contacts', 'txs', 'expenses', 'attachmentsAll'].some((k) => check.summary.counts[k] !== want[k])) throw new Error('تعذر التحقق من سلامة النسخة. حاول مرة أخرى.');
   onProgress && onProgress(1);
   const name = `دفتر-الديون-نسخة-${dayKey()}.daftar`;
   const file = await writeTemp(name, zbytes, 'application/octet-stream');
@@ -323,7 +354,8 @@ function prepare(data, getAtt) {
   if (expected && (expected.txs !== counts.txs || expected.contacts !== counts.contacts || expected.expenses !== counts.expenses)) {
     throw new Error('الملف غير مكتمل: عدد السجلات لا يطابق المسجل داخله');
   }
-  const business = (data.kv || []).find((r) => r.k === 'business')?.v;
+  data = sanitizeBackup(data);
+  const business = data.kv.find((r) => r.k === 'business')?.v;
   return { data, getAtt, summary: { createdAt: data.createdAt, dataUntil: data.dataUntil, counts, shop: business?.name || '', appVersion: data.appVersion } };
 }
 

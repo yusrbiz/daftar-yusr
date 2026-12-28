@@ -104,6 +104,8 @@ export async function cleanTemp() {
   for (const f of files) {
     if ((f.mtime || 0) < cutoff) await remove(`out/${f.name}`, CACHE);
   }
+  // الإصدارات السابقة كانت تحفظ نسخة من كل كشف صادر في هذا المجلد ولا تستعملها، فتكبر مساحة التطبيق بلا فائدة
+  for (const f of await listDir('statements', DATA)) await remove(`statements/${f.name}`, DATA);
 }
 
 /** عنوان يمكن وضعه في <img src> لعرض ملف محفوظ */

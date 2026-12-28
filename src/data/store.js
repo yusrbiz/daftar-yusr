@@ -161,8 +161,18 @@ export function analysis(contactId) {
   return a;
 }
 
+/** التصفير يبقى قائمًا ما دامت الحركة التي صفّرت الحساب سارية؛ فإن أُلغيت أو حُذفت أو عُدّل مبلغها لم تعد الفترة مقفلة */
+function closureStands(c) {
+  if (c.kind !== 'auto') return (c.settleTxIds || []).every((id) => isActive(S.txs.get(id)));
+  if (!c.lastTxId) return true;
+  const last = S.txs.get(c.lastTxId);
+  if (!last || !isActive(last)) return false;
+  if (!last.editedAt) return true;
+  const upTo = balanceOf(txsOf(c.contactId).filter((x) => x.id === last.id || sortKey(x) <= c.afterKey));
+  return c.currencies.every((k) => !upTo[k]);
+}
 export function closuresOf(contactId) {
-  return [...S.closures.values()].filter((c) => c.contactId === contactId);
+  return [...S.closures.values()].filter((c) => c.contactId === contactId && closureStands(c));
 }
 
 export function lastClosureOf(contactId, currency = 'all') {
@@ -508,7 +518,8 @@ function cleanLimit(l) {
 export function creditState(contact, bal, extra = 0) {
   const l = contact && contact.creditLimit;
   if (!l || !l.amount) return null;
-  const used = Math.max(0, (bal && bal[l.currency]) || 0) + extra;
+  // الرصيد المقدّم للعميل يُستهلك أولًا: من له 500 واشترى بـ 600 يصبح دينه 100
+  const used = Math.max(0, ((bal && bal[l.currency]) || 0) + extra);
   return { limit: l.amount, currency: l.currency, used, pct: Math.round((used / l.amount) * 100), over: Math.max(0, used - l.amount) };
 }
 
@@ -1124,6 +1135,8 @@ export function clearDemo() {
     for (const id of ids) ops.push({ store: 'contacts', op: 'delete', key: id });
     for (const t of S.txs.values()) if (t.demo || ids.has(t.contactId)) ops.push({ store: 'txs', op: 'delete', key: t.id });
     for (const c of S.closures.values()) if (ids.has(c.contactId)) ops.push({ store: 'closures', op: 'delete', key: c.id });
+    const gone = new Set(ops.filter((o) => o.store === 'txs').map((o) => o.key));
+    for (const x of S.attachments.values()) if (gone.has(x.ownerId)) ops.push({ store: 'attachments', op: 'delete', key: x.id });
     for (const u of S.undo) if (u.entries?.some((e) => (e.store === 'txs' && ids.has((e.after || e.before)?.contactId)) || (e.store === 'contacts' && ids.has(e.key)))) ops.push({ store: 'undo', op: 'delete', key: u.id });
     ops.push(auditOp('demo.clear', 'settings', 'demo', {}));
     await db.writeBatch(ops);
@@ -1392,7 +1405,7 @@ function setRecurringNext(id, next) {
 }
 
 /** تسجيل موعد واحد من قالب متكرر. الرقم المعرّف ثابت لكل موعد فلا تتكرر الحركة مهما أُعيدت المحاولة */
-function createFromRecurring(tpl, date) {
+function createFromRecurring(tpl, date, closedReason) {
   const id = `rec-${tpl.id}-${date}`;
   const [y, m, d] = date.split('-').map(Number);
   const occurredAt = date === dayKey() ? nowISO() : new Date(y, m - 1, d, 12, 0, 0).toISOString();
@@ -1400,7 +1413,7 @@ function createFromRecurring(tpl, date) {
   if (tpl.kind === 'expense') return addExpense({ id, amount: tpl.amount, currency: tpl.currency, categoryId: tpl.categoryId, note, occurredAt });
   const c = S.contacts.get(tpl.contactId);
   const isDebt = tpl.type === 'debt_me' || tpl.type === 'debt_on';
-  return addTx({ id, contactId: tpl.contactId, type: tpl.type, currency: tpl.currency, amount: tpl.amount, note, occurredAt, dueDate: isDebt ? termDue(c?.payTerm || null, date) || null : null });
+  return addTx({ id, contactId: tpl.contactId, type: tpl.type, currency: tpl.currency, amount: tpl.amount, note, occurredAt, closedReason, dueDate: isDebt ? termDue(c?.payTerm || null, date) || null : null });
 }
 
 let recBusy = false;
@@ -1439,13 +1452,14 @@ export function recurringPending(today = dayKey()) {
 }
 
 /** تسجيل أقرب موعد مستحق من قالب تذكير، أو تخطيه بلا تسجيل */
-export async function settleRecurring(id, record) {
+export async function settleRecurring(id, record, closedReason = 'حركة متكررة') {
   const tpl = recurringList().find((x) => x.id === id);
   if (!tpl || !tpl.nextDue) fail('الحركة المتكررة غير موجودة');
   let rec = null;
   if (record) {
     if (!recurringValid(tpl)) fail(tpl.kind === 'expense' ? 'تصنيف هذه الحركة المتكررة لم يعد موجودًا. عدّلها أولًا.' : 'صاحب هذه الحركة المتكررة مؤرشف أو محذوف. عدّلها أولًا.');
-    rec = await createFromRecurring(tpl, tpl.nextDue);
+    // المستخدم يؤكد التسجيل بنفسه، فلا يمنعه أن الموعد يسبق آخر تصفير للحساب
+    rec = await createFromRecurring(tpl, tpl.nextDue, closedReason);
   }
   await setRecurringNext(id, nextDue(tpl.nextDue, tpl.freq, tpl.start));
   return rec;

@@ -11,14 +11,23 @@ import { writeTemp } from '../../platform/files.js';
 import { saveFileAs } from '../../platform/native.js';
 import { NotAllowed } from './common.js';
 
+const MAX_FILE = 15 * 1024 * 1024;
+const READ_LIMIT = 30000; // أطول وقت لقراءة الملف قبل اعتباره تالفًا
+
+/** يقرأ الجدول في عامل معزول، فلا يجمّد ملفٌ تالف التطبيقَ ولا يصل إلى بياناته */
 async function readTable(file) {
-  const XLSX = await import('xlsx');
-  const buf = new Uint8Array(await file.arrayBuffer());
-  const wb = /\.csv$/i.test(file.name) || file.type === 'text/csv'
-    ? XLSX.read(new TextDecoder('utf-8').decode(buf).replace(/^﻿/, ''), { type: 'string', raw: true })
-    : XLSX.read(buf, { type: 'array' });
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+  if (file.size > MAX_FILE) throw new Error('الملف كبير جدًا. الحد الأقصى 15 ميغابايت.');
+  const csv = /\.csv$/i.test(file.name) || file.type === 'text/csv';
+  const buf = await file.arrayBuffer();
+  const bad = () => new Error('تعذرت قراءة الملف. تأكد أنه ملف Excel أو CSV سليم.');
+  return new Promise((resolve, reject) => {
+    const w = new Worker('./vendor/sheet.worker.js');
+    const end = (f, v) => { clearTimeout(timer); w.terminate(); f(v); };
+    const timer = setTimeout(() => end(reject, bad()), READ_LIMIT);
+    w.onmessage = (ev) => (ev.data?.rows ? end(resolve, ev.data.rows) : end(reject, bad()));
+    w.onerror = () => end(reject, bad());
+    w.postMessage({ buf, csv }, [buf]);
+  });
 }
 
 async function downloadTemplate() {

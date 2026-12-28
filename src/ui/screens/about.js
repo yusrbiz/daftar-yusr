@@ -79,7 +79,8 @@ export async function startUpdateFlow() {
 export function AboutScreen() {
   const app = useApp();
   const [checking, setChecking] = useState(false);
-  const notes = CHANGELOG[app.info.version] || CHANGELOG[Object.keys(CHANGELOG)[0]];
+  // النسخ إلى Google Drive متاح في أندرويد فقط، فلا يُذكر في «ما الجديد» على الآيفون
+  const notes = (CHANGELOG[app.info.version] || CHANGELOG[Object.keys(CHANGELOG)[0]]).filter((n) => platform !== 'ios' || !n.includes('Google Drive'));
   return html`<${Header} title=${t('التحديثات وعن التطبيق')} />
     <div class="scroll"><div class="page">
       <div class="card center">

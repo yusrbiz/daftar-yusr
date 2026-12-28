@@ -2,7 +2,7 @@
 import { html, useState, useEffect, useRef } from './h.js';
 import { Icon } from './icons.js';
 import { t, isEn, lang } from './i18n.js';
-import { fmt, CUR, cleanAmountInput, activeCurrencies, rateBase, rateQuote } from '../core/money.js';
+import { fmt, CUR, cleanAmountInput, normalizeSeparators, toLatinDigits, activeCurrencies, rateBase, rateQuote } from '../core/money.js';
 import { subscribe, S } from '../data/store.js';
 import { back, navState, setTab } from './nav.js';
 import { initials } from '../core/util.js';
@@ -124,6 +124,12 @@ export function moneyText(cents, currency) {
   return `${fmt(cents)} ${curShort(currency)}`;
 }
 
+/** اسم تصنيف المصروف بلغة الواجهة (التصنيفات الجاهزة تُترجم، وما سمّاه المستخدم يبقى كما كتبه) */
+export function catName(c) {
+  if (!c) return t('مصاريف أخرى');
+  return c.key && !c.renamed ? t(c.name) : c.name;
+}
+
 /** عرض الرصيد مع كلمة "عليه" أو "له" من جهة الشخص (لا نعتمد على اللون وحده) */
 /** حجم خط يتقلص مع طول الرقم كي يبقى داخل عرض متاح (بالبكسل المحسوب من عرض الشاشة) */
 export function fitFont(maxRem, chars, widthExpr) {
@@ -202,14 +208,16 @@ export function Seg({ options, value, onChange, small }) {
  * حقل تاريخ بشكل موحّد: يعرض التاريخ بأرقام إنجليزية (يوم/شهر/سنة) بدل نص النظام الذي يظهر مقلوبًا بالعربية،
  * ومنتقي التاريخ الأصلي فوقه شفاف فيفتح بلمسة واحدة
  */
-export function DateInput({ type = 'date', value, onInput, min, max, style }) {
+export function DateInput({ type = 'date', value, onInput, min, max, style, required }) {
   const v = value || '';
+  // زر «مسح» في تقويم النظام يفرغ الحقل: في الحقول الإلزامية (بداية المدة ونهايتها…) نعيد التاريخ السابق
+  const change = (e) => { if (required && !e.target.value) { e.target.value = v; return; } onInput(e); };
   const [d, tm] = v.split('T');
   const [y, m, dd] = (d || '').split('-');
   const shown = v ? `${dd}/${m}/${y}${type === 'datetime-local' && tm ? `  ${tm.slice(0, 5)}` : ''}` : (type === 'datetime-local' ? 'dd/mm/yyyy  --:--' : 'dd/mm/yyyy');
   return html`<label class=${`datein input ${v ? '' : 'empty'}`} style=${style}>
     <span class="dv">${shown}</span><${Icon} name="calendar" size=${18} />
-    <input type=${type} value=${v} min=${min} max=${max} onInput=${onInput} aria-label=${shown} />
+    <input type=${type} value=${v} min=${min} max=${max} onInput=${change} aria-label=${shown} />
   </label>`;
 }
 
@@ -242,11 +250,25 @@ export function AmountInput({ value, onInput, autoFocus, placeholder = '0', onEn
   return html`<input ref=${ref} class="amount-in" inputmode="decimal" autocomplete="off" placeholder=${placeholder}
     value=${display}
     onInput=${(e) => {
-      let raw = e.target.value;
+      const el = e.target;
+      let raw = el.value;
+      let pos = el.selectionStart ?? raw.length;
+      // نص ملصوق كاملًا (12,50 أو 1.250,00): نقرر هل فاصلته عشرية قبل تنسيقه
+      if (e.inputType === 'insertFromPaste' || (e.data && e.data.length > 1 && /[.,٫٬،]/.test(e.data))) { raw = normalizeSeparators(raw); pos = raw.length; }
       // فاصلة كتبها المستخدم في آخر الرقم على لوحة مفاتيح كسورها بالفاصلة: نعدّها علامة عشرية لا فاصلة آلاف
       const typed = raw.slice(-1);
       if ((typed === ',' || typed === '،') && raw.slice(0, -1) === display && !display.includes('.') && decimalComma()) raw = `${display || '0'}.`;
-      const v = cleanAmountInput(raw); onInput(v); e.target.value = v ? formatTyping(v) : '';
+      const v = cleanAmountInput(raw);
+      const out = v ? formatTyping(v) : '';
+      onInput(v);
+      el.value = out;
+      // تعديل رقم في وسط المبلغ: يبقى المؤشر مكانه ولا يقفز إلى آخره
+      if (pos < raw.length) {
+        const left = toLatinDigits(raw.slice(0, pos)).replace(/[^0-9.]/g, '').length;
+        let i = 0;
+        for (let n = 0; i < out.length && n < left; i++) if (/[0-9.]/.test(out[i])) n++;
+        try { el.setSelectionRange(i, i); } catch (_) { /* */ }
+      }
     }}
     onKeyDown=${(e) => { if (e.key === 'Enter' && onEnter) onEnter(); }} />`;
 }

@@ -2,11 +2,12 @@
 import * as XLSX from 'xlsx';
 
 function sheetName(s, used) {
-  let n = String(s || 'Sheet').replace(/[\\/?*[\]:]/g, ' ').slice(0, 28) || 'Sheet';
+  // شروط Excel: بلا رموز معينة، ولا يبدأ الاسم أو ينتهي بفاصلة عليا، ولا يتكرر ولو اختلفت حالة الأحرف
+  const n = String(s || 'Sheet').replace(/[\\/?*[\]:\u0000-\u001f]/g, ' ').slice(0, 28).replace(/^['\s]+|['\s]+$/g, '') || 'Sheet';
   let k = n;
   let i = 2;
-  while (used.has(k)) k = `${n.slice(0, 25)} ${i++}`;
-  used.add(k);
+  while (used.has(k.toLowerCase())) k = `${n.slice(0, 25)} ${i++}`;
+  used.add(k.toLowerCase());
   return k;
 }
 

@@ -3,7 +3,7 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, recurringList, recurringPending, recurringValid, saveRecurring, deleteRecurring, settleRecurring, runRecurring, categoriesList, analysis, isOwner } from '../../data/store.js';
-import { useStore, Header, Empty, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, FLOW_META, FLOWS, flowOf, typeForFlow, flowHint } from '../components.js';
+import { useStore, Header, Empty, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, FLOW_META, FLOWS, flowOf, typeForFlow, flowHint, catName } from '../components.js';
 import { toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
 import { pickContact, catIcon } from './forms.js';
 import { toastExpenseSaved } from './budget.js';
@@ -13,7 +13,6 @@ import { fmt, parseAmount, centsToInput, primaryCurrency } from '../../core/mone
 import { dayKey, fmtDate, addDays } from '../../core/util.js';
 
 const FREQ_TXT = { weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
-const catName = (c) => (!c ? t('مصاريف أخرى') : c.key && !c.renamed ? t(c.name) : c.name);
 
 /** اسم الحركة المتكررة: الاسم المختصر، وإلا التصنيف أو اسم الشخص */
 export function recTitle(r) {
@@ -46,7 +45,7 @@ export function RecurringDueCard() {
     if (busy) return;
     setBusy(p.tpl.id);
     try {
-      const rec = await settleRecurring(p.tpl.id, record);
+      const rec = await settleRecurring(p.tpl.id, record, t('حركة متكررة'));
       if (!record) toast(t('تم تخطي هذا الموعد'));
       else if (p.tpl.kind === 'expense') toastExpenseSaved(rec, t('سُجّلت: {x}', { x: recTitle(p.tpl) }));
       else toast(t('سُجّلت: {x}', { x: recTitle(p.tpl) }));

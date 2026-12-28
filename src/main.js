@@ -21,7 +21,9 @@ import { initWidget } from './ui/widget.js';
 
 function fatal(e) {
   const el = document.getElementById('app');
-  el.innerHTML = `<div style="padding:40px 24px;text-align:center;font-family:Cairo,sans-serif" dir="rtl"><h2>تعذر فتح الدفتر</h2><p style="color:#5A6474;line-height:1.8">${String(e?.message || e)}</p><p style="color:#5A6474">أغلق التطبيق وأعد فتحه. بياناتك لم تُحذف.</p><button onclick="location.reload()" style="height:48px;padding:0 24px;border-radius:14px;border:0;background:#1F5E8E;color:#fff;font-weight:700">إعادة المحاولة</button></div>`;
+  el.innerHTML = '<div style="padding:40px 24px;text-align:center;font-family:Cairo,sans-serif" dir="rtl"><h2>تعذر فتح الدفتر</h2><p style="color:#5A6474;line-height:1.8"></p><p style="color:#5A6474">أغلق التطبيق وأعد فتحه. بياناتك لم تُحذف.</p><button style="height:48px;padding:0 24px;border-radius:14px;border:0;background:#1F5E8E;color:#fff;font-weight:700">إعادة المحاولة</button></div>';
+  el.querySelector('p').textContent = String(e?.message || e);
+  el.querySelector('button').addEventListener('click', () => location.reload());
   document.getElementById('splash')?.remove();
 }
 
@@ -79,7 +81,19 @@ function WhatsNew({ close, v }) {
 const START_TABS = ['home', 'customers', 'suppliers', 'expenses'];
 function startTab() { const v = settings().startTab; return START_TABS.includes(v) ? v : 'home'; }
 
+/**
+ * بعد أن يحمّل النظام جسر التطبيق نشدّد سياسة الأمان: لا يعمل أي سكربت مكتوب داخل الصفحة نفسها.
+ * (لا يمكن وضعها في index.html لأن بعض إصدارات WebView القديمة تحقن الجسر سكربتًا داخليًا)
+ */
+function lockDownScripts() {
+  const m = document.createElement('meta');
+  m.httpEquiv = 'Content-Security-Policy';
+  m.content = "script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; form-action 'none'";
+  document.head.appendChild(m);
+}
+
 async function boot() {
+  lockDownScripts();
   try {
     performance.mark('boot');
     await load();
@@ -109,7 +123,9 @@ async function boot() {
     if (S.session) { afterUnlock(); rescheduleReminders(); runQuick(); } else postDone = false;
     // نسخة يومية آلية بعد أول عملية في اليوم
     const bs = kv('backupState') || {};
-    if (S.session && bs.lastDailyDay !== dayKey()) {
+    // إذا فشلت المحاولة (مثل امتلاء الذاكرة) لا نعيدها كل ثوانٍ، بل بعد نصف ساعة أو عند فتح التطبيق
+    const failedNow = bs.lastErrorAt && Date.now() - new Date(bs.lastErrorAt) < 30 * 60000;
+    if (S.session && bs.lastDailyDay !== dayKey() && !failedNow) {
       clearTimeout(dailyTimer);
       dailyTimer = setTimeout(() => runDailyIfDue().then((r) => r && setApp({ backup: { error: r.status === 'failed' ? r.error : null } })).catch(() => {}), 20000);
     }
@@ -117,6 +133,8 @@ async function boot() {
   afterUnlock();
 
   onBackButton(() => {
+    if (navState.busy) return; // عملية جارية (نسخ، استرجاع، تجهيز ملف): لا نغلق الشاشة تحتها
+    if (hasLock() && !S.session) { minimizeApp(); return; } // التطبيق مقفل: لا يغيّر الرجوع ما خلف شاشة القفل
     if (closeTopOverlay()) return;
     if (back()) return;
     if (navState.tab !== startTab()) { setTab(startTab()); return; }
@@ -127,8 +145,9 @@ async function boot() {
   onAppState((active) => {
     if (!active) { hiddenAt = Date.now(); return; }
     const sec = security();
-    if (hasLock() && S.session && hiddenAt && !inExternalFlow()) {
-      const mins = sec.autoLock ?? 1;
+    if (hasLock() && S.session && hiddenAt) {
+      // أثناء المشاركة أو اختيار ملف نمهل المستخدم 10 دقائق حتى لا يُقفل عليه في منتصف العمل، ثم يُقفل كالمعتاد
+      const mins = inExternalFlow() ? Math.max(10, sec.autoLock ?? 1) : sec.autoLock ?? 1;
       if (Date.now() - hiddenAt >= mins * 60000) logout();
     }
     hiddenAt = 0;

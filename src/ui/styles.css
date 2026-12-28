@@ -312,9 +312,10 @@ a { color: var(--primary); }
 .amount-in::placeholder { color: var(--text-3); font-weight: 700; }
 
 .seg { display: flex; background: var(--surface-3); border-radius: 14px; padding: 4px; gap: 4px; }
-.seg button { flex: 1; min-width: 0; min-height: 40px; border-radius: 11px; font-weight: 800; font-size: .92rem; color: var(--text-2); white-space: normal; line-height: 1.25; padding: 5px 8px; overflow-wrap: normal; word-break: normal; }
+.seg button { flex: 1; min-width: 0; min-height: 40px; border-radius: 11px; font-weight: 800; font-size: min(.92rem, 4.6vw); color: var(--text-2); white-space: normal; line-height: 1.25; padding: 5px min(8px, 1.6vw); overflow-wrap: normal; word-break: normal; }
+html:not([lang=ar]):not([lang=ur]) .seg button { hyphens: auto; overflow-wrap: anywhere; }
 .seg button.on { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
-.seg.sm button { min-height: 34px; font-size: .84rem; }
+.seg.sm button { min-height: 34px; font-size: min(.84rem, 4.2vw); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 4px; }
 .chips::-webkit-scrollbar { display: none; }
@@ -700,8 +701,8 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .cashbal.neg, .cashbig.neg { color: var(--out-txt); }
 .cashhead { padding: 16px; text-align: center; }
 .cashbig { font-size: 2rem; font-weight: 800; line-height: 1.3; }
-.cashacts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.cashacts .btn { gap: 6px; padding-inline: 8px; }
+.cashacts { display: grid; grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr)); gap: 8px; }
+.cashacts .btn { gap: 5px; padding-inline: 6px; }
 .cashacts .btn.flow { border: 1.5px solid color-mix(in srgb, var(--tc) 40%, transparent); background: color-mix(in srgb, var(--tc) 9%, var(--surface)); color: var(--tc); font-weight: 800; }
 .cashacts .btn.flow .fsign { width: 28px; height: 28px; border-radius: 9px; box-shadow: none; }
 .cin { color: var(--in-txt); font-weight: 700; }

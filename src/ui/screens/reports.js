@@ -56,7 +56,7 @@ function PeriodPicker({ value, onChange }) {
   return html`<div>
     <${Seg} small value=${p.kind} onChange=${(k) => onChange({ ...p, kind: k })} options=${[{ v: 'month', l: t('شهر') }, { v: 'range', l: t('مدة') }, { v: 'all', l: t('الكل') }]} />
     ${p.kind === 'month' && html`<div class="monthnav mt8"><button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button><span class="m">${monthLabel(p.y, p.m)}</span><button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button></div>`}
-    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
+    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} required type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} required type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
   </div>`;
 }
 
@@ -206,7 +206,7 @@ export function ReportScreen({ kind }) {
     for (const e of list) {
       if (e.currency !== cur) continue;
       byCat[e.categoryId] = (byCat[e.categoryId] || 0) + e.amount;
-      const mk = e.occurredAt.slice(0, 7);
+      const mk = dayKey(e.occurredAt).slice(0, 7); // الشهر بالتوقيت المحلي مثل بقية التقرير
       byMonth[mk] = (byMonth[mk] || 0) + e.amount;
     }
     const total = Object.values(byCat).reduce((a, b) => a + b, 0);

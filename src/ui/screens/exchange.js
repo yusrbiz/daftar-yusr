@@ -207,7 +207,7 @@ function HoldingsCard() {
   const hs = Object.entries(book.holdings);
   if (!all.count && !hs.length) return html`<div class="card mt12 row" style="gap:10px"><span class="tico debt_me"><${Icon} name="coins" size=${20} /></span><div class="grow small muted">${t('بعد أول عملية صرف يظهر هنا رصيد كل عملة ومتوسط تكلفتها وأرباح الصرف.')}</div><button class="btn sm outline" onClick=${() => openSheet(OpeningSheet, {})}>${t('رصيد افتتاحي')}</button></div>`;
   return html`<div class="card mt12">
-    <div class="row between"><div class="bold">${t('رصيد العملات وأرباح الصرف')}</div><button class="link" onClick=${() => openSheet(OpeningSheet, {})}>${t('رصيد افتتاحي')}</button></div>
+    <div class="row between wrap gap6"><div class="bold">${t('رصيد العملات وأرباح الصرف')}</div><button class="link" onClick=${() => openSheet(OpeningSheet, {})}>${t('رصيد افتتاحي')}</button></div>
     <div class="row between mt8"><span class="small">${t('أرباح الصرف هذا الشهر')}</span><b class="num" style=${`color:var(${m.pnl >= 0 ? '--me' : '--danger'})`}>${m.pnl < 0 ? '−' : ''}${fmt(Math.abs(m.pnl))} ${curShort(nat)}</b></div>
     <div class="row between mt4"><span class="small muted">${t('كل الأرباح')}</span><span class="num small">${all.pnl < 0 ? '−' : ''}${fmt(Math.abs(all.pnl))} ${curShort(nat)}</span></div>
     ${hs.map(([c, h]) => html`<div class="row between mt8" style="border-top:1px solid var(--line);padding-top:8px">
@@ -280,7 +280,7 @@ function undoDetail(r) {
   const parts = [];
   if (r.ref) parts.push(`#${r.ref}`);
   if (r.type) parts.push(typeLabel({ type: r.type, settleKind: r.settleKind }));
-  if (r.name) parts.push(r.name);
+  if (r.name) parts.push(/^(expense|category)/.test(r.kind) ? t(r.name) : r.name); // أسماء التصنيفات الجاهزة تُترجم
   if (r.amount && r.currency) parts.push(`${fmt(r.amount)} ${curShort(r.currency)}${r.to && r.result ? ` ← ${fmt(r.result)} ${curShort(r.to)}` : ''}`);
   if (r.amounts) parts.push(Object.entries(r.amounts).map(([c, v]) => `${fmt(v)} ${curShort(c)}`).join(' + '));
   if (r.rate) parts.push(r.rate);

@@ -52,9 +52,11 @@ export function pickFiles(mode = 'files') {
     else { input.accept = ACCEPT; input.multiple = true; }
     input.style.display = 'none';
     let done = false;
-    input.onchange = () => { done = true; resolve([...(input.files || [])]); input.remove(); };
-    // إذا ألغى المستخدم
-    window.addEventListener('focus', () => setTimeout(() => { if (!done) resolve([]); }, 1500), { once: true });
+    const finish = (files) => { if (done) return; done = true; resolve(files); input.remove(); };
+    input.onchange = () => finish([...(input.files || [])]);
+    // إذا ألغى المستخدم: حدث «cancel» في الإصدارات الحديثة، ومهلة بعد العودة في القديمة (كافية لملف كبير أو صورة تُنزَّل من السحابة)
+    input.addEventListener('cancel', () => finish([]));
+    window.addEventListener('focus', () => setTimeout(() => finish([]), 6000), { once: true });
     document.body.appendChild(input);
     input.click();
   }));
@@ -216,13 +218,14 @@ function Viewer({ close, att }) {
     if (att.kind !== 'pdf' || !pages || !holder.current) return;
     let alive = true;
     (async () => {
-      const { renderPdfPage } = await import('./pdfview.js');
-      const w = Math.min(window.innerWidth * 2, 1600) * zoom;
-      const canvas = await renderPdfPage(pdfBytes.current, page, w);
-      if (!alive || !holder.current) return;
-      canvas.style.width = `${window.innerWidth * zoom}px`;
-      holder.current.innerHTML = '';
-      holder.current.appendChild(canvas);
+      try {
+        const { renderPdfPage } = await import('./pdfview.js');
+        const w = Math.min(window.innerWidth * 2, 1600) * zoom;
+        const canvas = await renderPdfPage(pdfBytes.current, page, w);
+        if (!alive || !holder.current) return;
+        canvas.style.width = `${window.innerWidth * zoom}px`;
+        holder.current.replaceChildren(canvas);
+      } catch (e) { if (alive) setErr(String(e.message || e)); }
     })();
     return () => { alive = false; };
   }, [page, pages, zoom]);
@@ -234,16 +237,20 @@ function Viewer({ close, att }) {
     try { await saveFileAs(await makeShareable(att.path, att.name, att.mime, DATA)); toast(t('تم حفظ الملف')); } catch (e) { if (e?.code !== 'CANCELED') toastError(e); }
   };
 
+  const openOther = async () => {
+    try { await openFileExternal(await makeShareable(att.path, att.name, att.mime, DATA)); } catch (e) { toastError(e?.code === 'NO_APP' ? t('لا يوجد تطبيق على الجوال يفتح هذا النوع. يمكنك مشاركته أو حفظه.') : e); }
+  };
+
   return html`<div class="viewer">
     <div class="vtop">
-      <button class="iconbtn" onClick=${() => close()}><${Icon} name="x" /></button>
+      <button class="iconbtn" aria-label=${t('إغلاق')} onClick=${() => close()}><${Icon} name="x" /></button>
       <div class="grow ellipsis bold">${att.name}</div>
       <button class="iconbtn" onClick=${save} aria-label=${t('حفظ')}><${Icon} name="download" /></button>
       <button class="iconbtn" onClick=${share} aria-label=${t('مشاركة')}><${Icon} name="share" /></button>
     </div>
     <div class="vbody">
-      ${err && html`<div style="color:#fff;padding:24px">${err}</div>`}
-      ${att.kind === 'image' && url && html`<img src=${url} style=${`width:${100 * zoom}%;max-width:${zoom === 1 ? '100%' : 'none'};margin:auto`} />`}
+      ${err && html`<div style="color:#fff;padding:24px;text-align:center;line-height:1.8">${err}<div class="mt12"><button class="btn primary" onClick=${openOther}>${t('فتح بتطبيق آخر')}</button></div></div>`}
+      ${att.kind === 'image' && url && !err && html`<img src=${url} alt=${att.name} onError=${() => setErr(t('هذا الجوال لا يعرض هذا النوع من الصور داخل التطبيق.'))} style=${`width:${100 * zoom}%;max-width:${zoom === 1 ? '100%' : 'none'};margin:auto`} />`}
       ${att.kind === 'pdf' && html`<div ref=${holder} style="background:#fff;margin:auto"></div>`}
     </div>
     <div class="vbot">

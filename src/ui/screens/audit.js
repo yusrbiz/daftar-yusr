@@ -53,7 +53,7 @@ export function AuditBody() {
               <div class="grow"><div class="t1">${actionLabel(a.action)}</div>
                 <div class="t2 wrapname">${describe(a)}</div>
                 ${a.reason && html`<div class="t2">${t('السبب')}: ${a.reason}</div>`}
-                <div class="tiny faint">${t(a.userName)} · ${a.deviceLabel || ''} · ${fmtDate(a.at, { time: true })}</div></div>
+                <div class="tiny faint">${t(a.userName)} · ${t(a.deviceLabel || '')} · ${fmtDate(a.at, { time: true })}</div></div>
             </button>`)}</div>${sentinel}`}
       </div>`;
 }
@@ -67,7 +67,7 @@ function describe(a) {
     const was = a.action.startsWith('tx.correct') && b.amount != null ? ` (${t('كان')} ${fmt(b.amount)} ${curShort(b.currency)})` : '';
     return [c?.name, x.ref ? `#${x.ref}` : b.ref ? `#${b.ref}` : '', amt + was].filter(Boolean).join(' · ');
   }
-  if (a.entity === 'contact') return S.contacts.get(a.entityId)?.name || x.name || '';
+  if (a.entity === 'contact') return S.contacts.get(a.entityId)?.name || x.name || b.name || '';
   if (a.entity === 'expense') return [x.ref ? `#${x.ref}` : '', x.amount != null ? `${fmt(x.amount)} ${curShort(x.currency)}` : ''].filter(Boolean).join(' · ');
   if (a.entity === 'attachment') return (x.name || b.name || '');
   if (a.entity === 'closure') return S.contacts.get(x.contactId)?.name || '';

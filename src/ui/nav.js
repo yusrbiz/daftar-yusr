@@ -78,6 +78,8 @@ export function toast(msg, kind = 'ok', ms = 2600, action = null) {
 const a11yLabel = (a) => a.label;
 
 export function toastError(e) {
+  // إلغاء المستخدم لنافذة المشاركة أو الحفظ ليس خطأ يُعرض له
+  if (e && typeof e === 'object' && (e.code === 'CANCELED' || /^(share|user) cancel/i.test(e.message || ''))) return;
   const msg = typeof e === 'string' ? e : e?.message || 'حدث خطأ غير متوقع';
   const params = typeof e === 'object' && e ? e.params : undefined;
   toast(t(msg, params), 'err', 4200);

@@ -6,7 +6,7 @@ import { S, members, memberSettles, splitBalances, saveMember, archiveMember, ad
 import { useStore, Header, Field, Seg, Empty, Avatar, curShort, curName, CurrencySeg, AmountInput } from '../components.js';
 import { go, back, toast, toastError, confirmDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { ME, computeShares, settleSuggestions } from '../../core/split.js';
-import { fmt, parseAmount, centsToInput, activeCurrencies, primaryCurrency } from '../../core/money.js';
+import { fmt, parseAmount, centsToInput, activeCurrencies, primaryCurrency, toLatinDigits } from '../../core/money.js';
 import { fmtDate, fmtRelative } from '../../core/util.js';
 import { openWaText } from './statement.js';
 import { catName } from './expenses.js';
@@ -15,7 +15,7 @@ export const mName = (id) => (id === ME ? t('أنا') : memberName(id));
 
 /** نسبة حتى 100 بمنزلتين إلى نقاط أساس */
 function parsePercent(text) {
-  const s = String(text ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g, '.').trim();
+  const s = toLatinDigits(text).replace(/[٫,،]/g, '.').replace(/[%٪\s]/g, '');
   if (!s) return 0;
   if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return NaN;
   const [i, f = ''] = s.split('.');

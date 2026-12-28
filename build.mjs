@@ -20,6 +20,8 @@ await build({
   logLevel: 'warning',
   define: { 'process.env.NODE_ENV': '"production"' },
 });
+// عامل قراءة ملفات Excel: ملف مستقل يعمل خارج الواجهة
+await build({ entryPoints: ['src/core/sheetworker.js'], bundle: true, format: 'iife', outfile: `${out}/vendor/sheet.worker.js`, minify: true, target: ['chrome80'], legalComments: 'none', logLevel: 'warning' });
 await build({ entryPoints: { app: 'src/ui/styles.css' }, bundle: true, outdir: out, minify: true, external: ['./fonts/*'], logLevel: 'warning', loader: { '.woff2': 'file', '.png': 'dataurl', '.svg': 'dataurl' } });
 
 copyFileSync('index.html', `${out}/index.html`);

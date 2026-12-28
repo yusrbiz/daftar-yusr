@@ -6,7 +6,7 @@ import { S, kv, setKV, isOwner, business, hasLock } from '../../data/store.js';
 import { Header, Field, Empty, useStore } from '../components.js';
 import { toast, toastError, confirmDialog, promptDialog, openSheet, SheetHead, withBusy, actionSheet, resetNav } from '../nav.js';
 import { listBackups, createLocalBackup, exportBackup, markOffsite, inspectFile, openBackupFile, openLocalBackup, performRestore, isBackupRunning, runFolderBackupIfDue, runDriveBackupIfDue, DRIVE_PREFIX } from '../../data/backup.js';
-import { pickBackupFolder, driveAuth, driveList, driveDownload, driveSignOut, platform } from '../../platform/native.js';
+import { pickBackupFolder, driveAuth, withDrive, driveList, driveDownload, driveSignOut, platform } from '../../platform/native.js';
 
 // على الآيفون: لا Google Drive ولا مجلد تلقائي في هذه النسخة؛ الحفظ في iCloud Drive أو «الملفات»
 const IOS = platform === 'ios';
@@ -129,12 +129,12 @@ function driveMsg(m) {
 }
 function driveFail(e) {
   if (e?.code === 'CANCELED') {
-    toast(t('لم يكتمل ربط Google Drive. إذا اخترت الحساب ثم عاد التطبيق دون نتيجة، فإعداد Google لهذا التطبيق لم يكتمل بعد.'), 'err', 6000);
+    toast(t('لم يكتمل ربط Google Drive. أعد المحاولة، واختر حسابك ثم وافق على الإذن.'), 'err', 5000);
     return;
   }
   const detail = e?.data?.detail;
   const known = ['GOOGLE_SETUP', 'PLAY_UPDATE', 'NO_PLAY_SERVICES'].includes(e?.message);
-  if (known || detail) {
+  if (known || (detail && e.code !== 'DRIVE_FAILED')) {
     confirmDialog({
       title: e?.message === 'GOOGLE_SETUP' ? t('Google Drive غير جاهز بعد') : t('تعذر الربط مع Google Drive'),
       message: html`<div>${driveMsg(e?.message || '')}</div>${detail && html`<div class="tiny muted mt8 ltr" style="word-break:break-all">${t('رمز الخطأ')}: ${detail}</div>`}`,
@@ -148,7 +148,7 @@ function driveFail(e) {
 async function connectDrive(refresh, change = false) {
   try {
     if (change) await driveSignOut();
-    const r = await withBusy(t('جارٍ الاتصال بـ Google…'), () => driveAuth(true));
+    const r = await withBusy(t('جارٍ الاتصال بـ Google…'), () => driveAuth({ interactive: true, choose: change }));
     await setKV('drive', { email: r.email || t('حساب Google'), at: new Date().toISOString() });
     await setKV('backupState', { ...(kv('backupState') || {}), driveError: null });
     await driveNow(refresh);
@@ -159,20 +159,33 @@ async function connectDrive(refresh, change = false) {
 async function driveNow(refresh) {
   try {
     const r = await withBusy(t('جارٍ رفع النسخة إلى Google Drive…'), () => runDriveBackupIfDue(true));
-    if (r) toast(t('حُفظت النسخة في Google Drive'));
+    if (r) toast(t('حُفظت النسخة في Google Drive وتم التحقق من سلامتها'), 'ok', 4000);
   } catch (e) { driveFail(e); }
   refresh && refresh();
 }
 
 export async function restoreFromDrive({ onboarding = false } = {}) {
   try {
-    const { token, email } = await withBusy(t('جارٍ الاتصال بـ Google…'), () => driveAuth(true));
-    const files = (await withBusy(t('جارٍ جلب النسخ…'), () => driveList(token))).filter((f) => f.name.startsWith(DRIVE_PREFIX));
-    if (!files.length) { toast(t('لا توجد نسخ في هذا الحساب'), 'err'); return false; }
-    const id = await actionSheet(email || t('النسخ على Google Drive'), files.slice(0, 30).map((f) => ({ value: f.id, label: fmtDate(f.createdTime, { time: true }), sub: bytesLabel(f.size), icon: 'drive' })));
-    if (!id) return false;
-    const bytes = await withBusy(t('جارٍ تنزيل النسخة…'), () => driveDownload(token, id));
-    return await restoreFromBytes(bytes, `drive:${id}`, onboarding);
+    let account = String(kv('drive')?.email || '').includes('@') ? kv('drive').email : '';
+    let choose = false;
+    for (;;) {
+      const auth = await withBusy(t('جارٍ الاتصال بـ Google…'), () => driveAuth({ interactive: true, account, choose }));
+      const email = auth.email || account;
+      const files = (await withBusy(t('جارٍ جلب النسخ…'), () => withDrive(auth, email, (tk) => driveList(tk)))).filter((f) => f.name.startsWith(DRIVE_PREFIX));
+      files.sort((a, b) => (a.createdTime < b.createdTime ? 1 : -1));
+      let id = 'other';
+      if (files.length) {
+        id = await actionSheet(email || t('النسخ على Google Drive'), [
+          ...files.slice(0, 30).map((f) => ({ value: f.id, label: fmtDate(f.createdTime, { time: true }), sub: bytesLabel(f.size), icon: 'drive' })),
+          { value: 'other', label: t('البحث في حساب Google آخر'), icon: 'refresh' },
+        ]);
+        if (!id) return false;
+      } else if (!(await confirmDialog({ title: t('لا توجد نسخ في هذا الحساب'), message: `${email ? `\u2066${email}\u2069\n` : ''}${t('إن كانت النسخ محفوظة بحساب Google آخر على هذا الجوال فاختره.')}`, ok: t('اختيار حساب آخر'), cancel: t('رجوع') }))) return false;
+      if (id === 'other') { account = ''; choose = true; continue; }
+      const file = files.find((f) => f.id === id);
+      const bytes = await withBusy(t('جارٍ تنزيل النسخة…'), () => withDrive(auth, email, (tk) => driveDownload(tk, id, file?.md5 || '')));
+      return await restoreFromBytes(bytes, `drive:${id}`, onboarding);
+    }
   } catch (e) {
     driveFail(e);
     return false;

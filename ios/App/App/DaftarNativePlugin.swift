@@ -97,7 +97,11 @@ public class DaftarNativePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDe
         DispatchQueue.main.async {
             if files.isEmpty {
                 var comps = URLComponents(string: "https://wa.me/\(phone)")
-                if !text.isEmpty { comps?.queryItems = [URLQueryItem(name: "text", value: text)] }
+                if !text.isEmpty {
+                    comps?.queryItems = [URLQueryItem(name: "text", value: text)]
+                    // علامة + تصل إلى واتساب مسافةً إن لم تُرمَّز
+                    comps?.percentEncodedQuery = comps?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+                }
                 guard let url = comps?.url else {
                     call.reject("تعذر فتح واتساب", "ERROR")
                     return

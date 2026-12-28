@@ -2,7 +2,7 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, expensesIn, categoriesList, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, userName, business } from '../../data/store.js';
-import { useStore, Header, Empty, Money, Chips, curShort, curName, useProgressive, Seg } from '../components.js';
+import { useStore, Header, Empty, Money, Chips, curShort, curName, useProgressive, Seg, catName } from '../components.js';
 import { go, toast, toastError, promptDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { openExpenseForm, catIcon } from './forms.js';
 import { AttachmentGrid, AttachmentPicker } from '../attachments.js';
@@ -14,10 +14,7 @@ import { SharedCard, SplitDetail } from './split.js';
 import { CashCard } from './cashbox.js';
 import { BudgetCard } from './budget.js';
 
-export function catName(c) {
-  if (!c) return t('مصاريف أخرى');
-  return c.key && !c.renamed ? t(c.name) : c.name;
-}
+export { catName };
 
 export function ExpensesScreen({ pushed }) {
   useStore();
@@ -115,7 +112,7 @@ export function ExpenseScreen({ id }) {
     } catch (er) { toastError(er); }
   };
   return html`
-    <${Header} title=${t('مصروف رقم {ref}', { ref: e.ref })} actions=${owner && !voided && html`<button class="iconbtn" onClick=${menu}><${Icon} name="dots" /></button>`} />
+    <${Header} title=${t('مصروف رقم {ref}', { ref: e.ref })} actions=${owner && !voided && html`<button class="iconbtn" aria-label=${t('خيارات')} onClick=${menu}><${Icon} name="dots" /></button>`} />
     <div class="scroll"><div class="page">
       <div class="card hero-amt">
         <div class="row" style="justify-content:center"><span class="tico exp"><${Icon} name=${catIcon(c?.icon)} size=${20} /></span><b>${catName(c)}</b></div>
@@ -140,7 +137,7 @@ export function buildExpensesDoc(list, periodText) {
   const byCat = {};
   for (const e of list) {
     totals[e.currency] = (totals[e.currency] || 0) + e.amount;
-    const k = `${catName(S.categories.get(e.categoryId))}|${e.currency}`;
+    const k = `${e.categoryId}|${e.currency}`;
     byCat[k] = (byCat[k] || 0) + e.amount;
   }
   return {
@@ -151,7 +148,7 @@ export function buildExpensesDoc(list, periodText) {
         title: t('الإجمالي حسب التصنيف'),
         summary: Object.keys(totals).map((c) => [`${t('الإجمالي')} (${curShort(c)})`, `${fmt(totals[c])} ${curShort(c)}`]),
         columns: [{ key: 'cat', label: t('التصنيف'), width: '60%' }, { key: 'amt', label: t('المبلغ'), width: '40%', align: 'n' }],
-        rows: Object.entries(byCat).sort((a, b2) => b2[1] - a[1]).map(([k, v]) => { const [cat, cur] = k.split('|'); return { cells: { cat, amt: `${fmt(v)} ${curShort(cur)}` }, raw: { amt: v / 100 } }; }),
+        rows: Object.entries(byCat).sort((a, b2) => b2[1] - a[1]).map(([k, v]) => { const [cid, cur] = k.split('|'); return { cells: { cat: catName(S.categories.get(cid)), amt: `${fmt(v)} ${curShort(cur)}` }, raw: { amt: v / 100 } }; }),
       },
       {
         title: t('التفاصيل'),
