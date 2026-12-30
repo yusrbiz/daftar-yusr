@@ -6,6 +6,7 @@ import { safeImageData, cleanPhone } from './util.js';
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const CUR_RE = /^[A-Z]{3}$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const HASH_RE = /^[0-9a-f]{64}$/;
 const PATH_RE = /^attachments\/[A-Za-z0-9_-]{1,120}(\.[a-z0-9]{1,8})?$/;
 const MIME_RE = /^[\w.+-]{1,60}\/[\w.+-]{1,120}$/;
@@ -60,9 +61,12 @@ const cleanContact = (r) => {
 };
 const cleanExpense = (r) => {
   const e = plain(r, {
+    skip: strings,
     split: (s) => ({ payer: str(s.payer), mode: str(s.mode), shares: list(s.shares, (x) => ({ m: str(x.m), share: int(x.share) })), ...(Array.isArray(s.values) ? { values: list(s.values, (x) => ({ m: str(x.m), value: Number.isSafeInteger(x.value) ? x.value : 0 })) } : {}) }),
   });
   e.currency = cur(e.currency); e.amount = int(e.amount);
+  if (e.skip && !e.skip.length) delete e.skip;
+  for (const k of ['payer', 'payee', 'method']) if (e[k] != null && typeof e[k] !== 'string') delete e[k];
   e.categoryId = str(e.categoryId); e.note = str(e.note); e.status = str(e.status) || 'active';
   e.occurredAt = str(e.occurredAt); e.createdAt = str(e.createdAt) || e.occurredAt;
   return e;
@@ -119,6 +123,12 @@ const cleanKV = {
   cashMoves: (v) => list(v, (m) => ({ ...plain(m), amount: int(m.amount), currency: cur(m.currency) })),
   memberSettles: (v) => list(v, (m) => ({ ...plain(m), amount: int(m.amount), currency: cur(m.currency) })),
   members: (v) => list(v, (m) => ({ ...plain(m), name: str(m.name) || '؟', phone: str(m.phone) })),
+  shared: (v) => {
+    if (!isObj(v)) return null;
+    const months = isObj(v.months) ? Object.fromEntries(Object.entries(v.months).filter(([k]) => MONTH_RE.test(k)).map(([k, n]) => [k, [...new Set(strings(n))]])) : {};
+    return { months, lockedThrough: MONTH_RE.test(v.lockedThrough) ? v.lockedThrough : '', cash: v.cash !== false, meName: str(v.meName).slice(0, 60) };
+  },
+  sharedPays: (v) => list(v, (m) => ({ ...plain(m), m: str(m.m), kind: m.kind === 'out' ? 'out' : 'in', month: MONTH_RE.test(m.month) ? m.month : bad(), amount: int(m.amount), currency: cur(m.currency), note: str(m.note), occurredAt: str(m.occurredAt) })),
   recurring: (v) => list(v, (m) => ({ ...plain(m), amount: int(m.amount), currency: cur(m.currency) })),
   cashbox: (v) => (isObj(v) ? { startedAt: str(v.startedAt), opening: byCur(v.opening) } : null),
   budgets: (v) => (isObj(v) && CUR_RE.test(v.currency) ? { currency: v.currency, total: Number.isSafeInteger(v.total) ? v.total : 0, cats: isObj(v.cats) ? Object.fromEntries(Object.entries(v.cats).filter(([k, n]) => !BAD_KEYS.has(k) && Number.isSafeInteger(n))) : {} } : null),

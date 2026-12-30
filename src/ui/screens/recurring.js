@@ -4,13 +4,15 @@ import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, recurringList, recurringPending, recurringValid, saveRecurring, deleteRecurring, settleRecurring, runRecurring, categoriesList, analysis, isOwner } from '../../data/store.js';
 import { useStore, Header, Empty, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, FLOW_META, FLOWS, flowOf, typeForFlow, flowHint, catName } from '../components.js';
-import { toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
-import { pickContact, catIcon } from './forms.js';
+import { go, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
+import { pickContact } from './forms.js';
+import { catIcon, catColor, catOptions } from '../cats.js';
+import { DropField } from '../drop.js';
 import { toastExpenseSaved } from './budget.js';
-import { NotAllowed } from './common.js';
+import { NotAllowed, daysText } from './common.js';
 import { FREQS } from '../../core/recurring.js';
 import { fmt, parseAmount, centsToInput, primaryCurrency } from '../../core/money.js';
-import { dayKey, fmtDate, addDays } from '../../core/util.js';
+import { dayKey, fmtDate, addDays, daysBetween } from '../../core/util.js';
 
 const FREQ_TXT = { weekly: 'كل أسبوع', monthly: 'كل شهر', yearly: 'كل سنة' };
 
@@ -60,6 +62,27 @@ export function RecurringDueCard() {
       <button class="btn sm primary" disabled=${busy === p.tpl.id} onClick=${() => act(p, true)}>${t('تسجيل')}</button>
       <button class="btn sm outline" disabled=${busy === p.tpl.id} onClick=${() => act(p, false)}>${t('تخطي')}</button>
     </div>`)}
+  </div>`;
+}
+
+/** فواتير الشهر القادم المسجّلة كمصاريف متكررة: بزر «دفعت» تُسجَّل فورًا وينتقل موعدها */
+export function UpcomingCard() {
+  const [busy, setBusy] = useState(null);
+  if (!isOwner()) return null;
+  const today = dayKey();
+  const list = recurringList().filter((r) => r.active && r.kind === 'expense' && r.nextDue && r.nextDue <= addDays(today, 31) && recurringValid(r)).sort((a, b) => (a.nextDue < b.nextDue ? -1 : 1));
+  if (!list.length) return null;
+  const when = (d) => { const n = daysBetween(today, d); return n < 0 ? t('متأخرة {d}', { d: daysText(-n) }) : n === 0 ? t('اليوم') : n === 1 ? t('غدًا') : t('بعد {d}', { d: daysText(n) }); };
+  const paid = async (r) => {
+    if (busy) return;
+    setBusy(r.id);
+    try { const rec = await settleRecurring(r.id, true, t('حركة متكررة')); toastExpenseSaved(rec, t('سُجّلت: {x}', { x: recTitle(r) })); } catch (e) { toastError(e); }
+    setBusy(null);
+  };
+  return html`<div class="card mt12">
+    <div class="row between"><h3>${t('فواتير قادمة')}</h3><button class="link small" onClick=${() => go('recurring')}>${t('الكل')}</button></div>
+    ${list.slice(0, 4).map((r) => html`<div class="recrow" key=${r.id}><div class="grow"><div class="bold wrapname">${recTitle(r)}</div><div class=${`tiny ${r.nextDue < today ? 'cout' : 'muted'}`}>${when(r.nextDue)} · ${fmtDate(r.nextDue)}</div></div>
+      <b class="num" style="flex:none">${money(r)}</b><button class="btn sm outline" disabled=${busy === r.id} onClick=${() => paid(r)}>${t('دفعت')}</button></div>`)}
   </div>`;
 }
 
@@ -116,8 +139,7 @@ function RecurringForm({ close, tpl }) {
         <${CurrencySeg} small value=${currency} extra=${tpl ? [tpl.currency] : []} onChange=${setCurrency} />
         <${AmountInput} value=${amount} onInput=${setAmount} autoFocus=${!editing} />
       </div>
-      ${kind === 'expense' && html`<div class="flabel mt16 mb8">${t('التصنيف')}</div>
-        <div class="row wrap gap6">${cats.map((c) => html`<button class=${`chip ${cat === c.id ? 'on' : ''}`} onClick=${() => setCat(c.id)}><${Icon} name=${catIcon(c.icon)} size=${16} />${catName(c)}</button>`)}</div>`}
+      ${kind === 'expense' && html`<div class="mt12"><${DropField} label=${t('التصنيف')} value=${cat} onChange=${setCat} options=${catOptions(cat).slice(1)} /></div>`}
       ${kind === 'tx' && html`<div class="mt16">
         <button class="btn outline block" onClick=${choose}><${Icon} name="user" size=${18} /><span class="wrapname">${contact ? contact.name : t('اختر الشخص')}</span></button>
         <div class="mt12"><${Seg} value=${flow} onChange=${setFlow} options=${FLOWS.map((f) => ({ v: f, l: `${FLOW_META[f].sign} ${t(FLOW_META[f].label)}` }))} /></div>
@@ -155,7 +177,7 @@ export function RecurringScreen() {
         ? html`<${Empty} icon="calClock" title=${t('لا توجد حركات متكررة')} text=${t('أضف الإيجار أو الراتب أو القسط الشهري مرة واحدة، فيسجّله التطبيق في موعده أو يذكّرك به.')}>
             <button class="btn primary" onClick=${() => openRecurringForm()}><${Icon} name="plus" size=${20} />${t('إضافة حركة متكررة')}</button></${Empty}>`
         : html`<div class="list mt12">${list.map((r) => html`<button class="item" style=${r.active ? '' : 'opacity:.55'} onClick=${() => openRecurringForm(r)}>
-            <span class=${`tico ${r.kind === 'expense' ? 'exp' : r.type}`}><${Icon} name=${r.kind === 'expense' ? catIcon(S.categories.get(r.categoryId)?.icon) : FLOW_META[flowOf(r.type)].icon} size=${20} /></span>
+            <span class=${`tico ${r.kind === 'expense' ? 'exp' : r.type}`} style=${r.kind === 'expense' ? `--tc:${catColor(S.categories.get(r.categoryId))}` : ''}><${Icon} name=${r.kind === 'expense' ? catIcon(S.categories.get(r.categoryId)?.icon) : FLOW_META[flowOf(r.type)].icon} size=${20} /></span>
             <div class="grow"><div class="t1 wrapname">${recTitle(r)}</div><div class="t2 wrapname">${recSub(r)}</div>
               <div class="row wrap gap6 mt4"><span class=${`badge ${r.mode === 'auto' ? 'info' : 'gray'}`}>${r.mode === 'auto' ? t('تلقائي') : t('تذكير')}</span>
                 ${!r.active ? html`<span class="badge gray">${t('متوقفة')}</span>` : !recurringValid(r) ? html`<span class="badge danger">${t('تحتاج تعديلًا')}</span>` : html`<span class="tiny muted">${t('الموعد القادم')}: ${fmtDate(r.nextDue)}</span>`}</div></div>

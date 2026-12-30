@@ -1,6 +1,6 @@
 // الإشعارات المحلية: المتأخرون عن السداد، مواعيد السداد، الحركات المتكررة، الملخص والنسخ الاحتياطي
 // تعمل من داخل الجوال دون خادم أو إنترنت. المواعيد في core/reminders.js والنصوص هنا
-import { S, settings, homeTotals, business, kv, isOwner, recurringList, recurringValid, hasDemoData } from '../data/store.js';
+import { S, settings, homeTotals, business, kv, isOwner, recurringList, recurringValid, hasDemoData, monthNames, sharedMonth } from '../data/store.js';
 import { scheduleNotifications, notifPermission, ensureNotifChannel, showNotification, isNative, platform } from '../platform/native.js';
 import { dayKey, daysBetween, fmtDate } from '../core/util.js';
 import { fmt } from '../core/money.js';
@@ -10,6 +10,8 @@ import { t, lang } from './i18n.js';
 import { curShort } from './components.js';
 import { APP, setApp } from './appstate.js';
 import { recTitle } from './screens/recurring.js';
+import { monthTitle } from './screens/month.js';
+import { monthKey } from '../core/shared.js';
 import { daysText } from './screens/common.js';
 
 function hashInt(s) {
@@ -115,6 +117,15 @@ function render(e, r) {
     const tpl = e.items[0];
     return { extra: { route: 'recurring' }, title: hide ? t('تذكير بحركة متكررة') : t('حان موعد: {name}', { name: recTitle(tpl) }), body: hide ? t('لديك حركة متكررة تستحق اليوم') : `${money(tpl.amount, tpl.currency)} · ${t('اضغط لتسجيلها')}` };
   }
+  if (e.kind === 'month') {
+    const key = e.items[0].id;
+    const mo = sharedMonth(key);
+    const total = {};
+    for (const [c, x] of Object.entries(mo?.cur || {})) if (x.total) total[c] = x.total;
+    // المبلغ يُذكر للشهر الجاري فقط: الشهور القادمة لم تُسجَّل مصاريفها بعد
+    const sum = !hide && key === monthKey() ? sumText(total) : '';
+    return { extra: { route: 'monthsend', month: key }, title: t('كشف مصاريف {m} جاهز', { m: monthTitle(key) }), body: [sum, t('اضغط لإرساله لكل شخص عبر واتساب')].filter(Boolean).join(' · ') };
+  }
   if (e.kind === 'daily') return { extra: { route: 'home' }, title: t('هل سجّلت حركات اليوم؟'), body: t('لم تُسجَّل أي حركة اليوم. سجّل الديون والتسديدات قبل أن تنساها.') };
   if (e.kind === 'weekly') {
     const tot = homeTotals();
@@ -137,7 +148,7 @@ export function upcomingReminders(now = new Date()) {
   const off = [bs.lastOffsiteAt, bs.lastDriveAt, bs.lastFolderAt].filter(Boolean).sort().pop();
   const recs = recurringList().filter((x) => x.active && x.mode === 'remind' && x.nextDue && recurringValid(x));
   return planReminders({
-    r, dues, idle, recs, now, hasEntryToday,
+    r, dues, idle, recs, now, hasEntryToday, shared: monthNames(monthKey(now)).length > 1,
     backupBase: isOwner() && S.txs.size >= 5 ? (off ? new Date(off) : now) : null,
     limit: platform === 'ios' ? 60 : 150, // يحتفظ iOS بـ 64 إشعارًا قادمًا فقط
   }).map((e) => ({ ...e, ...render(e, r) }));

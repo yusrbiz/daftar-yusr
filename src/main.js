@@ -17,6 +17,8 @@ import { t, loadLang } from './ui/i18n.js';
 import { dayKey } from './core/util.js';
 import { runRecurringNow } from './ui/screens/recurring.js';
 import { openQuickEntry } from './ui/screens/quick.js';
+import { openSend } from './ui/screens/month.js';
+import { isMonthKey } from './core/shared.js';
 import { initWidget } from './ui/widget.js';
 
 function fatal(e) {
@@ -167,6 +169,7 @@ async function boot() {
     else if (x.route === 'overdue') go('report', { kind: 'overdue', soon: !!x.soon });
     else if (x.route === 'receivables' || x.route === 'debtors') go('report', { kind: x.route });
     else if (x.route === 'backup' || x.route === 'recurring') go(x.route);
+    else if (x.route === 'monthsend' && isMonthKey(x.month)) { setTab('expenses'); openSend(x.month); }
   });
 
   initWidget();

@@ -2,16 +2,18 @@
 import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, members, memberSettles, splitBalances, saveMember, archiveMember, addMemberSettle, voidMemberSettle, memberName, business } from '../../data/store.js';
-import { useStore, Header, Field, Seg, Empty, Avatar, curShort, curName, CurrencySeg, AmountInput } from '../components.js';
+import { S, members, memberSettles, splitBalances, saveMember, archiveMember, addMemberSettle, voidMemberSettle, memberName, business, sharedCfg } from '../../data/store.js';
+import { useStore, Header, Field, Seg, Empty, Avatar, curShort, curName, CurrencySeg, AmountInput, expTitle } from '../components.js';
 import { go, back, toast, toastError, confirmDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { ME, computeShares, settleSuggestions } from '../../core/split.js';
 import { fmt, parseAmount, centsToInput, activeCurrencies, primaryCurrency, toLatinDigits } from '../../core/money.js';
 import { fmtDate, fmtRelative } from '../../core/util.js';
 import { openWaText } from './statement.js';
-import { catName } from './expenses.js';
 
-export const mName = (id) => (id === ME ? t('أنا') : memberName(id));
+/** اسم الشخص: صاحب الدفتر باسمه إن كتبه، وإلا «أنا» */
+export const mName = (id) => (id === ME ? sharedCfg().meName || t('أنا') : memberName(id));
+/** هل يُخاطَب بصيغة «عليك/لك»؟ (صاحب الدفتر ما دام لم يكتب اسمه) */
+export const isMe = (id) => id === ME && !sharedCfg().meName;
 
 /** نسبة حتى 100 بمنزلتين إلى نقاط أساس */
 function parsePercent(text) {
@@ -113,7 +115,7 @@ export function SharedCard() {
   const rows = [];
   for (const id of [ME, ...ms.map((m) => m.id)]) for (const [c, r] of Object.entries(B[id] || {})) if (r.net) rows.push({ id, c, net: r.net });
   return html`<div class="card mt12">
-    <div class="row between"><b>${t('المصاريف المشتركة')}</b><button class="link" onClick=${() => go('members')}>${t('التفاصيل')}</button></div>
+    <div class="row between"><b>${t('التقسيم السابق')}</b><button class="link" onClick=${() => go('members')}>${t('التفاصيل')}</button></div>
     ${rows.length ? rows.slice(0, 5).map((x) => html`<div class="row between mt8"><span class="small">${mName(x.id)}</span>${netText(x.net, x.c, x.id)}</div>`) : html`<div class="tiny muted mt8">${t('كل الحسابات مسوّاة')}</div>`}
   </div>`;
 }
@@ -185,7 +187,7 @@ export function MemberScreen({ id }) {
       <div class="sec-title"><h2>${t('المصاريف')}</h2><span class="tiny muted">${list.length}</span></div>
       ${list.length ? html`<div class="list">${list.map((e) => { const sh = e.split.shares.find((x) => x.m === id); return html`<button class="item" onClick=${() => go('expense', { id: e.id })}>
         <span class="tico exp"><${Icon} name="receipt" size=${18} /></span>
-        <div class="grow"><div class="t1">${catName(S.categories.get(e.categoryId))}${e.note ? ` · ${e.note}` : ''}</div><div class="t2">${fmtRelative(e.occurredAt)} · ${t('دفع')}: ${mName(e.split.payer)}</div></div>
+        <div class="grow"><div class="t1">${expTitle(e)}</div><div class="t2">${fmtRelative(e.occurredAt)} · ${t('دفع')}: ${mName(e.split.payer)}</div></div>
         <div class="end"><span class="tiny muted">${t('حصته')}</span><b class="num">${fmt(sh?.share || 0)} ${curShort(e.currency)}</b></div></button>`; })}</div>` : html`<div class="card muted center small">${t('لا توجد مصاريف')}</div>`}
     </div></div>`;
 }

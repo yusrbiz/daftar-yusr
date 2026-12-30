@@ -1,91 +1,185 @@
-import { html, useState } from '../h.js';
+import { html, useState, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, expensesIn, categoriesList, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, userName, business } from '../../data/store.js';
-import { useStore, Header, Empty, Money, Chips, curShort, curName, useProgressive, Seg, catName } from '../components.js';
-import { go, toast, toastError, promptDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
-import { openExpenseForm, catIcon } from './forms.js';
+import { S, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, cashbox, monthLocked, sharedMonth, memberSettles, budgets } from '../../data/store.js';
+import { useStore, Header, Empty, Money, curShort, curName, useProgressive, Seg, catName, expTitle } from '../components.js';
+import { go, toast, toastError, promptDialog, actionSheet, navState } from '../nav.js';
+import { openExpenseForm, openEntry } from './forms.js';
+import { catIcon, catColor, catOptions } from '../cats.js';
+import { DropField } from '../drop.js';
+import { Count, Ring, slideTo, useSwipe } from '../motion.js';
 import { AttachmentGrid, AttachmentPicker } from '../attachments.js';
-import { fmtDate, fmtRelative, monthLabel, monthRange, dayKey, norm, safeFileName, nowISO } from '../../core/util.js';
+import { fmtDate, monthName, dayKey, norm } from '../../core/util.js';
+import { monthKey, shiftMonth, sharersOf } from '../../core/shared.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
-import { exportReport } from './reports.js';
 import { NotAllowed } from './common.js';
-import { SharedCard, SplitDetail } from './split.js';
+import { SharedCard, SplitDetail, mName } from './split.js';
 import { CashCard } from './cashbox.js';
 import { BudgetCard } from './budget.js';
+import { UpcomingCard } from './recurring.js';
+import { MonthBar, PeopleCard, PayRow, monthExpenses, monthPays, exportMonth, openSend, toggleLock } from './month.js';
+
+/** بقي في الدفتر مصاريف قُسّمت بالطريقة السابقة (كل مصروف وحده)؟ */
+export const hasOldSplit = () => memberSettles().length > 0 || [...S.expenses.values()].some((e) => e.split && e.status === 'active');
 
 export { catName };
 
+/** مقارنة بالشهر السابق: الشهر الجاري يُقارن بالفترة نفسها منه، لا بالشهر كاملًا */
+function trend(key, cur, total) {
+  const [y, m] = key.split('-').map(Number);
+  const now = new Date();
+  const live = key === monthKey(now);
+  const days = live ? now.getDate() : new Date(y, m, 0).getDate();
+  const prevKey = shiftMonth(key, -1);
+  const prev = monthExpenses(prevKey).filter((e) => e.currency === cur && (!live || new Date(e.occurredAt).getDate() <= days)).reduce((s, e) => s + e.amount, 0);
+  const p = prev ? Math.round(((total - prev) / prev) * 100) : null;
+  const pct = p !== null && p <= 300 ? p : null; // شهر سابق شبه فارغ: النسبة لا تعني شيئًا
+  return { avg: Math.round(total / days), pct, prev: monthName(Number(prevKey.slice(5)) - 1), live };
+}
+
+/** أعمدة صغيرة: كم صُرف في كل يوم من الشهر */
+function DayBars({ list, month }) {
+  const [y, m] = month.split('-').map(Number);
+  const n = new Date(y, m, 0).getDate();
+  const d = Array(n).fill(0);
+  for (const e of list) d[new Date(e.occurredAt).getDate() - 1] += e.amount;
+  const max = Math.max(...d);
+  if (d.filter(Boolean).length < 3) return null;
+  const today = month === monthKey() ? new Date().getDate() : 0;
+  return html`<div class="daybars" aria-hidden="true">${d.map((v, i) => html`<i key=${i} class=${`${v ? '' : 'z'} ${i + 1 === today ? 'now' : ''}`} style=${`height:${v ? Math.max(14, Math.sqrt(v / max) * 100) : 8}%;animation-delay:${i * 14}ms`}></i>`)}</div>`;
+}
+
+function SummaryCard({ month, all, mo }) {
+  const totals = {};
+  let old = 0;
+  for (const e of all) { totals[e.currency] = (totals[e.currency] || 0) + e.amount; if (e.split && mo?.names.length) old++; }
+  const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || totals[c] || mo?.cur[c]), ...Object.keys(totals)])];
+  const name = monthName(Number(month.slice(5)) - 1);
+  return html`<div class="mhero">${curs.map((c, i) => {
+    const x = mo?.names.length ? mo.cur[c] || { each: 0, box: 0, equal: true, total: 0, rows: {} } : null;
+    const total = totals[c] || 0;
+    const tr = total ? trend(month, c, total) : null;
+    // كم سُدّد من أنصبة الشهر: ما زاد على نصيب شخص لا يُحسب عن غيره
+    const share = x ? Object.values(x.rows).reduce((s, r) => s + r.share, 0) : 0;
+    const paid = x ? Object.values(x.rows).reduce((s, r) => s + Math.max(0, Math.min(r.share, r.open + r.in + r.pocket - r.out)), 0) : 0;
+    const sym = curShort(c);
+    return html`<div class="hcur" key=${c}>
+      <div class="row between gap8"><div class="grow">
+        <div class="hl">${t('مصاريف {m}', { m: name })}</div>
+        <div class="hv"><${Count} v=${total} /> <small>${sym}</small></div>
+        ${x && html`<div class="heach">${x.equal ? html`${t('على كل شخص')} <b><${Count} v=${x.each} /> ${sym}</b>` : html`${t('مقسومة على')} <b class="num">${mo.names.length}</b>`}</div>`}
+      </div>${share > 0 && html`<${Ring} pct=${Math.floor((paid / share) * 100)} label=${t('سُدّد')} />`}</div>
+      ${!x && i === 0 && html`<${DayBars} list=${all.filter((e) => e.currency === c)} month=${month} key=${month} />`}
+      ${(x || tr) && html`<div class="hchips">
+        ${x && html`<span class=${`hchip ${x.box < 0 ? 'bad' : ''}`}><${Icon} name="wallet" size=${15} />${x.box < 0 ? t('ناقص في الصندوق') : t('في الصندوق')} <b class="num">${fmt(Math.abs(x.box))}</b></span>`}
+        ${tr && html`<span class="hchip">${t('المعدل اليومي')} <b class="num">${fmt(Math.round(tr.avg / 100) * 100)}</b></span>`}
+        ${tr && tr.pct !== null && tr.pct !== 0 && html`<span class="hchip" title=${tr.live ? t('مقارنة بالفترة نفسها في {m}', { m: tr.prev }) : ''}><i class=${`arr ${tr.pct > 0 ? 'up' : 'dn'}`}></i><b class="num">${Math.abs(tr.pct)}%</b> ${t('عن {m}', { m: tr.prev })}</span>`}</div>`}
+    </div>`; })}
+    ${old > 0 && html`<div class="tiny mt8" style="opacity:.85">${t('فيها {n} مقسّمة بالطريقة السابقة ولا تدخل في هذا التقسيم.', { n: old })}</div>`}
+  </div>`;
+}
+
+/** أين صُرفت؟ شريط ملوّن مختصر، وبالضغط يظهر كل تصنيف أو كل من دُفع له */
+function BreakdownCard({ all, onPick }) {
+  const [open, setOpen] = useState(false);
+  const [by, setBy] = useState('cat');
+  const cur = activeCurrencies().find((c) => all.some((e) => e.currency === c)) || all[0]?.currency;
+  const [pick, setPick] = useState(null);
+  const curs = [...new Set(all.map((e) => e.currency))];
+  const c = curs.includes(pick) ? pick : cur;
+  if (!all.length) return null;
+  const list = all.filter((e) => e.currency === c);
+  const total = list.reduce((s, e) => s + e.amount, 0);
+  const sum = (f) => { const m = {}; for (const e of list) { const k = f(e); if (k !== null) m[k] = (m[k] || 0) + e.amount; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const cats = sum((e) => e.categoryId || '');
+  const payees = sum((e) => e.payee || null);
+  const methods = sum((e) => (e.payer ? null : e.method || (e.cash === false ? 'card' : 'cash')));
+  const pct = (v) => (total ? Math.round((v / total) * 100) : 0);
+  if (cats.length < 2 && !payees.length && !open) return null;
+  const M = { cash: t('نقدًا'), card: t('بطاقة'), bank: t('تحويل') };
+  const rows = by === 'payee' ? payees.map(([k, v]) => ({ k, l: k, v, color: 'var(--c-exp)' })) : cats.map(([k, v]) => ({ k, l: catName(S.categories.get(k)), v, color: catColor(S.categories.get(k)) }));
+  const max = rows[0]?.v || 1;
+  return html`<div class="card mt12 breakdown">
+    <button class="row between" style="width:100%;text-align:start" aria-expanded=${open ? 'true' : 'false'} onClick=${() => setOpen(!open)}><h3>${t('أين صُرفت؟')}</h3><${Icon} name="chevD" size=${18} class=${`faint ${open ? 'flipy' : ''}`} /></button>
+    ${!open && html`<div class="stackbar mt8">${cats.map(([k, v], i) => html`<i key=${k} style=${`flex:${v};animation-delay:${i * 60}ms;background:${catColor(S.categories.get(k))}`}></i>`)}</div>
+      <div class="row wrap legend mt8">${cats.slice(0, 4).map(([k, v]) => html`<span class="tiny" key=${k}><i style=${`background:${catColor(S.categories.get(k))}`}></i>${catName(S.categories.get(k))} <b class="num">${pct(v)}%</b></span>`)}</div>`}
+    ${open && html`
+      ${curs.length > 1 && html`<div class="mt8"><${Seg} small value=${c} onChange=${setPick} options=${curs.map((x) => ({ v: x, l: curName(x) }))} /></div>`}
+      ${payees.length > 0 && html`<div class="mt8"><${Seg} small value=${by} onChange=${setBy} options=${[{ v: 'cat', l: t('التصنيف') }, { v: 'payee', l: t('دُفع لمن') }]} /></div>`}
+      ${rows.map((r, i) => html`<button class="col gap4 brk" key=${r.k} onClick=${() => onPick(by, r.k)}><div class="row between small gap8"><span class="wrapname">${r.l}</span><span class="num bold" style="flex:none">${fmt(r.v)} ${curShort(c)} <span class="muted">${pct(r.v)}%</span></span></div><div class="barline"><div style=${`width:${Math.max(3, (r.v / max) * 100)}%;background:${r.color};animation-delay:${i * 45}ms`}></div></div></button>`)}
+      ${methods.length > 1 && html`<div class="tiny muted mt12">${methods.map(([k, v]) => `${M[k]} ${fmt(v)}`).join(' · ')}</div>`}`}
+  </div>`;
+}
+
 export function ExpensesScreen({ pushed }) {
   useStore();
-  const now = new Date();
-  const [ym, setYm] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const [month, setMonth] = useState(() => navState.expMonth || monthKey());
   const [cat, setCat] = useState('all');
+  const [payee, setPayee] = useState('');
   const [q, setQ] = useState('');
   const allowed = can('expense.view');
-  const { start, end } = monthRange(ym.y, ym.m);
-  const all = allowed ? expensesIn(start, end) : [];
+  const all = allowed ? monthExpenses(month) : [];
+  const mo = allowed ? sharedMonth(month) : null;
   const nq = norm(q);
-  const list = all.filter((e) => (cat === 'all' || e.categoryId === cat) && (!nq || norm(e.note).includes(nq) || norm(catName(S.categories.get(e.categoryId))).includes(nq) || fmt(e.amount).replace(/,/g, '').includes(nq.replace(/,/g, ''))));
-  const { visible, sentinel } = useProgressive(list, 50);
+  const plain = cat === 'all' && !nq && !payee;
+  const match = (e) => (cat === 'all' || (e.categoryId || '') === cat) && (!payee || e.payee === payee) && (!nq || [e.note, e.payee, e.payer ? mName(e.payer) : '', e.categoryId ? catName(S.categories.get(e.categoryId)) : ''].some((x) => norm(x || '').includes(nq)) || fmt(e.amount).replace(/,/g, '').includes(nq.replace(/,/g, '')));
+  const items = [...all.filter(match).map((e) => ({ at: e.occurredAt, e })), ...(allowed && cat === 'all' && !payee ? monthPays(month).filter((p) => !nq || norm(mName(p.m)).includes(nq) || norm(p.note || '').includes(nq)).map((p) => ({ at: p.occurredAt, p })) : [])].sort((a, b) => (a.at < b.at ? 1 : -1));
+  const { visible, sentinel } = useProgressive(items, 50);
+  const scroller = useRef();
+  const lastY = useRef(0);
+  const idle = useRef(0);
+  const [hide, setHide] = useState(false); // الزر العائم يختفي أثناء النزول ليظهر المبلغ خلفه، ويعود عند التوقف أو الصعود
+  const swipe = useSwipe((n) => { const k = shiftMonth(month, document.documentElement.dir === 'rtl' ? -n : n); if (k <= monthKey()) go2(k); });
   if (!allowed) return html`<${Header} title=${t('المصاريف')} backBtn=${!!pushed} /><${NotAllowed} />`;
-  const totals = {};
-  const byCat = {};
-  for (const e of all) {
-    totals[e.currency] = (totals[e.currency] || 0) + e.amount;
-    const k = `${e.categoryId}|${e.currency}`;
-    byCat[k] = (byCat[k] || 0) + e.amount;
-  }
-  const curs = [...new Set([...activeCurrencies(), ...Object.keys(totals)])];
-  const shift = (n) => { const d = new Date(ym.y, ym.m + n, 1); setYm({ y: d.getFullYear(), m: d.getMonth() }); setCat('all'); };
-  const cats = categoriesList(true);
-  const catRows = Object.entries(byCat).map(([k, v]) => { const [cid, cur] = k.split('|'); return { cid, cur, v }; }).sort((a, b) => b.v - a.v);
-
-  const exp = async () => {
-    const v = await actionSheet(t('تصدير المصاريف'), [{ value: 'pdf', label: 'PDF', icon: 'file' }, { value: 'xlsx', label: 'Excel', icon: 'sheet' }]);
-    if (!v) return;
-    exportReport(v, buildExpensesDoc(all, `${monthLabel(ym.y, ym.m)}`), `${t('المصاريف')} ${ym.y}-${String(ym.m + 1).padStart(2, '0')}`);
+  const go2 = (k) => {
+    if (k === month) return;
+    slideTo(k > month ? 'next' : 'prev', () => { navState.expMonth = k === monthKey() ? null : k; setMonth(k); setCat('all'); setPayee(''); setQ(''); scroller.current?.scrollTo(0, 0); });
   };
-
+  const onScroll = (e) => { clearTimeout(idle.current); idle.current = setTimeout(() => setHide(false), 900); const y = e.currentTarget.scrollTop; const d = y - lastY.current; if (Math.abs(d) < 8) return; lastY.current = y; setHide(d > 0 && y > 120); };
+  const locked = monthLocked(month);
+  const dayTotals = {};
+  for (const { at, e } of items) { if (!e) continue; const d = dayKey(at); dayTotals[d] = dayTotals[d] || {}; dayTotals[d][e.currency] = (dayTotals[d][e.currency] || 0) + e.amount; }
+  const usedCats = new Set(all.map((e) => e.categoryId || ''));
+  const catOpts = [{ v: 'all', l: t('الكل'), icon: 'filter' }, ...catOptions(null).filter((o) => usedCats.has(o.v))];
+  let last = '';
   return html`
-    <${Header} title=${t('المصاريف')} backBtn=${!!pushed} actions=${html`
-      ${isOwner() && html`<button class="iconbtn" aria-label=${t('تصدير')} onClick=${exp}><${Icon} name="share" /></button>`}
-      <button class="iconbtn soft" aria-label=${t('إضافة مصروف')} onClick=${() => openExpenseForm({})}><${Icon} name="plus" /></button>`} />
-    <div class="scroll"><div class=${`page ${pushed ? '' : 'withnav'}`}>
-      <${CashCard} />
-      <div class="monthnav mt12">
-        <button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button>
-        <span class="m">${monthLabel(ym.y, ym.m)}</span>
-        <button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button>
-      </div>
-      <div class="card mt12">
-        <div class="muted small bold">${t('إجمالي مصاريف الشهر')}</div>
-        ${curs.map((c) => html`<div class="row between mt8"><span class="small muted">${curs.length > 1 ? curName(c) : ''}</span><span class="xbold" style="font-size:1.4rem"><span class="num">${fmt(totals[c] || 0)}</span> ${curShort(c)}</span></div>`)}
-        ${catRows.length > 0 && html`<div class="mt12">${catRows.slice(0, 6).map((r) => {
-          const max = Math.max(...catRows.filter((x) => x.cur === r.cur).map((x) => x.v));
-          return html`<button class="col gap4" style="width:100%;text-align:start;margin-top:8px" onClick=${() => setCat(r.cid)}>
-            <div class="row between small"><span>${catName(S.categories.get(r.cid))}</span><span class="num bold">${fmt(r.v)} ${curShort(r.cur)}</span></div>
-            <div class="barline"><div style=${`width:${Math.max(4, (r.v / max) * 100)}%`}></div></div></button>`;
-        })}</div>`}
-      </div>
-      <${BudgetCard} expenses=${all} />
-      <${SharedCard} />
-      <div class="search mt12"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث في المصاريف')} value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
-      <div class="mt12"><${Chips} value=${cat} onChange=${setCat} options=${[{ v: 'all', l: t('الكل') }, ...cats.filter((c) => !c.archived || all.some((e) => e.categoryId === c.id)).map((c) => ({ v: c.id, l: catName(c), icon: catIcon(c.icon) }))]} /></div>
+    <${Header} title=${t('المصاريف')} backBtn=${!!pushed} actions=${isOwner() && html`<button class="iconbtn" aria-label=${t('كشف الشهر PDF')} onClick=${() => (mo ? openSend(month) : exportMonth(month))}><${Icon} name="share" /></button>`} />
+    <${MonthBar} value=${month} onChange=${go2} />
+    <div class="scroll monthview" ref=${scroller} onScroll=${onScroll} ...${swipe}><div class=${`page fabpage ${pushed ? '' : 'withnav'}`} key=${month}>
+      ${locked && !mo && html`<div class="note mb12"><${Icon} name="lock" size=${18} /><span class="grow">${t('هذا الشهر مقفل، فلا تتغير مصاريفه ولا دفعاته.')}</span><button class="link" onClick=${() => toggleLock(month)}>${t('فتح')}</button></div>`}
+      <${SummaryCard} month=${month} all=${all} mo=${mo} />
+      <${PeopleCard} month=${month} />
+      ${month === monthKey() && html`<${UpcomingCard} />`}
+      ${cashbox() && html`<${CashCard} />`}
+      <${BreakdownCard} all=${all} onPick=${(by, k) => { if (by === 'payee') { setPayee(k); setCat('all'); } else { setCat(k); setPayee(''); } }} key=${month} />
+      ${month === monthKey() && budgets() && html`<${BudgetCard} expenses=${all} />`}
+      ${hasOldSplit() && html`<${SharedCard} />`}
+      ${(all.length > 0 || !plain) && html`<div class="filters mt16">
+        <div class="search"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث في المصاريف')} value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
+        ${catOpts.length > 2 && html`<${DropField} small value=${cat} onChange=${(v) => { setCat(v); setPayee(''); }} options=${catOpts} />`}
+      </div>`}
+      ${payee && html`<div class="row gap6 mt8"><button class="chip on" onClick=${() => setPayee('')}>${t('دُفع لمن')}: ${payee}<${Icon} name="x" size=${14} /></button></div>`}
       <div class="mt12">
-        ${list.length === 0
-          ? html`<${Empty} icon="receipt" title=${t('لا توجد مصاريف')} text=${t('سجّل الإيجار والكهرباء والنقل وغيرها بسرعة. تسديد دين المورد لا يُسجَّل هنا.')}>
-              <button class="btn primary" onClick=${() => openExpenseForm({})}><${Icon} name="plus" size=${20} />${t('إضافة مصروف')}</button></${Empty}>`
-          : html`<div class="list">${visible.map((e) => html`<${ExpenseRow} e=${e} />`)}</div>${sentinel}`}
+        ${items.length === 0
+          ? html`<${Empty} icon="receipt" title=${plain ? t('لا توجد مصاريف في هذا الشهر') : t('لا توجد نتائج')} text=${plain && !locked ? t('اضغط زر + في الأسفل، واكتب المبلغ وملاحظة قصيرة. تسديد دين المورد لا يُسجَّل هنا.') : ''} />`
+          : html`<div class="list explist">${visible.map(({ at, e, p }) => {
+              const d = dayKey(at);
+              const head = d !== last ? (last = d, html`<div class="item plain daysep tiny" key=${`d${d}`}><span class="grow"><b class="num">${fmtDate(at)}</b></span>${dayTotals[d] && html`<b class="num">${Object.entries(dayTotals[d]).map(([c, v]) => `${fmt(v)} ${curShort(c)}`).join(' · ')}</b>`}</div>`) : null;
+              return html`${head}${e ? html`<${ExpenseRow} e=${e} key=${e.id} />` : html`<${PayRow} p=${p} key=${p.id} />`}`;
+            })}</div>${sentinel}`}
       </div>
-    </div></div>`;
+      ${!cashbox() && !mo && html`<${CashCard} />`}
+    </div></div>
+    ${!locked && can('expense.create') && html`<button class=${`efab ${pushed ? 'low' : ''} ${hide ? 'hide' : ''} ${all.length ? '' : 'call'}`} aria-label=${t('إضافة مصروف')} onClick=${() => openEntry({ month })}><${Icon} name="plus" size=${28} stroke=${3} /></button>`}`;
 }
 
 function ExpenseRow({ e }) {
   const c = S.categories.get(e.categoryId);
+  const title = expTitle(e);
+  const sub = [c && catName(c) !== title ? catName(c) : '', e.payee && e.payee !== title ? e.payee : '', e.payer ? t('دفعها {name}', { name: mName(e.payer) }) : ''].filter(Boolean).join(' · ');
   return html`<button class=${`item ${e.status === 'void' ? 'void' : ''}`} onClick=${() => go('expense', { id: e.id })}>
-    <span class="tico exp"><${Icon} name=${catIcon(c?.icon)} size=${20} /></span>
-    <div class="grow"><div class="t1 wrapname">${catName(c)}${e.split ? html` <span class="badge info">${t('مشترك')}</span>` : ''}</div><div class="t2 wrapname">${[e.note, fmtRelative(e.occurredAt)].filter(Boolean).join(' · ')}</div></div>
+    <span class="tico exp" style=${c ? `--tc:${catColor(c)}` : '--tc:var(--c-nocat)'}><${Icon} name=${c ? catIcon(c.icon) : 'receipt'} size=${19} /></span>
+    <div class="grow"><div class="t1 wrapname">${title}${e.split ? html` <span class="badge info">${t('مشترك')}</span>` : ''}</div>${sub && html`<div class="t2 wrapname">${sub}</div>`}</div>
     <div class="end"><span class="amt-type amt"><${Money} cents=${e.amount} currency=${e.currency} /></span>${e.attachmentCount > 0 && html`<span class="tiny faint row gap4"><${Icon} name="clip" size=${12} />${e.attachmentCount}</span>`}</div>
   </button>`;
 }
@@ -95,9 +189,12 @@ export function ExpenseScreen({ id }) {
   const e = S.expenses.get(id);
   if (!e) return html`<${Header} title=${t('مصروف')} /><${Empty} title=${t('غير موجود')} />`;
   const c = S.categories.get(e.categoryId);
-  const owner = isOwner();
+  const owner = isOwner() && !monthLocked(monthKey(new Date(e.occurredAt)));
   const atts = attachmentsOf(id);
   const voided = e.status === 'void';
+  const mo = sharedMonth(monthKey(new Date(e.occurredAt)));
+  const on = mo && mo.names.length && !e.split ? sharersOf(e, mo.names) : [];
+  const M = { card: t('بطاقة'), bank: t('تحويل') };
   const menu = async () => {
     const v = await actionSheet(t('مصروف رقم {ref}', { ref: e.ref }), [
       { value: 'correct', label: t('تصحيح'), icon: 'edit' },
@@ -115,49 +212,22 @@ export function ExpenseScreen({ id }) {
     <${Header} title=${t('مصروف رقم {ref}', { ref: e.ref })} actions=${owner && !voided && html`<button class="iconbtn" aria-label=${t('خيارات')} onClick=${menu}><${Icon} name="dots" /></button>`} />
     <div class="scroll"><div class="page">
       <div class="card hero-amt">
-        <div class="row" style="justify-content:center"><span class="tico exp"><${Icon} name=${catIcon(c?.icon)} size=${20} /></span><b>${catName(c)}</b></div>
+        <div class="row" style="justify-content:center"><span class="tico exp" style=${c ? `--tc:${catColor(c)}` : '--tc:var(--c-nocat)'}><${Icon} name=${c ? catIcon(c.icon) : 'receipt'} size=${20} /></span><b class="wrapname">${expTitle(e)}</b></div>
         <div class="big mt8" style=${voided ? 'text-decoration:line-through;color:var(--text-3)' : ''}><span class="num">${fmt(e.amount)}</span> <span style="font-size:1.2rem">${curShort(e.currency)}</span></div>
         ${voided && html`<span class="badge danger">${e.correctedBy ? t('مصحح') : t('ملغى')}</span>`}
       </div>
       ${voided && html`<div class="note danger mt12"><${Icon} name="ban" size=${18} /><span class="grow">${t('السبب')}: ${e.voidReason}${e.correctedBy ? html`<div><button class="btn sm outline mt8" onClick=${() => go('expense', { id: e.correctedBy })}>${t('فتح المصروف الصحيح')}</button></div>` : ''}</span></div>`}
       <div class="card mt12" style="padding:4px 16px">
         <div class="kv"><span class="k">${t('التاريخ')}</span><span class="v">${fmtDate(e.occurredAt, { time: true })}</span></div>
-        ${e.note && html`<div class="kv"><span class="k">${t('الملاحظة')}</span><span class="v">${e.note}</span></div>`}
+        <div class="kv"><span class="k">${t('التصنيف')}</span><span class="v">${catName(c)}</span></div>
+        ${e.payee && html`<div class="kv"><span class="k">${t('دُفع لمن')}</span><span class="v">${e.payee}</span></div>`}
+        ${(on.length > 0 || e.payer) && html`<div class="kv"><span class="k">${t('دفعها')}</span><span class="v">${e.payer ? mName(e.payer) : t('الصندوق')}</span></div>`}
+        ${M[e.method] && html`<div class="kv"><span class="k">${t('طريقة الدفع')}</span><span class="v">${M[e.method]}</span></div>`}
+        ${on.length > 0 && html`<div class="kv"><span class="k">${t('يُحسب على')}</span><span class="v">${on.length === mo.names.length ? t('الجميع ({n})', { n: on.length }) : on.map(mName).join('، ')}</span></div>`}
       </div>
       <${SplitDetail} e=${e} />
       <div class="sec-title"><h2>${t('المرفقات')}</h2></div>
       ${atts.length ? html`<${AttachmentGrid} list=${atts} onRemove=${owner ? async (a) => { const r = await promptDialog({ title: t('إلغاء ربط المرفق'), required: false, placeholder: t('السبب') }); if (r !== null) { await unlinkAttachment(a.id, r); toast(t('أُلغي ربط المرفق')); } } : null} />` : html`<div class="muted small" style="padding:0 4px">${t('لا توجد مرفقات')}</div>`}
       ${!voided && can('att.add', { createdBy: e.createdBy }) && html`<div class="mt12"><${AttachmentPicker} count=${atts.length} onAdd=${async (m) => { try { await addAttachments('expense', id, m); toast(t('أُضيف المرفق')); } catch (er) { toastError(er); } }} /></div>`}
     </div></div>`;
-}
-
-export function buildExpensesDoc(list, periodText) {
-  const b = business() || {};
-  const totals = {};
-  const byCat = {};
-  for (const e of list) {
-    totals[e.currency] = (totals[e.currency] || 0) + e.amount;
-    const k = `${e.categoryId}|${e.currency}`;
-    byCat[k] = (byCat[k] || 0) + e.amount;
-  }
-  return {
-    title: t('تقرير المصاريف'),
-    header: { shop: b.name, shopSub: b.phone, docLines: [`${t('تاريخ الإصدار')}: ${fmtDate(nowISO(), { time: true })}`], info: [[t('الفترة'), periodText], [t('عدد المصاريف'), String(list.length)]] },
-    sections: [
-      {
-        title: t('الإجمالي حسب التصنيف'),
-        summary: Object.keys(totals).map((c) => [`${t('الإجمالي')} (${curShort(c)})`, `${fmt(totals[c])} ${curShort(c)}`]),
-        columns: [{ key: 'cat', label: t('التصنيف'), width: '60%' }, { key: 'amt', label: t('المبلغ'), width: '40%', align: 'n' }],
-        rows: Object.entries(byCat).sort((a, b2) => b2[1] - a[1]).map(([k, v]) => { const [cid, cur] = k.split('|'); return { cells: { cat: catName(S.categories.get(cid)), amt: `${fmt(v)} ${curShort(cur)}` }, raw: { amt: v / 100 } }; }),
-      },
-      {
-        title: t('التفاصيل'),
-        columns: [
-          { key: 'date', label: t('التاريخ'), width: '18%' }, { key: 'ref', label: t('الرقم'), width: '9%', align: 'c' },
-          { key: 'cat', label: t('التصنيف'), width: '22%' }, { key: 'note', label: t('الملاحظة'), width: '31%' }, { key: 'amt', label: t('المبلغ'), width: '20%', align: 'n' },
-        ],
-        rows: [...list].reverse().map((e) => ({ cells: { date: fmtDate(e.occurredAt), ref: String(e.ref), cat: catName(S.categories.get(e.categoryId)), note: e.note || '', amt: `${fmt(e.amount)} ${curShort(e.currency)}` }, raw: { amt: e.amount / 100 } })),
-      },
-    ],
-  };
 }

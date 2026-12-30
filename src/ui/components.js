@@ -126,8 +126,13 @@ export function moneyText(cents, currency) {
 
 /** اسم تصنيف المصروف بلغة الواجهة (التصنيفات الجاهزة تُترجم، وما سمّاه المستخدم يبقى كما كتبه) */
 export function catName(c) {
-  if (!c) return t('مصاريف أخرى');
+  if (!c) return t('بدون تصنيف');
   return c.key && !c.renamed ? t(c.name) : c.name;
+}
+
+/** عنوان المصروف: ملاحظة المستخدم، وإلا اسم من دُفع له، وإلا تصنيفه */
+export function expTitle(e) {
+  return e.note || e.payee || (e.categoryId ? catName(S.categories.get(e.categoryId)) : t('مصروف'));
 }
 
 /** عرض الرصيد مع كلمة "عليه" أو "له" من جهة الشخص (لا نعتمد على اللون وحده) */

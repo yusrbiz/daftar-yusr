@@ -20,6 +20,7 @@ const LABELS = {
   'security.pin': 'تغيير رمز القفل', 'security.pin.remove': 'إلغاء القفل', 'security.lock.on': 'تفعيل قفل التطبيق', 'security.lock.off': 'إيقاف قفل التطبيق', 'security.lock.migrate': 'التحويل إلى قفل الجوال', 'security.edit': 'تعديل إعدادات الأمان',
   'user.create': 'إضافة موظف', 'user.edit': 'تعديل موظف', 'user.delete': 'حذف موظف', login: 'دخول',
   'backup.export': 'تصدير نسخة احتياطية', restore: 'استرجاع نسخة احتياطية',
+  'shared.names': 'تعديل أسماء الشهر', 'shared.edit': 'إعدادات تقسيم المصاريف', 'shared.pay': 'دفعة من شخص للمصاريف', 'shared.pay.edit': 'تعديل دفعة', 'shared.pay.void': 'حذف دفعة', 'shared.lock': 'إقفال شهر', 'shared.unlock': 'فتح شهر',
   'cash.start': 'بدء الصندوق', 'cash.in': 'إيداع في الصندوق', 'cash.out': 'سحب من الصندوق', 'cash.adjust': 'تسوية جرد', 'cash.void': 'إلغاء عملية صندوق',
   'exchange.create': 'تحويل عملة', 'exchange.delete': 'حذف قيد صرف', 'rates.edit': 'تعديل سعر الصرف', 'fx.opening': 'الرصيد الافتتاحي للعملات',
   'member.create': 'إضافة شخص للمصاريف', 'member.edit': 'تعديل شخص في المصاريف', 'member.archive': 'أرشفة شخص في المصاريف', 'member.settle': 'تسوية في المصاريف المشتركة', 'member.settle.void': 'إلغاء تسوية',

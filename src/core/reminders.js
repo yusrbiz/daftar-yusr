@@ -38,6 +38,8 @@ export function normalizeReminders(r) {
     weeklyDay: Number.isInteger(x.weeklyDay) && x.weeklyDay >= 0 && x.weeklyDay <= 6 ? x.weeklyDay : 0,
     daily: bool(x.daily, false),
     dailyTime: isTime(x.dailyTime) ? x.dailyTime : '21:00',
+    month: bool(x.month, true), // آخر يوم من الشهر: كشف المصاريف جاهز لإرساله للأشخاص
+    monthTime: isTime(x.monthTime) ? x.monthTime : '20:00',
     hideDetails: bool(x.hideDetails, false),
   };
 }
@@ -60,7 +62,7 @@ function lateFires(mode, day, isNew) {
  * @param recs   الحركات المتكررة بطريقة «تذكير»: [{ id, nextDue, ... }]
  * @returns      أحداث مرتبة بالوقت: { kind, dir, day, at, items, days }
  */
-export function planReminders({ r, dues = [], idle = [], recs = [], now = new Date(), hasEntryToday = false, backupBase = null, limit = 150, horizon = HORIZON }) {
+export function planReminders({ r, dues = [], idle = [], recs = [], now = new Date(), hasEntryToday = false, backupBase = null, shared = false, limit = 150, horizon = HORIZON }) {
   if (!r.enabled) return [];
   const min = now.getTime() + 60000;
   const today = dayKey(now);
@@ -77,6 +79,7 @@ export function planReminders({ r, dues = [], idle = [], recs = [], now = new Da
     const day = addDays(today, n);
     // الملخص له يوم يختاره المستخدم بنفسه
     if (r.weekly && parseDay(day).getDay() === r.weeklyDay) push({ kind: 'weekly', day, at: at(day, r.times[0]), items: [] });
+    if (r.month && shared && addDays(day, 1).slice(8) === '01') push({ kind: 'month', day, at: at(day, r.monthTime), items: [{ id: day.slice(0, 7) }] });
     if (!open(day)) continue;
     // أيام الراحة لا تُضيّع إشعارًا: التأخر يصل في أول يوم عمل بعدها، ومواعيد السداد تصل قبلها
     const back = [day];

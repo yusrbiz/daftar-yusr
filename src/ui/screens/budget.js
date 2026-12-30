@@ -8,7 +8,7 @@ import { go, back, toast, toastError, confirmDialog } from '../nav.js';
 import { budgetStatus, budgetAlert, NEAR_PCT } from '../../core/budget.js';
 import { fmt, parseAmount, centsToInput, amountText, primaryCurrency, activeCurrencies } from '../../core/money.js';
 import { monthRange } from '../../core/util.js';
-import { catIcon } from './forms.js';
+import { catIcon, catColor } from '../cats.js';
 import { NotAllowed } from './common.js';
 
 
@@ -97,7 +97,7 @@ export function BudgetScreen() {
       </div>
       <div class="sec-title"><h2>${t('لكل تصنيف')}</h2><span class="small muted">${curName(cur)}</span></div>
       <div class="card" style="padding:6px 14px">
-        ${cats.map((c) => html`<div class="row gap8 brow"><span class="tico exp" style="width:34px;height:34px;border-radius:11px"><${Icon} name=${catIcon(c.icon)} size=${17} /></span><span class="grow wrapname">${catName(c)}</span>${amountIn(vals[c.id], (v) => setVals({ ...vals, [c.id]: v }))}</div>`)}
+        ${cats.map((c) => html`<div class="row gap8 brow"><span class="tico exp" style=${`width:34px;height:34px;border-radius:11px;--tc:${catColor(c)}`}><${Icon} name=${catIcon(c.icon)} size=${17} /></span><span class="grow wrapname">${catName(c)}</span>${amountIn(vals[c.id], (v) => setVals({ ...vals, [c.id]: v }))}</div>`)}
       </div>
       ${sum > 0 && html`<div class="hint mt8">${t('مجموع التصنيفات')}: <b class="num">${fmt(sum)}</b> ${curShort(cur)}</div>`}
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}

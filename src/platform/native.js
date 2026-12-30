@@ -279,6 +279,12 @@ export async function completeStoreUpdate() {
   if (isNative) await AppUpdate.completeFlexibleUpdate();
 }
 
+/** صفحة كتابة التقييم في المتجر */
+export async function openRatePage() {
+  if (platform === 'ios') { window.open('https://apps.apple.com/app/id6849979807?action=write-review', '_blank'); return; }
+  await openStorePage();
+}
+
 export async function openStorePage() {
   if (platform === 'ios') { await openIosStore(); return; }
   if (isNative) { try { await AppUpdate.openAppStore(); return; } catch (_) { /* fallthrough */ } }

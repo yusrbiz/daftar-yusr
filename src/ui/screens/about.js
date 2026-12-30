@@ -6,7 +6,7 @@ import { business, kv, setKV } from '../../data/store.js';
 import { Header, Field, MenuItem, Seg } from '../components.js';
 import { go, toast, toastError, openSheet, SheetHead, navState } from '../nav.js';
 import { APP, setApp, useApp } from '../appstate.js';
-import { checkStoreUpdate, startStoreUpdate, completeStoreUpdate, openStorePage, shareFiles, openWhatsAppText, isNative, platform, iosStoreInfo } from '../../platform/native.js';
+import { checkStoreUpdate, startStoreUpdate, completeStoreUpdate, openStorePage, openRatePage, shareFiles, openWhatsAppText, isNative, platform, iosStoreInfo } from '../../platform/native.js';
 
 const STORE = platform === 'ios' ? 'App Store' : 'Google Play';
 import { CHANGELOG } from '../changelog.js';
@@ -101,10 +101,17 @@ export function AboutScreen() {
         <${MenuItem} icon="msg" title=${t('تواصل معنا')} onClick=${() => go('contact')} />
         <${MenuItem} icon="shield" title=${t('سياسة الخصوصية')} onClick=${() => go('privacy')} />
         <${MenuItem} icon="share" title=${t('مشاركة التطبيق')} sub=${t('أرسل رابط التطبيق لأصدقائك من التجار')} onClick=${shareApp} />
-        <${MenuItem} icon="sparkles" title=${t('قيّم التطبيق على {store}', { store: STORE })} onClick=${openStorePage} />
+        <${RateItem} />
       </div>
       <div class="center tiny muted mt16">${t('تطوير')} ${CONTACT.developer}</div>
     </div></div>`;
+}
+
+/** زر التقييم: يفتح صفحة التطبيق في متجر الجوال نفسه */
+export function RateItem() {
+  return html`<button class="menu-item rate" onClick=${() => openRatePage().catch(toastError)}>
+    <span class="mi"><${Icon} name="star" size=${19} /></span>
+    <span class="grow"><div class="mt">${t('قيّم التطبيق على {store}', { store: STORE })}</div><div class="ms">${t('رأيك يساعد غيرك على الوصول إليه')}</div></span><span class="stars" aria-hidden="true">★★★★★</span></button>`;
 }
 
 export async function shareApp() {

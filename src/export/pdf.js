@@ -88,6 +88,31 @@ table.p-t.st tr.alt td{background:#F1F5F9}
 .brand .bsub{font-size:12.5px;color:#4B5563;font-weight:600;line-height:1.5;margin-top:2px}
 .s-head .brand img{width:78px;height:78px}
 .p-head{border-bottom-width:3px}
+/* كشف مصاريف الشهر: هادئ وواضح، لون واحد ومسافات مريحة */
+.pdfpage.month .p-shop{font-size:18px}
+.pdfpage.month .p-doc .t{font-size:21px;color:#0B5D4E}
+.pdfpage.month .p-head{border-bottom:0;padding-bottom:6px;margin-bottom:0;align-items:center}
+.pdfpage.month .accent{margin:4px 0 16px;background:#0B5D4E;height:3px}
+.pdfpage.month .p-sum{gap:10px;margin-bottom:4px}
+.pdfpage.month .p-sum>div{background:#F1F7F5;border:0;border-radius:12px;padding:10px 14px}
+.pdfpage.month .p-sum .l{color:#4B5B57;font-size:11.5px}
+.pdfpage.month .p-sum .v{font-size:19px;line-height:1.45}
+.pdfpage.month .p-sec{font-size:15.5px;margin:4px 0 8px}
+.pdfpage.month table.p-t th{background:#E3F0EC!important;color:#0B5D4E;font-size:12px;padding:7px 10px}
+.pdfpage.month table.p-t td{padding:7px 10px;font-size:12.5px;border-bottom:1px solid #E6ECEA}
+.pdfpage.month table.p-t tr.alt td{background:#FAFCFB}
+.pdfpage.month table.p-t tr.big td{font-size:14.5px;font-weight:700;padding:9px 10px;vertical-align:middle}
+.pdfpage.month .p-end{border-top:1.5px solid #0B5D4E;color:#0B5D4E;font-size:14px;margin-top:0;padding:7px 10px 0}
+.pdfpage.month .p-html{border:0;padding:0;margin:0}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;font-weight:800;font-size:13px;white-space:nowrap}
+.pill.neg{background:#FDEAE7;color:#B3261E}.pill.pos{background:#DDF3E6;color:#0E7A4F}.pill.zero{background:#EDF0F2;color:#4B5563}
+.mbars{display:grid;grid-template-columns:1fr 1fr;gap:9px 28px}
+.mbars>div{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.mbars .n{width:92px;font-weight:700;overflow-wrap:anywhere;line-height:1.3}
+.mbars .b{flex:1;height:9px;border-radius:9px;background:#EDF1F0;overflow:hidden}
+.mbars .b i{display:block;height:100%;border-radius:9px}
+.mbars .v{font-weight:800;min-width:52px;text-align:end}
+.mbars .p{color:#6B7280;width:32px;text-align:end;font-size:11.5px}
 .accent{height:4px;border-radius:4px;background:linear-gradient(90deg,#16A34A,#F59E0B);margin:-10px 0 14px}
 `;
 
@@ -161,11 +186,12 @@ export async function ensureFontCSS(node) {
 /** تقسيم المستند على صفحات A4 مع تكرار عناوين الجدول */
 function paginate(doc, host) {
   const meas = document.createElement('div');
-  meas.className = `pdfpage ${doc.dir === 'ltr' ? 'ltr' : ''}`;
+  meas.className = `pdfpage ${doc.dir === 'ltr' ? 'ltr' : ''} ${doc.style === 'month' ? 'month' : ''}`;
   meas.style.height = 'auto';
   host.appendChild(meas);
   const measure = (htmlStr) => {
     const d = document.createElement('div');
+    d.style.display = 'flow-root'; // لتدخل الهوامش في القياس فلا يلامس آخر سطر التذييل
     d.innerHTML = htmlStr;
     meas.appendChild(d);
     const h = d.getBoundingClientRect().height;
@@ -198,9 +224,14 @@ function paginate(doc, host) {
       cur.blocks.push(thead);
       left -= theadH;
     }
-    for (const r of rows) {
+    const end = sectionEndHTML(sec);
+    const endH = end ? measure(end) + 6 : 0;
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
       const rh = measure(r);
-      if (rh > left) {
+      // آخر سطر ينتقل مع الإجمالي حتى لا يبقى الإجمالي وحده في صفحة
+      const need = i === rows.length - 1 && !sec.box ? rh + endH : rh;
+      if (need > left) {
         newPage(false);
         cur.blocks.push(thead);
         left -= theadH;
@@ -208,12 +239,10 @@ function paginate(doc, host) {
       cur.blocks.push(r);
       left -= rh;
     }
-    const end = sectionEndHTML(sec);
     if (end) {
-      const eh = measure(end) + 6;
-      if (eh > left) newPage(false);
+      if (endH > left) newPage(false);
       cur.blocks.push(end);
-      left -= eh;
+      left -= endH;
     }
     if (sec.gapAfter !== false) { cur.blocks.push('<div style="height:14px"></div>'); left -= 14; }
   }
@@ -241,7 +270,7 @@ export async function renderDocument(doc, { onProgress, images = false } = {}) {
     const out = [];
     for (let i = 0; i < total; i++) {
       const page = document.createElement('div');
-      page.className = `pdfpage ${doc.dir === 'ltr' ? 'ltr' : ''}`;
+      page.className = `pdfpage ${doc.dir === 'ltr' ? 'ltr' : ''} ${doc.style === 'month' ? 'month' : ''}`;
       page.innerHTML = pages[i].blocks.join('') + `<div class="p-foot"><span>${esc(doc.footerText || '')}</span><span>${esc((doc.pageLabel || 'صفحة {i} من {n}').replace('{i}', i + 1).replace('{n}', total))}</span></div>`;
       host.appendChild(page);
       const css = await ensureFontCSS(page);

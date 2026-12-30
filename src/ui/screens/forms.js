@@ -5,7 +5,7 @@ import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
   S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner, creditState,
-  addExpense, correctExpense, categoriesList, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
+  addExpense, correctExpense, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
 } from '../../data/store.js';
 import { parseAmount, centsToInput, amountText, digitsInt, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
 import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey, phoneHint } from '../../core/util.js';
@@ -16,6 +16,12 @@ import {
 import { openSheet, toast, toastError, confirmDialog, promptDialog, SheetHead, go } from '../nav.js';
 import { AttachmentPicker, AttachmentGrid } from '../attachments.js';
 import { remove as removeFile } from '../../platform/files.js';
+import { catIcon, catOptions, frequentExpenses, recentPayees, openNewCategory } from '../cats.js';
+import { DropField } from '../drop.js';
+import { MonthTabs, PayForm } from './month.js';
+import { monthNames } from '../../data/store.js';
+import { monthKey } from '../../core/shared.js';
+import { mName } from './split.js';
 
 const USER_TYPES = ['debt_me', 'debt_on', 'received', 'paid'];
 
@@ -675,21 +681,24 @@ export function openDiscountForm(contactId) {
 }
 
 // ======================= مصروف =======================
-function ExpenseForm({ close, correct, pre }) {
+const METHOD_TXT = { cash: 'نقدًا', card: 'بطاقة', bank: 'تحويل' };
+
+function ExpenseForm({ close, correct, pre, tabs }) {
   const orig = correct || null;
   const formId = useMemo(() => uid(), []);
-  const cats = categoriesList();
-  const lastCat = kv('lastExpenseCat');
-  const defCat = cats.find((c) => c.id === lastCat) || cats.find((c) => c.key === 'other') || cats[0];
   const [amount, setAmount] = useState(orig ? centsToInput(orig.amount) : pre?.amount ? centsToInput(pre.amount) : '');
   const [currency, setCurrency] = useState(orig?.currency || pre?.currency || primaryCurrency());
-  const [cat, setCat] = useState(orig?.categoryId || pre?.categoryId || defCat?.id);
+  const [cat, setCat] = useState(orig?.categoryId || pre?.categoryId || ''); // اختياري: لا يُحدَّد إلا إذا اختاره المستخدم
   const [note, setNote] = useState(orig?.note || pre?.note || '');
   const [when, setWhen] = useState(orig ? isoToLocalInput(orig.occurredAt) : pre?.when ? isoToLocalInput(pre.when) : null);
   const [atts, setAtts] = useState([]);
   const [split, setSplit] = useState(() => (orig && splitFromExpense(orig)) || emptySplit());
+  const [payer, setPayer] = useState(orig?.payer || 'box');
+  const [skip, setSkip] = useState(orig?.skip || []);
+  const [method, setMethod] = useState(orig ? orig.method || (orig.cash === false && !orig.payer && !orig.split ? 'card' : 'cash') : 'cash');
+  const [payee, setPayee] = useState(orig?.payee || '');
+  const [more, setMore] = useState(!!(orig && (orig.payee || orig.method || orig.skip || orig.split)) || !!kv('expMore'));
   const boxOn = !!cashbox();
-  const [cashOn, setCashOn] = useState(orig ? orig.cash !== false : true);
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState('');
   const saved = useRef(false);
@@ -697,14 +706,26 @@ function ExpenseForm({ close, correct, pre }) {
   attsRef.current = atts;
   useEffect(() => () => { if (!saved.current) cleanupFiles(attsRef.current); }, []);
   const parsed = parseAmount(amount);
-  let cents = parsed.ok ? parsed.cents : 0;
+  const cents = parsed.ok ? parsed.cents : 0;
+  // أسماء الشهر الذي يقع فيه تاريخ المصروف
+  const oldSplit = !!orig?.split;
+  const names = oldSplit ? [] : monthNames(monthKey(when ? new Date(when) : new Date()));
+  const people = payer !== 'box' && !names.includes(payer) && orig?.payer === payer ? [...names, payer] : names;
+  const who = people.includes(payer) ? payer : 'box';
+  const freq = useMemo(() => (orig || pre?.amount ? [] : frequentExpenses()), []);
+  const fillFrom = (e) => { setAmount(centsToInput(e.amount)); setCurrency(e.currency); setCat(e.categoryId); setNote(e.note || ''); if (e.payee) setPayee(e.payee); };
+  const toggleMore = () => { const v = !more; setMore(v); import('../../data/store.js').then((m) => m.setKV('expMore', v)); };
 
   const save = async () => {
     if (saving) return;
     if (!parsed.ok) { setErr(t(parsed.error)); return; }
+    if (when && isNaN(new Date(when))) { setErr(t('التاريخ غير صحيح')); return; }
     setSaving(true);
     try {
-      const input = { id: formId, amount: cents, currency, categoryId: cat, note, occurredAt: when ? localInputToISO(when) : undefined, attachments: atts, split: splitInput(split), cash: boxOn ? cashOn : undefined };
+      const input = {
+        id: formId, amount: cents, currency, categoryId: cat, note, occurredAt: when ? localInputToISO(when) : undefined, attachments: atts, split: splitInput(split),
+        cash: oldSplit ? undefined : who === 'box' ? method === 'cash' : false, payer: who, skip: skip.filter((m) => names.includes(m)), method, payee,
+      };
       let e;
       if (orig) {
         const reason = await promptDialog({ title: t('سبب التصحيح'), placeholder: t('مثال: خطأ في المبلغ') });
@@ -712,42 +733,71 @@ function ExpenseForm({ close, correct, pre }) {
         e = await correctExpense(orig.id, input, reason);
       } else e = await addExpense(input);
       saved.current = true;
-      import('../../data/store.js').then((m) => m.setKV('lastExpenseCat', cat));
       import('./budget.js').then((m) => m.toastExpenseSaved(e, t('تم حفظ المصروف')));
       close(e);
-    } catch (ex) { setSaving(false); setErr(t(ex.message)); }
+    } catch (ex) { setSaving(false); setErr(t(ex.message, ex.params)); }
   };
+  const sugg = more ? recentPayees(payee) : [];
+  const brief = [when ? fmtDate(localInputToISO(when)) : '', who === 'box' && method !== 'cash' ? t(METHOD_TXT[method]) : '', payee, atts.length ? `${t('المرفقات')} ${atts.length}` : ''].filter(Boolean).join(' · ');
 
   return html`
     <${SheetHead} title=${orig ? t('تصحيح مصروف') : t('إضافة مصروف')} close=${() => close()} />
     <div class="sh-body">
+      ${tabs}
       <div class="amount-box">
         <${CurrencySeg} small value=${currency} extra=${orig ? [orig.currency] : []} onChange=${setCurrency} />
         <${AmountInput} value=${amount} onInput=${setAmount} autoFocus onEnter=${save} />
       </div>
-      <div class="flabel mt16 mb8">${t('التصنيف')}</div>
-      <div class="row wrap gap6">
-        ${cats.map((c) => html`<button class=${`chip ${cat === c.id ? 'on' : ''}`} onClick=${() => setCat(c.id)}><${Icon} name=${catIcon(c.icon)} size=${16} />${catName(c)}</button>`)}
+      ${freq.length > 0 && !amount && html`<div class="flabel mt12 mb8">${t('مصاريف تكررها كثيرًا')}</div>
+        <div class="row wrap gap6">${freq.map((e) => html`<button class="chip soft" onClick=${() => fillFrom(e)}>${e.note || catName(S.categories.get(e.categoryId))} <b class="num">${fmt(e.amount)}</b></button>`)}</div>`}
+      <div class="field mt12"><input class="input big" placeholder=${t('ما المصروف؟ مثال: فاتورة كهرباء')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
+      <div class=${`dropgrid mt12 ${names.length ? '' : 'one'}`}>
+        ${names.length > 0 && html`<${DropField} label=${t('من دفع؟')} value=${who} onChange=${setPayer} options=${[{ v: 'box', l: t('الصندوق'), icon: 'wallet' }, ...people.map((m) => ({ v: m, l: mName(m), icon: 'user' }))]} />`}
+        <${CatField} value=${cat} onChange=${setCat} />
       </div>
-      <div class="field mt16"><input class="input" placeholder=${t('ملاحظة (اختياري)')} value=${note} onInput=${(e) => setNote(e.target.value)} /></div>
-      ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">
-        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${t('دُفع من الصندوق')}</b>
-          <div class="tiny muted">${cashOn ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')}</div></span></span>
-        <${Toggle} on=${cashOn} onChange=${setCashOn} />
-      </div>`}
-      <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
-      <div class="mt12"><${AttachmentPicker} count=${atts.length} onAdd=${(m) => setAtts([...atts, ...m])} /></div>
-      <${SplitEditor} amount=${cents} currency=${currency} value=${split} onChange=${setSplit} />
-      ${atts.length > 0 && html`<div class="mt12"><${AttachmentGrid} list=${atts} onRemove=${(a) => { removeFile(a.path); setAtts(atts.filter((x) => x.id !== a.id)); }} /></div>`}
+      ${who !== 'box' && html`<div class="hint mt8">${t('يُسجَّل في حساب {name} ويُخصم من نصيبه.', { name: mName(who) })}</div>`}
+      <button class="morebtn mt12" aria-expanded=${more ? 'true' : 'false'} onClick=${toggleMore}><span class="grow"><b class="small">${t('تفاصيل أكثر')}</b>${!more && html`<div class="tiny muted wrapname">${brief || t('التاريخ، طريقة الدفع، دُفع لمن، صورة الفاتورة')}</div>`}</span><${Icon} name="chevD" size=${18} class=${more ? 'flipy' : ''} /></button>
+      ${more && html`
+        <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
+        ${who === 'box' && !oldSplit && html`<${Field} label=${t('طريقة الدفع')} hint=${boxOn ? (method === 'cash' ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')) : ''}>
+          <${Seg} small value=${method} onChange=${setMethod} options=${Object.entries(METHOD_TXT).map(([v, l]) => ({ v, l: t(l) }))} /></${Field}>`}
+        <${Field} label=${t('دُفع لمن؟ (اختياري)')}><input class="input" value=${payee} placeholder=${t('مثال: شركة الكهرباء')} onInput=${(e) => setPayee(e.target.value)} /></${Field}>
+        ${sugg.length > 0 && html`<div class="row wrap gap6 mt8">${sugg.map((x) => html`<button class="chip soft" onClick=${() => setPayee(x)}>${x}</button>`)}</div>`}
+        ${names.length > 1 && html`<div class="flabel mt16 mb8">${t('يُحسب على')}</div>
+          <div class="row wrap gap6">${names.map((m) => { const on = !skip.includes(m); return html`<button class=${`chip ${on ? 'on' : ''}`} aria-pressed=${on ? 'true' : 'false'} onClick=${() => { const next = on ? [...skip, m] : skip.filter((x) => x !== m); if (names.some((x) => !next.includes(x))) setSkip(next); }}>${on && html`<${Icon} name="check" size=${14} />`}${mName(m)}</button>`; })}</div>
+          <div class="hint mt8">${t('أزل من لا علاقة له بهذا المصروف، فيُقسم على الباقين.')}</div>`}
+        <div class="flabel mt16 mb8">${t('المرفقات')}</div>
+        <${AttachmentPicker} count=${atts.length} onAdd=${(m) => setAtts([...atts, ...m])} />
+        ${oldSplit && html`<${SplitEditor} amount=${cents} currency=${currency} value=${split} onChange=${setSplit} />`}
+        ${atts.length > 0 && html`<div class="mt12"><${AttachmentGrid} list=${atts} onRemove=${(a) => { removeFile(a.path); setAtts(atts.filter((x) => x.id !== a.id)); }} /></div>`}`}
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
     </div>
     <div class="sh-foot"><button class="btn primary block" disabled=${saving || !parsed.ok} onClick=${save}><${Icon} name="check" size=${20} />${saving ? t('جارٍ الحفظ…') : t('حفظ المصروف')}</button></div>`;
 }
 
-export function catIcon(i) {
-  return { home: 'home', zap: 'zap', truck: 'truck', users: 'people', wrench: 'wrench', more: 'more', tag: 'tag' }[i] || 'tag';
+/** نافذة الإدخال: مصروف أو دفعة من شخص (التبويبان يظهران فقط إذا كان في الشهر تقسيم) */
+function EntrySheet({ close, kind = 'expense', month, pre, pay }) {
+  const [k, setK] = useState(kind);
+  const tabs = monthNames(month).length > 0 ? html`<${MonthTabs} value=${k} onChange=${setK} />` : null;
+  return k === 'pay' ? html`<${PayForm} close=${close} month=${month} tabs=${pay?.id ? null : tabs} ...${pay || {}} />` : html`<${ExpenseForm} close=${close} pre=${pre} tabs=${tabs} />`;
+}
+/** month: الشهر المعروض. إن لم يكن الشهر الحالي فالتاريخ الافتراضي آخر يوم فيه */
+export function openEntry({ kind = 'expense', month = monthKey(), pay } = {}) {
+  const [y, m] = month.split('-').map(Number);
+  const pre = month === monthKey() ? undefined : { when: new Date(y, m, 0, 12, 0).toISOString() };
+  return openSheet(EntrySheet, { kind, month, pre, pay }, { full: true });
 }
 
+export { catIcon };
+
+/** حقل التصنيف: قائمة منسدلة فيها «بدون تصنيف» والتصنيفات وإضافة تصنيف جديد */
+export function CatField({ value, onChange }) {
+  const pick = async (v) => { if (v !== '+') { onChange(v); return; } const c = await openNewCategory(); if (c) onChange(c.id); };
+  return html`<${DropField} label=${t('التصنيف (اختياري)')} value=${value || ''} onChange=${pick} options=${[...catOptions(value), isOwner() && { v: '+', l: t('تصنيف جديد'), icon: 'plus', act: true }]} />`;
+}
+
+
 export function openExpenseForm({ correct, pre } = {}) {
+  if (!correct && !pre) return openEntry();
   return openSheet(ExpenseForm, { correct, pre }, { full: true });
 }

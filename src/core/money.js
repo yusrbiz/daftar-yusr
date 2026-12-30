@@ -1,4 +1,5 @@
 // حسابات مالية دقيقة: كل المبالغ أعداد صحيحة بوحدة "السنت" (منزلتان عشريتان)
+import { setMonthRegion } from './util.js';
 // لا نستخدم الأرقام العشرية العائمة في أي عملية جمع أو تحويل.
 
 /**
@@ -36,6 +37,7 @@ let ACTIVE = ['SAR', 'USD'];
 export function setActiveCurrencies(list) {
   const clean = (list || []).filter((c) => CUR[c]);
   ACTIVE = clean.length ? [...new Set(clean)] : ['SAR'];
+  setMonthRegion(ACTIVE[0]);
 }
 export function activeCurrencies() { return ACTIVE; }
 export function primaryCurrency() { return ACTIVE[0]; }

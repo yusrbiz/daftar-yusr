@@ -103,9 +103,18 @@ import i_landmark from 'lucide/dist/esm/icons/landmark.mjs';
 import i_grid from 'lucide/dist/esm/icons/layout-grid.mjs';
 import i_fileImg from 'lucide/dist/esm/icons/file-image.mjs';
 import i_bookOpen from 'lucide/dist/esm/icons/book-open.mjs';
+import i_star from 'lucide/dist/esm/icons/star.mjs';
+import i_cart from 'lucide/dist/esm/icons/shopping-cart.mjs';
+import i_wifi from 'lucide/dist/esm/icons/wifi.mjs';
+import i_coffee from 'lucide/dist/esm/icons/coffee.mjs';
+import i_drop from 'lucide/dist/esm/icons/droplet.mjs';
+import i_flame from 'lucide/dist/esm/icons/flame.mjs';
+import i_fuel from 'lucide/dist/esm/icons/fuel.mjs';
+import i_package from 'lucide/dist/esm/icons/package.mjs';
 import { h } from 'preact';
 
 const NODES = {
+  star: i_star, cart: i_cart, wifi: i_wifi, coffee: i_coffee, drop: i_drop, flame: i_flame, fuel: i_fuel, package: i_package,
   home: i_home,
   minus: i_minus,
   mapPin: i_mapPin,

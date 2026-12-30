@@ -73,6 +73,15 @@ const CAT_SYN = {
   transport: 'نقل مواصلات توصيل بنزين وقود ديزل مازوت تكسي تاكسي شحن transport fuel gas taxi delivery',
   salaries: 'راتب رواتب معاش اجور اجره_عامل salary salaries wages',
   maintenance: 'صيانه تصليح اصلاح maintenance repair',
+  groceries: 'مقاضي بقاله تموينات سوبرماركت خضار groceries supermarket',
+  internet: 'انترنت نت واي_فاي جوال اتصالات internet wifi',
+  water: 'ماء مويه مياه water',
+  gas: 'غاز gas',
+  fuel: 'بنزين وقود ديزل fuel petrol',
+  hospitality: 'ضيافه قهوه شاي مطعم غداء عشاء hospitality coffee restaurant',
+  packaging: 'تغليف اكياس كراتين packaging bags',
+  government: 'رسوم حكوميه بلديه رخصه زكاه government license',
+  ads: 'اعلان اعلانات تسويق دعايه ads marketing',
 };
 const stripAl = (w) => (w.startsWith('ال') && w.length > 3 ? w.slice(2) : w);
 
@@ -318,7 +327,8 @@ export function parseSentence(text, ctx = {}) {
 
   // التصنيف (للمصروف)
   let catHit = null;
-  const catToks = categories.map((c) => ({ c, words: [...norm(c.name).split(' ').map(stripAl), ...(CAT_SYN[c.key] || '').split(' ').filter(Boolean).map((w) => w.split('_')[0])].filter((w) => w.length > 2) }));
+  const SPECIFIC = ['water', 'gas', 'fuel'];
+  const catToks = [...categories].sort((a, b) => (SPECIFIC.includes(b.key) ? 1 : 0) - (SPECIFIC.includes(a.key) ? 1 : 0)).map((c) => ({ c, words: [...norm(c.name).split(' ').map(stripAl), ...(CAT_SYN[c.key] || '').split(' ').filter(Boolean).map((w) => w.split('_')[0])].filter((w) => w.length > 2) }));
   toks.forEach((tk) => {
     if (catHit || tk.mark) return;
     const ws = variants(tk.k).map((x) => stripAl(x.v));

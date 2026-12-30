@@ -13,8 +13,9 @@ import { useApp, setApp } from '../appstate.js';
 import { deviceAuthInfo, deviceAuth, notifPermission, openNotificationSettings, isNative, platform, widgetSupported, canPinWidget, pinWidget } from '../../platform/native.js';
 import { widgetShowsAmounts } from '../widget.js';
 import { fmtRelative, daysBetween, dayKey } from '../../core/util.js';
-import { catName } from './expenses.js';
-import { catIcon } from './forms.js';
+import { catName, hasOldSplit } from './expenses.js';
+import { RateItem } from './about.js';
+import { catIcon, catColor, missingCats, addReadyCat } from '../cats.js';
 import { NotAllowed, daysText } from './common.js';
 import { applyAppearance } from '../theme.js';
 import { RatesCard } from './exchange.js';
@@ -35,7 +36,7 @@ export function MoreScreen() {
         <${MenuItem} icon="chart" title=${t('التقارير')} sub=${t('الذمم، المتأخرات، حركة الفترة، المصاريف')} onClick=${() => go('reports')} />
         <${MenuItem} icon="exchange" title=${t('تحويل عملة (صرف)')} sub=${t('حاسبة ذكية، وأرباح الصرف')} onClick=${() => go('exchange')} />
         <${MenuItem} icon="calClock" title=${t('الحركات المتكررة')} sub=${t('إيجار، راتب، قسط شهري — تلقائيًا أو بتذكير')} onClick=${() => go('recurring')} />
-        <${MenuItem} icon="people" title=${t('المصاريف المشتركة')} sub=${t('تقسيم المصاريف مع الشركاء أو الأصدقاء')} onClick=${() => go('members')} />
+        ${hasOldSplit() && html`<${MenuItem} icon="people" title=${t('التقسيم السابق')} sub=${t('مصاريف قُسّمت كل واحدة وحدها')} onClick=${() => go('members')} />`}
         <${MenuItem} icon="upload" title=${t('استيراد من Excel')} sub=${t('أضف العملاء وأرصدتهم من ملف')} onClick=${() => go('import')} />
         <${MenuItem} icon="drive" title=${t('النسخ الاحتياطي والاسترجاع')} sub=${`${t('آخر نسخة خارج الجوال')}: ${off}`} onClick=${() => go('backup')} />
       </div>`}
@@ -47,6 +48,7 @@ export function MoreScreen() {
       </div>
       <div class="list mt12">
         <${MenuItem} icon="refresh" title=${t('التحديثات وعن التطبيق')} sub=${app.update?.available ? t('يتوفر إصدار جديد') : `${t('الإصدار')} ${app.info.version}`} onClick=${() => go('about')} />
+        <${RateItem} />
         <${MenuItem} icon="msg" title=${t('تواصل معنا')} onClick=${() => go('contact')} />
         <${MenuItem} icon="shield" title=${t('سياسة الخصوصية')} onClick=${() => go('privacy')} />
       </div>
@@ -340,6 +342,7 @@ export function RemindersScreen() {
       <div class="card mt12">
         <div class="bold">${t('تذكيرات أخرى')}</div>
         ${row(t('الحركات المتكررة'), t('التي اخترت لها «تذكير فقط»'), 'recurring')}
+        ${row(t('كشف المصاريف آخر الشهر'), t('آخر يوم من كل شهر، لترسله للأشخاص بلمسة'), 'month', html`<${TimeInput} value=${r.monthTime} label=${t('كشف المصاريف آخر الشهر')} onInput=${(v) => set({ monthTime: v })} />`)}
         ${row(t('ملخص أسبوعي'), t('مجموع ما عليهم وما لهم والمتأخر'), 'weekly', pick(r.weeklyDay, (v) => set({ weeklyDay: Number(v) }), WEEK.map((d) => [d, weekdayName(d)]), t('يوم الملخص')))}
         ${row(t('تسجيل حركات اليوم'), t('مساءً، فقط إذا لم تسجّل أي حركة في اليوم'), 'daily', html`<${TimeInput} value=${r.dailyTime} label=${t('تسجيل حركات اليوم')} onInput=${(v) => set({ dailyTime: v })} />`)}
         ${row(t('النسخ الاحتياطي'), t('بعد 14 يومًا دون نسخة خارج الجوال'), 'backup')}
@@ -377,6 +380,7 @@ function DEFAULTS_TPL() {
 export function CategoriesScreen() {
   useStore();
   const list = categoriesList(true);
+  const ready = missingCats();
   const add = async () => { const n = await promptDialog({ title: t('تصنيف جديد'), placeholder: t('مثال: الإنترنت') }); if (n) saveCategory({ name: n }).catch(toastError); };
   return html`<${Header} title=${t('تصنيفات المصاريف')} actions=${html`<button class="iconbtn soft" onClick=${add}><${Icon} name="plus" /></button>`} />
     <div class="scroll"><div class="page">
@@ -384,6 +388,8 @@ export function CategoriesScreen() {
         const v = await actionSheet(catName(c), [{ value: 'rename', label: t('إعادة تسمية'), icon: 'edit' }, { value: 'arch', label: c.archived ? t('إظهار') : t('إخفاء'), icon: 'archive' }]);
         if (v === 'rename') { const n = await promptDialog({ title: t('اسم التصنيف'), value: catName(c) }); if (n) saveCategory({ id: c.id, name: n }).catch(toastError); }
         if (v === 'arch') archiveCategory(c.id, !c.archived).catch(toastError);
-      }}><span class="tico exp"><${Icon} name=${catIcon(c.icon)} size=${18} /></span><div class="grow t1">${catName(c)}</div>${c.archived && html`<span class="badge gray">${t('مخفي')}</span>`}</button>`)}</div>
+      }}><span class="tico exp" style=${`--tc:${catColor(c)}`}><${Icon} name=${catIcon(c.icon)} size=${18} /></span><div class="grow t1">${catName(c)}</div>${c.archived && html`<span class="badge gray">${t('مخفي')}</span>`}</button>`)}</div>
+      ${ready.length > 0 && html`<div class="flabel mt16 mb8">${t('تصنيفات جاهزة: اضغط لإضافتها')}</div>
+        <div class="row wrap gap6">${ready.map((r) => html`<button class="chip dashed" onClick=${() => addReadyCat(r).catch(toastError)}><${Icon} name=${catIcon(r.icon)} size=${16} />${t(r.name)}</button>`)}</div>`}
     </div></div>`;
 }

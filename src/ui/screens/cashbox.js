@@ -3,11 +3,11 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, cashbox, cashLedger, startCashbox, addCashMove, countCash, voidCashMove, can, isOwner } from '../../data/store.js';
-import { useStore, Header, Empty, AmountInput, CurrencySeg, Field, curShort, curName, useProgressive, DateInput } from '../components.js';
+import { useStore, Header, Empty, AmountInput, CurrencySeg, Field, curShort, curName, useProgressive, DateInput, expTitle } from '../components.js';
 import { go, toast, toastError, confirmDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { fmt, parseAmount, activeCurrencies, primaryCurrency, centsToInput } from '../../core/money.js';
 import { fmtRelative, fmtDate, dayKey, isoToLocalInput, localInputToISO } from '../../core/util.js';
-import { catName } from './expenses.js';
+import { mName } from './split.js';
 import { NotAllowed } from './common.js';
 
 const signed = (v, cur) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v))} ${curShort(cur)}`;
@@ -56,7 +56,8 @@ function entryInfo(e) {
     const name = S.contacts.get(e.contactId)?.name || '';
     return { icon: e.amount > 0 ? 'plus' : 'minus', title: e.amount > 0 ? t('قبض من {n}', { n: name }) : t('صرف إلى {n}', { n: name }), open: () => go('tx', { id: e.id }) };
   }
-  if (e.src === 'expense') return { icon: 'receipt', title: t('مصروف: {c}', { c: catName(S.categories.get(e.categoryId)) }), open: () => go('expense', { id: e.id }) };
+  if (e.src === 'expense') return { icon: 'receipt', title: t('مصروف: {c}', { c: expTitle(e) }), dup: true, open: () => go('expense', { id: e.id }) };
+  if (e.src === 'shared') return { icon: 'handCoins', title: e.amount > 0 ? t('دفعة من {name}', { name: mName(e.member) }) : t('{name} أخذ من الصندوق', { name: mName(e.member) }), open: () => {} };
   if (e.src === 'exchange') return { icon: 'exchange', title: t('تحويل عملة: {a} ← {b}', { a: curName(e.amount < 0 ? e.currency : e.other), b: curName(e.amount < 0 ? e.other : e.currency) }), open: () => go('exchange') };
   const titles = { in: t('إيداع في الصندوق'), out: t('سحب من الصندوق'), adjust: t('تسوية جرد') };
   return { icon: e.kind === 'in' ? 'plus' : e.kind === 'out' ? 'minus' : 'scale', title: titles[e.kind] || '', open: () => moveActions(e) };
@@ -115,7 +116,7 @@ export function CashboxScreen() {
             const info = entryInfo(e);
             return html`${head}<button class="item" onClick=${info.open}>
               <span class=${`tico ${e.amount > 0 ? 'received' : 'paid'}`}><${Icon} name=${info.icon} size=${18} /></span>
-              <div class="grow"><div class="t1 wrapname">${info.title}</div>${e.note && html`<div class="t2 wrapname">${e.note}</div>`}<div class="tiny faint">${fmtRelative(e.at)}</div></div>
+              <div class="grow"><div class="t1 wrapname">${info.title}</div>${e.note && !info.dup && html`<div class="t2 wrapname">${e.note}</div>`}<div class="tiny faint">${fmtRelative(e.at)}</div></div>
               <span class=${`num bold ${e.amount > 0 ? 'cin' : 'cout'}`}>${signed(e.amount, e.currency)}</span>
             </button>`;
           })}${sentinel}</div>`

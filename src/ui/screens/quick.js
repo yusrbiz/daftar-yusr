@@ -2,14 +2,14 @@
 import { html, useState, useEffect, useMemo, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
-import { S, addTx, addContact, addExpense, categoriesList, can, kv, setKV, prepareTx, recentTxs, analysis, creditState } from '../../data/store.js';
+import { S, addTx, addContact, addExpense, categoriesList, can, prepareTx, recentTxs, analysis, creditState } from '../../data/store.js';
 import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
 import { termDue } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
-import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL, catName } from '../components.js';
+import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
-import { pickContact, openNewTx, openExpenseForm, lastCurrency, catIcon, confirmLimit } from './forms.js';
+import { pickContact, openNewTx, openExpenseForm, lastCurrency, confirmLimit, CatField } from './forms.js';
 import { speechAvailable, speechListen } from '../../platform/native.js';
 
 function exampleName() {
@@ -68,13 +68,12 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
   const type = kind !== 'tx' ? null : flowPick ? (p.type && flowOf(p.type) === flowPick && !ov.contactId ? p.type : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : p.type;
   const candidates = !picked && !contact ? p.candidates.map((id) => S.contacts.get(id)).filter(Boolean) : [];
   const currency = ov.currency || p.currency || (contact && lastCurrency(contact.id)) || primaryCurrency();
-  const cats = categoriesList();
-  const defCat = cats.find((c) => c.id === kv('lastExpenseCat')) || cats.find((c) => c.key === 'other') || cats[0];
-  const categoryId = ov.categoryId || p.categoryId || defCat?.id;
+  // التصنيف اختياري: ما ذُكر في الجملة أو اختاره المستخدم فقط
+  const categoryId = ov.categoryId ?? p.categoryId ?? '';
   const amount = p.amount;
   const occurredAt = p.daysAgo ? new Date(Date.now() - p.daysAgo * 864e5).toISOString() : null;
   const allowed = kind === 'expense' ? canExp : canTx;
-  const ready = !!(amount && kind && allowed && (kind === 'expense' ? categoryId : type && (contact || newName)));
+  const ready = !!(amount && kind && allowed && (kind === 'expense' || (type && (contact || newName))));
 
   let preview = null;
   if (kind === 'tx' && type && contact && amount) {
@@ -108,7 +107,6 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
     try {
       if (kind === 'expense') {
         const e = await addExpense({ id: formId, amount, currency, categoryId, note: p.note, occurredAt: occurredAt || undefined });
-        setKV('lastExpenseCat', categoryId);
         import('./budget.js').then((m) => m.toastExpenseSaved(e, t('تم حفظ المصروف · رقم {ref}', { ref: e.ref })));
       } else {
         let cid = contact?.id;
@@ -187,7 +185,7 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
           ${!contact && !newName && !candidates.length && html`<button class="btn outline block" onClick=${choose}><${Icon} name="user" size=${18} />${t('اختر الشخص')}</button>`}
         </div>`}
 
-        ${kind === 'expense' && html`<div class="row wrap gap6 mt12">${cats.map((c) => html`<button class=${`chip ${categoryId === c.id ? 'on' : ''}`} onClick=${() => setOv({ ...ov, categoryId: c.id })}><${Icon} name=${catIcon(c.icon)} size=${16} />${catName(c)}</button>`)}</div>`}
+        ${kind === 'expense' && html`<div class="mt12"><${CatField} value=${categoryId} onChange=${(v) => setOv({ ...ov, categoryId: v })} /></div>`}
 
         ${(occurredAt || p.note) && html`<div class="qmeta mt12">
           ${occurredAt && html`<div><${Icon} name="calendar" size=${16} /> ${fmtDate(occurredAt)}</div>`}

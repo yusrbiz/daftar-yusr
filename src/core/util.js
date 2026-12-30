@@ -63,7 +63,12 @@ export function daysBetween(aKey, bKey) {
   return Math.round((parseDay(bKey) - parseDay(aKey)) / 86400000);
 }
 
-export function monthName(m) { return (MONTHS[LANG] || MONTHS_AR)[m]; }
+// ديسمبر في الخليج ومصر، وكانون الأول في الشام والعراق: تتبع عملة المستخدم الوطنية
+const MONTHS_GULF = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const LEVANT = new Set(['SYP', 'LBP', 'JOD', 'IQD']);
+let levant = false;
+export function setMonthRegion(currency) { levant = LEVANT.has(currency); }
+export function monthName(m) { return (LANG === 'ar' && !levant ? MONTHS_GULF : MONTHS[LANG] || MONTHS_AR)[m]; }
 
 /** التاريخ بالأرقام فقط: 24/11/2026 (ومعه الوقت 16:05 عند الطلب) */
 export function fmtDate(iso, opts = {}) {

@@ -10,6 +10,7 @@ import { FREQS, dueDates, nextDue } from '../core/recurring.js';
 import { normalizeReminders } from '../core/reminders.js';
 import { fxLedger, solveExchange, ROUND_STEPS } from '../core/fx.js';
 import { computeShares, memberBalances, ME } from '../core/split.js';
+import { sharedBook, namesOf, withNames, isLocked, isMonthKey, monthKey, shiftMonth } from '../core/shared.js';
 
 export const S = {
   loaded: false,
@@ -65,6 +66,8 @@ export const DEFAULT_SETTINGS = {
 const DEFAULT_CATEGORIES = [
   { key: 'rent', name: 'الإيجار', icon: 'home' },
   { key: 'electricity', name: 'الكهرباء', icon: 'zap' },
+  { key: 'groceries', name: 'مقاضي', icon: 'cart' },
+  { key: 'internet', name: 'الإنترنت', icon: 'wifi' },
   { key: 'transport', name: 'النقل', icon: 'truck' },
   { key: 'salaries', name: 'الرواتب', icon: 'users' },
   { key: 'maintenance', name: 'الصيانة', icon: 'wrench' },
@@ -329,7 +332,7 @@ const kvOp = (k, v) => ({ store: 'kv', op: 'put', value: { k, v } });
 // ---------- سجل التراجع: آخر 50 عملية ----------
 export const UNDO_MAX = 50;
 const UNDO_STORES = new Set(['contacts', 'txs', 'expenses', 'categories', 'closures', 'attachments', 'exchanges', 'kv']);
-const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles', 'cashbox', 'cashMoves', 'budgets']);
+const UNDO_KV = new Set(['rates', 'ratesAt', 'settings', 'business', 'fxOpening', 'members', 'memberSettles', 'cashbox', 'cashMoves', 'budgets', 'shared', 'sharedPays']);
 const opKey = (op) => (op.op === 'delete' ? op.key : op.store === 'kv' ? op.value.k : op.value.id);
 
 /** يحفظ صورة كل سجل قبل التعديل وبعده، ليمكن التراجع عن العملية لاحقًا */
@@ -1148,7 +1151,7 @@ export function clearDemo() {
 // ---------- المصاريف المشتركة ----------
 export function members({ all = false } = {}) { return (S.kv.members || []).filter((m) => all || !m.archived); }
 export function memberName(id) {
-  if (id === ME) return 'أنا';
+  if (id === ME) return sharedCfg().meName || 'أنا';
   return (S.kv.members || []).find((m) => m.id === id)?.name || '؟';
 }
 export function memberSettles() { return S.kv.memberSettles || []; }
@@ -1174,7 +1177,7 @@ export function saveMember({ id, name, phone }) {
     if (!name || !name.trim()) fail('اكتب الاسم');
     const list = [...(S.kv.members || [])];
     const nn = norm(name);
-    if (list.some((m) => m.id !== id && !m.archived && norm(m.name) === nn)) fail('يوجد شخص بهذا الاسم في المصاريف المشتركة');
+    if (nn === norm('أنا') || (sharedCfg().meName && nn === norm(sharedCfg().meName)) || list.some((m) => m.id !== id && !m.archived && norm(m.name) === nn)) fail('يوجد شخص بهذا الاسم في المصاريف المشتركة');
     let rec;
     const i = id ? list.findIndex((m) => m.id === id) : -1;
     if (i >= 0) { rec = { ...list[i], name: name.trim(), phone: (phone || '').trim() }; list[i] = rec; }
@@ -1230,6 +1233,170 @@ export function splitBalances() {
   return splitCache.data;
 }
 
+// ---------- دفتر المصاريف المشترك (تقسيم إجمالي الشهر على الأسماء) ----------
+export function sharedCfg() { return S.kv.shared || { months: {}, lockedThrough: '', cash: true, meName: '' }; }
+export function sharedPays() { return S.kv.sharedPays || []; }
+/** أسماء الشهر، أو [] إن لم يكن فيه تقسيم */
+export function monthNames(key) { return namesOf(sharedCfg().months, key) || []; }
+export function monthLocked(key) { return isLocked(sharedCfg(), key); }
+
+let sharedCache = { ver: -1, until: '', data: null };
+/** حساب كل الشهور حتى الشهر الحالي (أو الشهر المطلوب إن كان بعده) */
+export function sharedLedger(upto = '') {
+  const now = monthKey();
+  const until = upto > now ? upto : now;
+  if (sharedCache.ver !== S.ver || sharedCache.until !== until) {
+    sharedCache = { ver: S.ver, until, data: sharedBook({ expenses: S.expenses.values(), pays: sharedPays(), cfg: sharedCfg(), until }) };
+  }
+  return sharedCache.data;
+}
+/** حساب شهر واحد، أو null إن لم يكن فيه تقسيم ولا رصيد منقول */
+export function sharedMonth(key) {
+  const m = sharedLedger(key).get(key);
+  if (!m) return null;
+  return m.names.length || Object.values(m.cur).some((x) => Object.values(x.rows).some((r) => r.net || r.in || r.out)) ? m : null;
+}
+
+function assertMonthOpen(isoOrKey) {
+  const k = isMonthKey(isoOrKey) ? isoOrKey : monthKey(new Date(isoOrKey));
+  if (monthLocked(k)) fail('هذا الشهر مقفل. افتحه أولًا من صفحة المصاريف.');
+}
+/** من دفع المصروف من جيبه، ومن لا يُحسب عليه */
+function cleanPayer(input) {
+  const ids = new Set([ME, ...(S.kv.members || []).map((m) => m.id)]);
+  const out = {};
+  if (input.payer && input.payer !== 'box') {
+    if (!ids.has(input.payer)) fail('اختر من دفع المبلغ');
+    out.payer = input.payer;
+    out.cash = false; // دُفع من جيب شخص، فلا يُخصم من الصندوق
+  }
+  const skip = [...new Set(input.skip || [])].filter((m) => ids.has(m));
+  if (skip.length) out.skip = skip;
+  return out;
+}
+export const PAY_METHODS = ['cash', 'card', 'bank'];
+/** طريقة الدفع (النقد وحده يُخصم من الصندوق) واسم من دُفع له */
+function cleanMethod(e, input) {
+  if (!e.payer && (input.method === 'card' || input.method === 'bank')) { e.method = input.method; e.cash = false; }
+  const payee = String(input.payee || '').trim().slice(0, 80);
+  if (payee) e.payee = payee;
+}
+/** الشهور التي فيها مصاريف أو دفعات */
+function activeMonths() {
+  const out = new Set();
+  for (const e of S.expenses.values()) if (e.status === 'active') out.add(monthKey(new Date(e.occurredAt)));
+  for (const p of sharedPays()) if (p.status !== 'void') out.add(p.month);
+  return out;
+}
+/** للشخص دفعات أو مصاريف دفعها من جيبه في هذا الشهر؟ */
+export function busyInMonth(id, key) {
+  return sharedPays().some((p) => p.status !== 'void' && p.month === key && p.m === id)
+    || [...S.expenses.values()].some((e) => e.status === 'active' && e.payer === id && monthKey(new Date(e.occurredAt)) === key);
+}
+
+/** تحديد أسماء الشهر. قائمة فارغة توقف التقسيم من هذا الشهر */
+export function setMonthNames(key, names) {
+  return serial(async () => {
+    assertCan('expense.create');
+    if (!isMonthKey(key)) fail('التاريخ غير صحيح');
+    assertMonthOpen(key);
+    const ids = new Set([ME, ...(S.kv.members || []).map((m) => m.id)]);
+    const list = [...new Set(names)].filter((m) => ids.has(m));
+    for (const m of monthNames(key)) if (!list.includes(m) && busyInMonth(m, key)) fail('«{name}» له حركات في هذا الشهر، فلا يمكن إخراجه منه.', null, { name: memberName(m) });
+    const before = S.kv.shared || null;
+    const cfg = sharedCfg();
+    let next = { ...cfg, months: withNames(cfg.months, key, list, activeMonths()) };
+    // إيقاف قبل أي استعمال: تعود المصاريف عادية كأن التقسيم لم يبدأ
+    if (!list.length && Object.keys(next.months).length === 1 && !sharedPays().some((p) => p.status !== 'void')) next = { ...next, months: {} };
+    await commit([kvOp('shared', next), auditOp('shared.names', 'member', key, { before, after: next })], () => { S.kv.shared = next; }, { kind: 'shared.names', name: key });
+    return list;
+  });
+}
+
+export function saveSharedCfg(patch) {
+  return serial(async () => {
+    assertCan('expense.create');
+    const next = { ...sharedCfg() };
+    if ('meName' in patch) next.meName = String(patch.meName || '').trim().slice(0, 60);
+    if ('cash' in patch) next.cash = !!patch.cash;
+    if (next.meName && members().some((m) => norm(m.name) === norm(next.meName))) fail('يوجد شخص بهذا الاسم في المصاريف المشتركة');
+    await commit([kvOp('shared', next)], () => { S.kv.shared = next; }, { kind: 'shared.edit' });
+  });
+}
+
+/** دفعة من شخص لصندوق الشهر (in) أو استرداده مبلغًا منه (out). id موجود = تعديل */
+export function saveSharedPay({ id, m, amount, currency, kind = 'in', month, note, occurredAt }) {
+  return serial(async () => {
+    assertCan('expense.create');
+    if (m !== ME && !(S.kv.members || []).some((x) => x.id === m)) fail('اختر الشخص');
+    if (!CUR[currency]) fail('اختر العملة');
+    if (!Number.isSafeInteger(amount) || amount <= 0) fail('أدخل مبلغًا أكبر من صفر');
+    if (!isMonthKey(month)) fail('التاريخ غير صحيح');
+    if (!namesOf(sharedCfg().months, month)) fail('لم يبدأ التقسيم في هذا الشهر');
+    const list = sharedPays();
+    const before = id ? list.find((x) => x.id === id) : null;
+    if (id && (!before || before.status === 'void')) fail('الدفعة غير موجودة');
+    if (before) assertMonthOpen(before.month);
+    assertMonthOpen(month);
+    const at = occurredAt || (before ? before.occurredAt : nowISO());
+    if (isNaN(new Date(at))) fail('التاريخ غير صحيح');
+    const counters = before ? null : nextCounter('spay', 0);
+    const rec = { ...(before || { id: uid(), ref: counters.spay, createdAt: nowISO(), createdBy: actor().by, status: 'active' }), m, amount, currency, kind: kind === 'out' ? 'out' : 'in', month, note: (note || '').trim(), occurredAt: at };
+    if (before) rec.editedAt = nowISO();
+    const next = before ? list.map((x) => (x.id === id ? rec : x)) : [rec, ...list];
+    const k = before ? 'shared.pay.edit' : 'shared.pay';
+    await commit([...(counters ? [kvOp('counters', counters)] : []), kvOp('sharedPays', next), auditOp(k, 'member', rec.id, { before, after: rec })], () => { if (counters) S.kv.counters = counters; S.kv.sharedPays = next; }, { kind: k, amount, currency, name: memberName(m) });
+    return rec;
+  });
+}
+
+export function voidSharedPay(id) {
+  return serial(async () => {
+    assertCan('expense.void');
+    const before = sharedPays().find((x) => x.id === id);
+    if (!before || before.status === 'void') fail('الدفعة غير موجودة');
+    assertMonthOpen(before.month);
+    const next = sharedPays().map((x) => (x.id === id ? { ...x, status: 'void', voidedAt: nowISO() } : x));
+    await commit([kvOp('sharedPays', next), auditOp('shared.pay.void', 'member', id, { before })], () => { S.kv.sharedPays = next; }, { kind: 'shared.pay.void', amount: before.amount, currency: before.currency, name: memberName(before.m) });
+  });
+}
+
+/** إقفال الشهر (وما قبله) أو فتحه (وما بعده) */
+export function lockMonth(key, on = true) {
+  return serial(async () => {
+    assertCan('expense.void');
+    if (!isMonthKey(key)) fail('التاريخ غير صحيح');
+    const next = { ...sharedCfg(), lockedThrough: on ? key : shiftMonth(key, -1) };
+    await commit([kvOp('shared', next), auditOp(on ? 'shared.lock' : 'shared.unlock', 'member', key, {})], () => { S.kv.shared = next; }, { kind: on ? 'shared.lock' : 'shared.unlock', name: key });
+  });
+}
+
+/** حذف اسم: يُحذف نهائيًا إن لم يُستعمل، وإلا يُخفى إذا كان حسابه مسددًا */
+export function removeMember(id) {
+  return serial(async () => {
+    assertCan('expense.create');
+    const m = (S.kv.members || []).find((x) => x.id === id);
+    if (!m) fail('الشخص غير موجود');
+    const cfg = sharedCfg();
+    const now = monthKey();
+    const cur = sharedLedger().get(now);
+    if (cur && Object.values(cur.cur).some((x) => (x.rows[id]?.net || 0) !== 0)) fail('رصيد «{name}» ليس صفرًا. سجّل دفعته أولًا.', null, { name: m.name });
+    const old = memberBalances([...S.expenses.values()], memberSettles())[id] || {};
+    if (Object.values(old).some((r) => r.net !== 0)) fail('رصيده ليس صفرًا. سجّل التسوية أولًا.');
+    if (busyInMonth(id, now)) fail('«{name}» له حركات في هذا الشهر، فلا يمكن إخراجه منه.', null, { name: m.name });
+    const used = sharedPays().some((p) => p.m === id) || memberSettles().some((x) => x.from === id || x.to === id)
+      || [...S.expenses.values()].some((e) => e.payer === id || (e.skip || []).includes(id) || (e.split && (e.split.payer === id || e.split.shares.some((x) => x.m === id))))
+      || Object.entries(cfg.months).some(([k, v]) => k < now && v.includes(id));
+    // يخرج من أسماء الشهر الحالي وما بعده، والشهور السابقة تبقى كما كانت
+    let months = cfg.months;
+    if (monthNames(now).includes(id) && !monthLocked(now)) months = withNames(months, now, monthNames(now).filter((x) => x !== id), activeMonths());
+    for (const k of Object.keys(months)) if (k > now) months = { ...months, [k]: months[k].filter((x) => x !== id) };
+    const next = { ...cfg, months };
+    const list = used ? S.kv.members.map((x) => (x.id === id ? { ...x, archived: true } : x)) : S.kv.members.filter((x) => x.id !== id);
+    await commit([kvOp('members', list), kvOp('shared', next), auditOp('member.archive', 'member', id, { before: m })], () => { S.kv.members = list; S.kv.shared = next; }, { kind: 'member.archive', name: m.name });
+  });
+}
+
 // ---------- المصاريف ----------
 export function addExpense(input) {
   return serial(async () => {
@@ -1237,25 +1404,27 @@ export function addExpense(input) {
     assertCan('expense.create');
     if (!CUR[input.currency]) fail('اختر العملة');
     if (!Number.isSafeInteger(input.amount) || input.amount <= 0) fail('أدخل مبلغًا أكبر من صفر');
-    if (!S.categories.has(input.categoryId)) fail('اختر التصنيف');
+    if (input.categoryId && !S.categories.has(input.categoryId)) fail('اختر التصنيف');
     const a = actor();
     const counters = nextCounter('exp', 0);
     const e = {
-      id: input.id || uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId,
+      id: input.id || uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId || '',
       note: (input.note || '').trim(), occurredAt: input.occurredAt || nowISO(), createdAt: nowISO(), status: 'active',
       createdBy: a.by, device: a.device, attachmentCount: (input.attachments || []).length,
     };
     if (input.oldSyp) e.oldSyp = input.oldSyp;
     if (input.correctionOf) e.correctionOf = input.correctionOf;
     if (input.cash === false) e.cash = false;
+    assertMonthOpen(e.occurredAt);
     const split = cleanSplit(input.split, e.amount);
-    if (split) e.split = split;
+    if (split) e.split = split; else Object.assign(e, cleanPayer(input));
+    cleanMethod(e, input);
     const ops = [kvOp('counters', counters), { store: 'expenses', op: 'add', value: e }, ...attachmentOps(input.attachments, 'expense', e.id), auditOp('expense.create', 'expense', e.id, { after: e })];
     await commit(ops, () => {
       S.kv.counters = counters;
       S.expenses.set(e.id, e);
       for (const op of ops) if (op.store === 'attachments') S.attachments.set(op.value.id, op.value);
-    }, { kind: 'expense.create', ref: e.ref, amount: e.amount, currency: e.currency, name: S.categories.get(e.categoryId)?.name || '' });
+    }, { kind: 'expense.create', ref: e.ref, amount: e.amount, currency: e.currency, name: e.note || S.categories.get(e.categoryId)?.name || '' });
     return e;
   });
 }
@@ -1265,9 +1434,10 @@ export function voidExpense(id, reason) {
     assertCan('expense.void');
     const before = S.expenses.get(id);
     if (!before) fail('المصروف غير موجود');
+    assertMonthOpen(before.occurredAt);
     if (!reason || !reason.trim()) fail('اكتب سبب الإلغاء');
     const next = { ...before, status: 'void', voidReason: reason.trim(), voidedAt: nowISO(), voidedBy: actor().by };
-    await commit([{ store: 'expenses', op: 'put', value: next }, auditOp('expense.void', 'expense', id, { before, after: next, reason })], () => { S.expenses.set(id, next); }, { kind: 'expense.void', ref: before.ref, amount: before.amount, currency: before.currency, name: S.categories.get(before.categoryId)?.name || '' });
+    await commit([{ store: 'expenses', op: 'put', value: next }, auditOp('expense.void', 'expense', id, { before, after: next, reason })], () => { S.expenses.set(id, next); }, { kind: 'expense.void', ref: before.ref, amount: before.amount, currency: before.currency, name: before.note || S.categories.get(before.categoryId)?.name || '' });
   });
 }
 
@@ -1281,12 +1451,15 @@ export function correctExpense(id, input, reason) {
     const a = actor();
     const counters = nextCounter('exp', 0);
     const e = {
-      id: uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId, note: (input.note || '').trim(),
+      id: uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId || '', note: (input.note || '').trim(),
       occurredAt: input.occurredAt || orig.occurredAt, createdAt: nowISO(), status: 'active', createdBy: a.by, device: a.device, correctionOf: id, attachmentCount: orig.attachmentCount || 0,
     };
+    assertMonthOpen(orig.occurredAt);
+    assertMonthOpen(e.occurredAt);
     if ((input.cash !== undefined ? input.cash : orig.cash) === false) e.cash = false;
     const split = cleanSplit(input.split, e.amount);
-    if (split) e.split = split;
+    if (split) e.split = split; else Object.assign(e, cleanPayer(input));
+    cleanMethod(e, input);
     const voided = { ...orig, status: 'void', voidReason: `تصحيح: ${reason.trim()}`, voidedAt: nowISO(), voidedBy: a.by, correctedBy: e.id };
     const atts = attachmentsOf(id).map((x) => ({ ...x, ownerId: e.id, movedFrom: id }));
     await commit([
@@ -1295,17 +1468,17 @@ export function correctExpense(id, input, reason) {
     ], () => {
       S.kv.counters = counters; S.expenses.set(id, voided); S.expenses.set(e.id, e);
       for (const x of atts) S.attachments.set(x.id, x);
-    }, { kind: 'expense.correct', ref: e.ref, amount: e.amount, currency: e.currency, name: S.categories.get(e.categoryId)?.name || '' });
+    }, { kind: 'expense.correct', ref: e.ref, amount: e.amount, currency: e.currency, name: e.note || S.categories.get(e.categoryId)?.name || '' });
     return e;
   });
 }
 
-export function saveCategory({ id, name, icon }) {
+export function saveCategory({ id, name, icon, key }) {
   return serial(async () => {
     assertCan('settings');
     if (!name || !name.trim()) fail('اكتب اسم التصنيف');
     const before = id ? S.categories.get(id) : null;
-    const rec = before ? { ...before, name: name.trim(), icon: icon || before.icon, renamed: true } : { id: uid(), name: name.trim(), icon: icon || 'tag', order: S.categories.size, archived: false, createdAt: nowISO() };
+    const rec = before ? { ...before, name: name.trim(), icon: icon || before.icon, renamed: true } : { id: uid(), ...(key ? { key } : {}), name: name.trim(), icon: icon || 'tag', order: S.categories.size, archived: false, createdAt: nowISO() };
     await commit([{ store: 'categories', op: 'put', value: rec }, auditOp(before ? 'category.edit' : 'category.create', 'category', rec.id, { before, after: rec })], () => { S.categories.set(rec.id, rec); }, { kind: before ? 'category.edit' : 'category.create', name: rec.name });
     return rec;
   });
@@ -1406,10 +1579,11 @@ function setRecurringNext(id, next) {
 }
 
 /** تسجيل موعد واحد من قالب متكرر. الرقم المعرّف ثابت لكل موعد فلا تتكرر الحركة مهما أُعيدت المحاولة */
-function createFromRecurring(tpl, date, closedReason) {
+function createFromRecurring(tpl, date, closedReason, paidNow = false) {
   const id = `rec-${tpl.id}-${date}`;
   const [y, m, d] = date.split('-').map(Number);
-  const occurredAt = date === dayKey() ? nowISO() : new Date(y, m - 1, d, 12, 0, 0).toISOString();
+  // فاتورة دُفعت قبل موعدها تُسجَّل بتاريخ اليوم
+  const occurredAt = date === dayKey() || (paidNow && date > dayKey()) ? nowISO() : new Date(y, m - 1, d, 12, 0, 0).toISOString();
   const note = tpl.note || tpl.title || '';
   if (tpl.kind === 'expense') return addExpense({ id, amount: tpl.amount, currency: tpl.currency, categoryId: tpl.categoryId, note, occurredAt });
   const c = S.contacts.get(tpl.contactId);
@@ -1460,7 +1634,7 @@ export async function settleRecurring(id, record, closedReason = 'حركة مت�
   if (record) {
     if (!recurringValid(tpl)) fail(tpl.kind === 'expense' ? 'تصنيف هذه الحركة المتكررة لم يعد موجودًا. عدّلها أولًا.' : 'صاحب هذه الحركة المتكررة مؤرشف أو محذوف. عدّلها أولًا.');
     // المستخدم يؤكد التسجيل بنفسه، فلا يمنعه أن الموعد يسبق آخر تصفير للحساب
-    rec = await createFromRecurring(tpl, tpl.nextDue, closedReason);
+    rec = await createFromRecurring(tpl, tpl.nextDue, closedReason, true);
   }
   await setRecurringNext(id, nextDue(tpl.nextDue, tpl.freq, tpl.start));
   return rec;
@@ -1651,6 +1825,12 @@ export function cashLedger() {
       if (x.status === 'deleted' || x.occurredAt < from) continue;
       add({ src: 'exchange', id: x.id, at: x.occurredAt, currency: x.from, amount: -x.amount, other: x.to, note: x.note });
       add({ src: 'exchange', id: x.id, at: x.occurredAt, currency: x.to, amount: x.result, other: x.from, note: x.note });
+    }
+    if (sharedCfg().cash !== false) {
+      for (const p of sharedPays()) {
+        if (p.status === 'void' || p.occurredAt < from) continue;
+        add({ src: 'shared', id: p.id, at: p.occurredAt, currency: p.currency, amount: p.kind === 'out' ? -p.amount : p.amount, member: p.m, note: p.note });
+      }
     }
     for (const m of cashMoves()) {
       if (m.status === 'void' || m.occurredAt < from) continue;

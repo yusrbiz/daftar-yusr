@@ -13,15 +13,28 @@ import { langDir } from '../i18n.js';
 import { NotAllowed, dueLabel, daysText } from './common.js';
 import { catName } from './expenses.js';
 
+/** اتجاه المستند وتذييله الموحّد */
+export function finishDoc(doc) {
+  doc.dir = doc.dir || langDir();
+  doc.footerText = doc.footerText || `\u2068${business()?.name || ''}\u2069 · \u2068${t('دفتر الديون والمصاريف YUSR')}\u2069`;
+  doc.pageLabel = t('صفحة {i} من {n}');
+  return doc;
+}
+
 /** تصدير تقرير: يعرض خيارات الحفظ أو المشاركة */
 export async function exportReport(format, doc, baseName, { contact = null, waText = '' } = {}) {
   try {
-    doc.dir = doc.dir || langDir();
-    doc.footerText = doc.footerText || `\u2068${business()?.name || ''}\u2069 · \u2068${t('دفتر الديون والمصاريف YUSR')}\u2069`;
-    doc.pageLabel = t('صفحة {i} من {n}');
+    finishDoc(doc);
     const name = safeFileName(`${baseName} - ${dayKey()}`);
     let file;
-    if (format === 'xlsx') {
+    let extra = [];
+    if (format === 'image') {
+      const { renderDocument } = await import('../../export/pdf.js');
+      const r = await withBusy(t('جارٍ تجهيز الملف…'), (setP) => renderDocument(doc, { onProgress: (p) => setP(p), images: true }));
+      const files = [];
+      for (let i = 0; i < r.images.length; i++) files.push(await writeTemp(`${name}${r.images.length > 1 ? ` - ${i + 1}` : ''}.jpg`, new Uint8Array(await r.images[i].arrayBuffer()), 'image/jpeg'));
+      [file, ...extra] = files;
+    } else if (format === 'xlsx') {
       const { documentToXlsx, XLSX_MIME } = await import('../../export/excel.js');
       file = await writeTemp(`${name}.xlsx`, documentToXlsx(doc), XLSX_MIME);
     } else {
@@ -34,8 +47,8 @@ export async function exportReport(format, doc, baseName, { contact = null, waTe
       { value: 'save', label: t('حفظ على الجوال'), icon: 'download' },
       { value: 'share', label: t('مشاركة'), icon: 'share' },
     ]);
-    if (how === 'save') { await saveFileAs(file); toast(t('تم الحفظ')); }
-    if (how === 'share') await shareFiles({ files: [file], title: doc.title });
+    if (how === 'save') { for (const f of [file, ...extra]) await saveFileAs(f); toast(t('تم الحفظ')); }
+    if (how === 'share') await shareFiles({ files: [file, ...extra], title: doc.title });
     if (how === 'wa') {
       const { intlPhone } = await import('../../core/util.js');
       try {
