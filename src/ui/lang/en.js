@@ -2103,8 +2103,8 @@ export default {
 "تعديل الرصيد": "Balance edited",
 "تعديل رصيد الصندوق": "Edit cash box balance",
 "حدّد الرصيد": "Set balance",
-"إجمالي ما على العملاء": "Total owed by customers",
-"إجمالي ما للموردين": "Total owed to suppliers",
+"إجمالي ما على العملاء": "Owed by customers",
+"إجمالي ما للموردين": "Owed to suppliers",
 "عملاء عليهم دين: {n}": "Customers who owe: {n}",
 "موردون لهم دين: {n}": "Suppliers you owe: {n}",
 "لا يوجد أحد في الأرشيف": "No one in the archive",
@@ -2135,5 +2135,7 @@ export default {
 "حُصّل هذا الشهر": "Collected this month",
 "دُفع هذا الشهر": "Paid this month",
 "حد تنبيه الصندوق": "Cash box alert limit",
-"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Shop expenses and your personal expenses are now two separate books, and personal ones are not deducted from the shop cash box"
+"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Shop expenses and your personal expenses are now two separate books, and personal ones are not deducted from the shop cash box",
+"التطبيق يفتح على العملاء مباشرة: حُذفت الصفحة الرئيسية، وانتقل «بحث في الحركات» إلى «المزيد»": "The app now opens straight on Customers: the Home page is gone, and “Search entries” moved to “More”",
+"التسجيل بالصوت صار زرًا في أعلى العملاء والموردين والمصاريف": "Voice entry is now a button at the top of Customers, Suppliers and Expenses"
 };

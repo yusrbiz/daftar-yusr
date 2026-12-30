@@ -5,7 +5,6 @@ import { S, isOnboarded, hasLock, can, session } from '../data/store.js';
 import { navState, onNav, setTab, Overlays } from './nav.js';
 import { useStore } from './components.js';
 import { useApp } from './appstate.js';
-import { HomeScreen } from './screens/home.js';
 import { PeopleScreen, PersonScreen } from './screens/people.js';
 import { TxScreen } from './screens/tx.js';
 import { LogScreen } from './screens/log.js';
@@ -29,7 +28,7 @@ import { FilesScreen } from './screens/files.js';
 // تبويبا العملاء والموردين يعرضان قائمة الأشخاص نفسها، كلٌّ بجهته
 const CustomersTab = () => html`<${PeopleScreen} side="customers" />`;
 const SuppliersTab = () => html`<${PeopleScreen} side="suppliers" />`;
-const TABS = { home: HomeScreen, customers: CustomersTab, suppliers: SuppliersTab, people: CustomersTab, expenses: ExpensesScreen, more: MoreScreen };
+const TABS = { customers: CustomersTab, suppliers: SuppliersTab, people: CustomersTab, expenses: ExpensesScreen, more: MoreScreen };
 const ROUTES = {
   person: PersonScreen, tx: TxScreen, trash: (p) => html`<${LogScreen} tab="trash" />`, log: LogScreen, search: SearchScreen, statement: StatementScreen, expense: ExpenseScreen, people: (p) => html`<${PeopleScreen} ...${p} pushed=${true} />`,
   expenses: (p) => html`<${ExpensesScreen} ...${p} pushed=${true} />`,
@@ -45,8 +44,7 @@ function BottomNav() {
   const app = useApp();
   const upd = !!(app.update?.available || app.update?.downloaded);
   const item = (k, icon, label, dot) => html`<button class=${tab === k ? 'on' : ''} data-k=${k} onClick=${() => setTab(k)} aria-label=${label}><span class="nico"><${Icon} name=${icon} size=${23} />${dot && html`<i class="ndot"></i>`}</span><span>${label}</span></button>`;
-  return html`<nav class="nav" style=${showExp ? '' : 'grid-template-columns:repeat(4,1fr)'}>
-    ${item('home', 'home', t('الرئيسية'))}
+  return html`<nav class="nav" style=${showExp ? '' : 'grid-template-columns:repeat(3,1fr)'}>
     ${item('customers', 'people', t('العملاء'))}
     ${item('suppliers', 'truck', t('الموردين'))}
     ${showExp && item('expenses', 'receipt', t('المصاريف'))}
@@ -61,7 +59,7 @@ export function App() {
   if (!S.loaded) return null;
   if (!isOnboarded()) return html`<${Onboarding} /><${Overlays} />`;
   if (hasLock() && !S.session) return html`<${LockScreen} /><${Overlays} />`;
-  const Root = TABS[navState.tab] || HomeScreen;
+  const Root = TABS[navState.tab] || CustomersTab;
   const stack = navState.stack;
   return html`<div class="shell" key=${session().userId}>
     <div class=${`layer ${stack.length ? 'off' : ''}`}><${Root} /></div>

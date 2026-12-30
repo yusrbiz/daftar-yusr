@@ -210,8 +210,8 @@
 2100	Balance edited	بیلنس میں ترمیم	Bakiye düzeltmesi	Stand korrigiert
 2101	Edit cash box balance	صندوق کا بیلنس تبدیل کریں	Kasa bakiyesini düzenle	Kassenstand ändern
 2102	Set balance	بیلنس مقرر کریں	Bakiye gir	Stand festlegen
-2103	Total owed by customers	گاہکوں پر کل واجب الادا	Müşterilerin toplam borcu	Offene Forderungen an Kunden
-2104	Total owed to suppliers	سپلائرز کا کل واجب الادا	Tedarikçilere toplam borç	Offene Schulden bei Lieferanten
+2103	Owed by customers	گاہکوں پر کل بقایا	Toplam müşteri borcu	Kundenforderungen
+2104	Owed to suppliers	سپلائرز کا کل بقایا	Toplam tedarikçi borcu	Lieferantenschulden
 2105	Customers who owe: {n}	مقروض گاہک: {n}	Borçlu müşteri: {n}	Kunden mit Schulden: {n}
 2106	Suppliers you owe: {n}	جن سپلائرز کا واجب ہے: {n}	Borçlu olunan tedarikçi: {n}	Lieferanten mit Forderung: {n}
 2107	No one in the archive	آرکائیو میں کوئی نہیں	Arşivde kimse yok	Niemand im Archiv
@@ -239,7 +239,9 @@
 2129	Personal expense	ذاتی خرچ	Kişisel gider	Private Ausgabe
 2130	Personal: not split with anyone and not deducted from the shop cash box.	ذاتی: کسی پر تقسیم نہیں ہوتا اور دکان کے کیش باکس سے نہیں کٹتا۔	Kişisel: kimseyle bölüşülmez ve dükkân kasasından düşülmez.	Privat: wird mit niemandem geteilt und nicht von der Geschäftskasse abgezogen.
 2131	Personal expenses: {m}	ذاتی اخراجات: {m}	Kişisel giderler: {m}	Private Ausgaben: {m}
-2132	Collected this month	اس مہینے وصول ہوا	Bu ay tahsil edilen	Diesen Monat erhalten
-2133	Paid this month	اس مہینے ادا کیا	Bu ay ödenen	Diesen Monat bezahlt
+2132	Collected this month	اس مہینے وصول ہوا	Bu ay tahsil edilen	Im Monat erhalten
+2133	Paid this month	اس مہینے ادا کیا	Bu ay ödenen	Im Monat bezahlt
 2134	Cash box alert limit	کیش باکس کی تنبیہ کی حد	Kasa uyarı sınırı	Warngrenze der Kasse
 2135	Shop expenses and your personal expenses are now two separate books, and personal ones are not deducted from the shop cash box	دکان کے اخراجات اور آپ کے ذاتی اخراجات اب دو الگ کھاتے ہیں، اور ذاتی اخراجات دکان کے کیش باکس سے نہیں کٹتے	Dükkân giderleri ile kişisel giderleriniz artık iki ayrı defter; kişisel giderler dükkân kasasından düşülmez	Geschäftsausgaben und Ihre privaten Ausgaben sind jetzt zwei getrennte Bücher; private werden nicht von der Geschäftskasse abgezogen
+2136	The app now opens straight on Customers: the Home page is gone, and “Search entries” moved to “More”	ایپ اب سیدھا گاہکوں پر کھلتی ہے: ہوم صفحہ ختم کر دیا گیا، اور «لین دین میں تلاش» «مزید» میں منتقل ہو گئی	Uygulama artık doğrudan Müşteriler ile açılıyor: Ana sayfa kaldırıldı, «İşlemlerde ara» «Daha fazla» bölümüne taşındı	Die App öffnet jetzt direkt bei den Kunden: Die Startseite entfällt, «Vorgänge durchsuchen» liegt unter «Mehr»
+2137	Voice entry is now a button at the top of Customers, Suppliers and Expenses	آواز سے اندراج اب گاہک، سپلائرز اور اخراجات کے اوپر ایک بٹن ہے	Sesle kayıt artık Müşteriler, Tedarikçiler ve Giderler sayfalarının üstünde bir düğme	Die Spracheingabe ist jetzt eine Taste oben bei Kunden, Lieferanten und Ausgaben

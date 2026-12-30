@@ -34,8 +34,9 @@ export function MoreScreen() {
   const off = lastOff ? fmtRelative(lastOff) : t('لا توجد');
   return html`<${Header} title=${t('المزيد')} backBtn=${false} />
     <div class="scroll"><div class="page withnav">
-      ${owner && html`<div class="list">
-        <${MenuItem} icon="pie" title=${t('الإحصائيات')} sub=${t('شهر أو سنة أو مدة، للكل أو لشخص واحد')} onClick=${() => go('stats')} />
+      <div class="list">
+        <${MenuItem} icon="search" title=${t('بحث في الحركات')} sub=${t('مبلغ، ملاحظة، اسم، أو رقم الحركة')} onClick=${() => go('search')} />
+        ${owner && html`<${MenuItem} icon="pie" title=${t('الإحصائيات')} sub=${t('شهر أو سنة أو مدة، للكل أو لشخص واحد')} onClick=${() => go('stats')} />
         <${MenuItem} icon="chart" title=${t('التقارير')} sub=${t('الذمم، المتأخرات، حركة الفترة، المصاريف')} onClick=${() => go('reports')} />
         <${MenuItem} icon="exchange" title=${t('تحويل عملة (صرف)')} sub=${t('حاسبة ذكية، وأرباح الصرف')} onClick=${() => go('exchange')} />
         <${MenuItem} icon="calClock" title=${t('الحركات المتكررة')} sub=${t('إيجار، راتب، قسط شهري — تلقائيًا أو بتذكير')} onClick=${() => go('recurring')} />
@@ -43,8 +44,8 @@ export function MoreScreen() {
         <${MenuItem} icon="archive" title=${t('الأرشيف')} sub=${archived ? t('عملاء وموردون مؤرشفون: {n}', { n: archived }) : t('لا يوجد أحد في الأرشيف')} onClick=${() => go('people', { filter: 'archived' })} />
         <${MenuItem} icon="upload" title=${t('استيراد من Excel')} sub=${t('أضف العملاء وأرصدتهم من ملف')} onClick=${() => go('import')} />
         <${MenuItem} icon="drive" title=${t('النسخ الاحتياطي والاسترجاع')} sub=${`${t('آخر نسخة خارج الجوال')}: ${off}`} onClick=${() => go('backup')} />
-        <${MenuItem} icon="image" title=${t('الصور والمستندات')} sub=${files.n ? html`${t('احذفها حسب الشهر، ولكل قسم وحده')} · <bdi class="num">${bytesLabel(files.bytes)}</bdi>` : t('لا توجد ملفات محفوظة')} onClick=${() => go('files')} />
-      </div>`}
+        <${MenuItem} icon="image" title=${t('الصور والمستندات')} sub=${files.n ? html`${t('احذفها حسب الشهر، ولكل قسم وحده')} · <bdi class="num">${bytesLabel(files.bytes)}</bdi>` : t('لا توجد ملفات محفوظة')} onClick=${() => go('files')} />`}
+      </div>
       <div class="list mt12">
         ${owner && html`<${MenuItem} icon="settings" title=${t('الإعدادات')} sub=${t('المحل، العملات، اللغة، المظهر، التذكيرات')} onClick=${() => go('settings')} />`}
         ${!owner && html`<${MenuItem} icon="sun" title=${t('المظهر وحجم الخط')} onClick=${() => go('appearance')} />`}
@@ -85,7 +86,7 @@ export function SettingsScreen() {
       <div class="card mt12">
         <div class="bold">${t('شاشة البداية')}</div>
         <div class="tiny muted mb8">${t('الشاشة التي يفتح عليها التطبيق')}</div>
-        <${Seg} small value=${st.startTab || 'home'} onChange=${(v) => saveSettings({ startTab: v }).then(() => toast(t('تم الحفظ'))).catch(toastError)} options=${[{ v: 'home', l: t('الرئيسية') }, { v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردين') }, { v: 'expenses', l: t('المصاريف') }]} />
+        <${Seg} small value=${['suppliers', 'expenses'].includes(st.startTab) ? st.startTab : 'customers'} onChange=${(v) => saveSettings({ startTab: v }).then(() => toast(t('تم الحفظ'))).catch(toastError)} options=${[{ v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردين') }, { v: 'expenses', l: t('المصاريف') }]} />
       </div>
       <div class="list mt12">
         <${MenuItem} icon="bell" title=${t('الإشعارات')} sub=${st.reminders.enabled ? t('مفعّلة الساعة {h}', { h: st.reminders.times.join(' · ') }) : t('متوقفة')} onClick=${() => go('reminders')} />

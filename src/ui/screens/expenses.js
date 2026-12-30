@@ -2,7 +2,7 @@ import { html, Fragment, useState, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, cashLedger, monthLocked, sharedMonth, memberSettles, budgets } from '../../data/store.js';
-import { useStore, Header, Empty, Money, curShort, curName, useProgressive, Seg, catName, expTitle, fitFont } from '../components.js';
+import { useStore, Header, Empty, Money, curShort, curName, useProgressive, Seg, catName, expTitle, fitFont, fitLabel } from '../components.js';
 import { go, toast, toastError, promptDialog, actionSheet, navState } from '../nav.js';
 import { openExpenseForm, openEntry } from './forms.js';
 import { catIcon, catColor, catOptions } from '../cats.js';
@@ -15,6 +15,7 @@ import { fmt, activeCurrencies } from '../../core/money.js';
 import { NotAllowed } from './common.js';
 import { SharedCard, SplitDetail, mName } from './split.js';
 import { editBox, openMove } from './cashbox.js';
+import { QuickBtn } from './quick.js';
 import { BudgetCard } from './budget.js';
 import { UpcomingCard } from './recurring.js';
 import { MonthBar, PeopleCard, PayRow, monthExpenses, monthPays, exportMonth, openSend, toggleLock } from './month.js';
@@ -71,14 +72,19 @@ function SummaryCard({ month, all, mo }) {
     const box = boxOf(c);
     const lowAt = L.box?.low?.[c] || 0;
     const low = box !== null && box >= 0 && lowAt > 0 && box < lowAt; // نزل عن الحد الذي حدده المستخدم
+    const lblExp = t('مصاريف {m}', { m: name });
+    const lblBox = t('رصيد الصندوق');
+    // التسميتان بحجم واحد يكفي أطولهما في سطر واحد (مع قلم التعديل). شارة «منخفض» معلّقة على طرف البلاطة فلا تزاحم التسمية
+    const lfit = fitLabel(Math.max(lblExp.length, lblBox.length + (isOwner() ? 4 : 0)));
     return html`<div class="hcur" key=${c}>
       <div class="htiles">
         <div class="htile">
-          <div class="hl">${t('مصاريف {m}', { m: name })}</div>
+          <div class="hl" style=${lfit}>${lblExp}</div>
           <div class="hv" style=${fit(total)}><${Count} v=${total} /> <small>${sym}</small></div>
         </div>
         <button class=${`htile hbox ${box !== null && (box < 0 || low) ? 'neg' : ''}`} onClick=${() => openBox(c)} aria-label=${t('تعديل رصيد الصندوق')}>
-          <div class="hl"><span class="grow">${t('رصيد الصندوق')}${low && html` <span class="hlow">${t('منخفض')}</span>`}</span>${isOwner() && html`<${Icon} name="edit" size=${14} />`}</div>
+          ${low && html`<span class="hlow">${t('منخفض')}</span>`}
+          <div class="hl" style=${lfit}><span class="grow">${lblBox}</span>${isOwner() && html`<${Icon} name="edit" size=${14} />`}</div>
           ${box === null
             ? html`<div class="hset"><${Icon} name="plus" size=${17} stroke=${3} />${t('حدّد الرصيد')}</div>`
             : html`<div class="hv" style=${fit(box)}><bdi dir="ltr">${box < 0 ? '−' : ''}<${Count} v=${Math.abs(box)} /></bdi> <small>${sym}</small></div>`}
@@ -189,9 +195,12 @@ export function ExpensesScreen({ pushed }) {
   const catOpts = [{ v: 'all', l: t('الكل'), icon: 'filter' }, ...catOptions(null).filter((o) => usedCats.has(o.v))];
   let last = '';
   return html`
-    <${Header} title=${t('المصاريف')} backBtn=${!!pushed} actions=${isOwner() && html`<button class="iconbtn" aria-label=${t('كشف الشهر PDF')} onClick=${() => (mo ? openSend(month) : exportMonth(month, book))}><${Icon} name="share" /></button>`} />
+    <${Header} title=${t('المصاريف')} backBtn=${!!pushed} actions=${html`${isOwner() && html`<button class="iconbtn soft" aria-label=${t('كشف الشهر PDF')} onClick=${() => (mo ? openSend(month) : exportMonth(month, book))}><${Icon} name="share" /></button>`}<${QuickBtn} />`} />
     <${MonthBar} value=${month} onChange=${go2} />
-    <div class="booktabs"><${Seg} small value=${book} onChange=${setBook} options=${[{ v: 'shop', l: t('مصاريف المحل') }, { v: 'personal', l: t('مصاريف شخصية') }]} /></div>
+    <div class="booktabs" role="tablist">
+      <button class=${`bk shop ${book === 'shop' ? 'on' : ''}`} role="tab" aria-selected=${book === 'shop' ? 'true' : 'false'} onClick=${() => setBook('shop')}><${Icon} name="store" size=${18} /><span>${t('مصاريف المحل')}</span></button>
+      <button class=${`bk personal ${book === 'personal' ? 'on' : ''}`} role="tab" aria-selected=${book === 'personal' ? 'true' : 'false'} onClick=${() => setBook('personal')}><${Icon} name="user" size=${18} /><span>${t('مصاريف شخصية')}</span></button>
+    </div>
     <div class="scroll monthview" ref=${scroller} onScroll=${onScroll} ...${swipe}><div class=${`page fabpage ${pushed ? '' : 'withnav'}`} key=${`${month}${book}`}>
       ${locked && !mo && html`<div class="note mb12"><${Icon} name="lock" size=${18} /><span class="grow">${t('هذا الشهر مقفل، فلا تتغير مصاريفه ولا دفعاته.')}</span><button class="link" onClick=${() => toggleLock(month)}>${t('فتح')}</button></div>`}
       ${personal ? html`<${PersonalCard} month=${month} all=${all} />` : html`<${SummaryCard} month=${month} all=${all} mo=${mo} />`}

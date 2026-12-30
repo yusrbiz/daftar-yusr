@@ -83,8 +83,9 @@ function WhatsNew({ close, v }) {
     <div class="sh-foot"><button class="btn primary block" onClick=${() => close()}>${t('رائع')}</button></div>`;
 }
 
-const START_TABS = ['home', 'customers', 'suppliers', 'expenses'];
-function startTab() { const v = settings().startTab; return START_TABS.includes(v) ? v : 'home'; }
+// لا توجد صفحة رئيسية: التطبيق يفتح على العملاء ما لم يختر المستخدم غيرها (ومن كان اختياره «الرئيسية» يفتح على العملاء)
+const START_TABS = ['customers', 'suppliers', 'expenses'];
+function startTab() { const v = settings().startTab; return START_TABS.includes(v) ? v : 'customers'; }
 
 /**
  * بعد أن يحمّل النظام جسر التطبيق نشدّد سياسة الأمان: لا يعمل أي سكربت مكتوب داخل الصفحة نفسها.

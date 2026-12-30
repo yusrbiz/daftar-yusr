@@ -54,7 +54,7 @@ export const DEFAULT_SETTINGS = {
   currencies: ['SAR', 'USD'],
   inactiveDays: 60,
   compressPhotos: true,
-  startTab: 'home', // الشاشة التي يبدأ عليها التطبيق: home | customers | suppliers | expenses
+  startTab: 'customers', // الشاشة التي يبدأ عليها التطبيق: customers | suppliers | expenses
   reminders: normalizeReminders(null), // التفاصيل في core/reminders.js
   waTemplates: {
     statement: 'مرحبًا [الاسم]، نرسل لك كشف حسابك لدى [اسم المحل] عن الفترة [الفترة]. يُرجى الاطلاع، وشكرًا لتعاملك معنا.',

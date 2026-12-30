@@ -4,7 +4,7 @@ import { Icon } from './icons.js';
 import { t, isEn, lang } from './i18n.js';
 import { fmt, CUR, cleanAmountInput, normalizeSeparators, toLatinDigits, activeCurrencies, rateBase, rateQuote } from '../core/money.js';
 import { subscribe, S } from '../data/store.js';
-import { back, navState, setTab } from './nav.js';
+import { back } from './nav.js';
 import { initials } from '../core/util.js';
 
 export function useStore() {
@@ -141,6 +141,12 @@ export function fitFont(maxRem, chars, widthExpr) {
   return chars > 6 ? `min(${maxRem}rem, calc((${widthExpr}) / ${(chars * 0.53).toFixed(2)}))` : `${maxRem}rem`;
 }
 
+/** حجم خط تسمية قصيرة داخل بلاطة نصف الشاشة، يصغر بقدر ما يلزم لتبقى في سطر واحد */
+export function fitLabel(chars, maxRem = 0.84) {
+  // ‎--tile-w عرض البلاطة من الداخل (يحدده CSS حسب عرض الشاشة). متوسط عرض الحرف مقيس: العربية أضيق، واللاتينية والأردية أعرض
+  return `font-size:min(${maxRem}rem, calc(var(--tile-w, 50vw - 66px) / ${(chars * ({ ar: 0.5, ur: 0.58 }[lang()] || 0.57)).toFixed(2)}))`;
+}
+
 export function Bal({ cents, currency, size, zeroText }) {
   const side = cents > 0 ? 'me' : cents < 0 ? 'on' : 'zero';
   const style = size ? `font-size:${size}` : '';
@@ -177,15 +183,14 @@ export function TypeIcon({ type, size = 20 }) {
 }
 
 // ---------- الهيكل ----------
-export function Header({ title, sub, backBtn = true, onBack, actions, elev }) {
+export function Header({ title, sub, count, countLabel, backBtn = true, onBack, actions, elev }) {
   return html`<div class=${`top ${elev ? 'elev' : ''}`}>
     ${backBtn && html`<button class="iconbtn" aria-label=${t('رجوع')} onClick=${() => (onBack ? onBack() : back())}><${Icon} name="back" class="flipx" /></button>`}
     <div class="t-wrap" style=${backBtn ? '' : 'padding:0 10px'}>
-      <h1 class="wrapname">${title}</h1>
+      <h1 class="wrapname">${title}${count != null && html` <span class="t-cnt num" aria-label=${countLabel || ''}>${count}</span>`}</h1>
       ${sub && html`<div class="t-sub">${sub}</div>`}
     </div>
     ${actions}
-    ${backBtn && (navState.stack.length > 1 || navState.tab !== 'home') && html`<button class="iconbtn" aria-label=${t('الرئيسية')} onClick=${() => setTab('home')}><${Icon} name="home" /></button>`}
   </div>`;
 }
 

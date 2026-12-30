@@ -2103,8 +2103,8 @@ export default {
 "تعديل الرصيد": "Bakiye düzeltmesi",
 "تعديل رصيد الصندوق": "Kasa bakiyesini düzenle",
 "حدّد الرصيد": "Bakiye gir",
-"إجمالي ما على العملاء": "Müşterilerin toplam borcu",
-"إجمالي ما للموردين": "Tedarikçilere toplam borç",
+"إجمالي ما على العملاء": "Toplam müşteri borcu",
+"إجمالي ما للموردين": "Toplam tedarikçi borcu",
 "عملاء عليهم دين: {n}": "Borçlu müşteri: {n}",
 "موردون لهم دين: {n}": "Borçlu olunan tedarikçi: {n}",
 "لا يوجد أحد في الأرشيف": "Arşivde kimse yok",
@@ -2135,5 +2135,7 @@ export default {
 "حُصّل هذا الشهر": "Bu ay tahsil edilen",
 "دُفع هذا الشهر": "Bu ay ödenen",
 "حد تنبيه الصندوق": "Kasa uyarı sınırı",
-"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Dükkân giderleri ile kişisel giderleriniz artık iki ayrı defter; kişisel giderler dükkân kasasından düşülmez"
+"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Dükkân giderleri ile kişisel giderleriniz artık iki ayrı defter; kişisel giderler dükkân kasasından düşülmez",
+"التطبيق يفتح على العملاء مباشرة: حُذفت الصفحة الرئيسية، وانتقل «بحث في الحركات» إلى «المزيد»": "Uygulama artık doğrudan Müşteriler ile açılıyor: Ana sayfa kaldırıldı, «İşlemlerde ara» «Daha fazla» bölümüne taşındı",
+"التسجيل بالصوت صار زرًا في أعلى العملاء والموردين والمصاريف": "Sesle kayıt artık Müşteriler, Tedarikçiler ve Giderler sayfalarının üstünde bir düğme"
 };

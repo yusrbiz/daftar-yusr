@@ -207,17 +207,13 @@ export function openQuickEntry(text = '', listen = false) {
   return openSheet(QuickEntry, { text, listen }, { full: true });
 }
 
-/** شريط الرئيسية */
-export function QuickBar() {
+/**
+ * زر التسجيل بالصوت في أعلى العملاء والموردين والمصاريف (بجانب زر التذكير).
+ * يفتح «سجّل بجملة» ويبدأ الاستماع فورًا. على جهاز بلا إدخال صوتي يفتحها للكتابة، وأيقونته تتغير تبعًا لذلك.
+ */
+export function QuickBtn() {
   const [mic, setMic] = useState(false);
   useEffect(() => { speechAvailable().then(setMic); }, []);
   if (!can('tx.create') && !(can('expense.view') && can('expense.create'))) return null;
-  return html`<div class="quickbar mt12">
-    <button class="qb-main" onClick=${() => openQuickEntry()}>
-      <span class="qb-ico"><${Icon} name="sparkles" size=${18} /></span>
-      <span class="grow"><b>${t('سجّل بجملة')}</b><span class="tiny muted" style="display:block">${t('مثال: دفعة 50 من {name}', { name: exampleName() })}</span></span>
-      ${!mic && html`<${Icon} name="chevL" size=${18} />`}
-    </button>
-    ${mic && html`<button class="qb-mic" aria-label=${t('تسجيل بالصوت')} onClick=${() => openQuickEntry('', true)}><${Icon} name="mic" size=${20} /></button>`}
-  </div>`;
+  return html`<button class="iconbtn soft qbtn" aria-label=${mic ? t('تسجيل بالصوت') : t('سجّل بجملة')} onClick=${() => openQuickEntry('', mic)}><${Icon} name=${mic ? 'mic' : 'sparkles'} /></button>`;
 }

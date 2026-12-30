@@ -7,7 +7,7 @@ import { ContactRow, TxRow, dueLabel, SectionTitle, daysText } from './common.js
 import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
 import { openContactForm, openNewTx, openSettleForm, openDiscountForm, termText } from './forms.js';
 import { openInMaps, openDirections } from '../map.js';
-import { FLOW_META, FLOWS, typeForFlow, flowHint, fitFont } from '../components.js';
+import { FLOW_META, FLOWS, typeForFlow, flowHint, fitFont, fitLabel } from '../components.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
@@ -16,6 +16,9 @@ import { Count } from '../motion.js';
 import { monthKey } from '../../core/shared.js';
 import { callPhone, openWhatsAppText } from '../../platform/native.js';
 import { fillTemplate, openWaText } from './statement.js';
+import { QuickBtn } from './quick.js';
+import { Banners, GettingStarted, StartSteps } from './start.js';
+import { RecurringDueCard } from './recurring.js';
 
 function lastPeopleFilter() {
   try { const v = localStorage.getItem('daftar.pf'); if (v === 'customers' || v === 'suppliers') return v; } catch (_) { /* */ }
@@ -43,14 +46,17 @@ function SideHero({ side, rows, onLate }) {
   }
   const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || T[c]), ...Object.keys(T)])];
   const fit = (v) => `font-size:${fitFont(1.62, fmt(v).length + 3, '50vw - 64px')}`;
+  const l1 = t(sup ? 'إجمالي ما للموردين' : 'إجمالي ما على العملاء');
+  const l2 = t(sup ? 'دُفع هذا الشهر' : 'حُصّل هذا الشهر');
+  const lfit = fitLabel(Math.max(l1.length, l2.length));
   return html`<div class=${`mhero shero ${sup ? 'sup' : 'cus'}`}>
     ${curs.map((c) => {
       const x = T[c] || { main: 0, other: 0, late: 0, n: 0, month: 0 };
       const late = Math.min(x.late, x.main);
       return html`<div class="hcur" key=${c}>
         <div class="htiles">
-          <div class="htile"><div class="hl">${t(sup ? 'إجمالي ما للموردين' : 'إجمالي ما على العملاء')}</div><div class="hv" style=${fit(x.main)}><${Count} v=${x.main} /> <small>${curShort(c)}</small></div></div>
-          <div class="htile"><div class="hl">${t(sup ? 'دُفع هذا الشهر' : 'حُصّل هذا الشهر')}</div><div class="hv" style=${fit(x.month)}><${Count} v=${x.month} /> <small>${curShort(c)}</small></div></div>
+          <div class="htile"><div class="hl" style=${lfit}>${l1}</div><div class="hv" style=${fit(x.main)}><${Count} v=${x.main} /> <small>${curShort(c)}</small></div></div>
+          <div class="htile"><div class="hl" style=${lfit}>${l2}</div><div class="hv" style=${fit(x.month)}><${Count} v=${x.month} /> <small>${curShort(c)}</small></div></div>
         </div>
         ${late > 0 && html`<div class="slate" role="img" aria-label=${`${t('متأخر')} ${Math.round((late / x.main) * 100)}%`}><i style=${`width:${Math.max(4, (late / x.main) * 100)}%`}></i></div>`}
         <div class="hchips">
@@ -91,6 +97,10 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   // أسماء هذه الصفحة كلها (بلا تصفية) لحساب الإجمالي في أعلاها
   const sideRows = side && !q ? contactsList({}).filter(({ c }) => onSide(c)) : [];
   const pickSort = (v) => { setSort(v); setDir(DEF_DIR[v]); };
+  const count = [...S.contacts.values()].filter((c) => !c.archived && (!side || onSide(c))).length;
+  // صفحة العملاء هي أول ما يفتح عليه التطبيق: تحمل التنبيهات المهمة وبداية المستخدم الجديد
+  const landing = side === 'customers' && !pushed;
+  const fresh = landing && owner && S.contacts.size === 0; // بطاقة البداية والبيانات التجريبية لصاحب الدفتر فقط
   const DIR_TXT = {
     recent: { desc: 'الأحدث حركة أولًا', asc: 'الأقدم حركة أولًا' },
     balance: { desc: 'الأكبر مبلغًا أولًا', asc: 'الأصغر مبلغًا أولًا' },
@@ -106,10 +116,13 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
     { v: 'name', l: t('الاسم') },
   ];
   return html`
-    <${Header} title=${archive ? t('الأرشيف') : side ? t(side === 'suppliers' ? 'الموردين' : 'العملاء') : t('الأشخاص')} sub=${archive ? '' : side ? t(side === 'suppliers' ? '{n} مورد' : '{n} عميل', { n: [...S.contacts.values()].filter((c) => !c.archived && onSide(c)).length }) : t('{n} شخص', { n: [...S.contacts.values()].filter((c) => !c.archived).length })} backBtn=${!!pushed}
-      actions=${!archive && html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button>${can('contact.create') && html`<button class="iconbtn soft" aria-label=${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}><${Icon} name="userPlus" /></button>`}`} />
+    <${Header} title=${archive ? t('الأرشيف') : side ? t(side === 'suppliers' ? 'الموردين' : 'العملاء') : t('الأشخاص')} count=${archive ? null : count} countLabel=${archive ? '' : side ? t(side === 'suppliers' ? '{n} مورد' : '{n} عميل', { n: count }) : t('{n} شخص', { n: count })} backBtn=${!!pushed}
+      actions=${!archive && html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button><${QuickBtn} />${can('contact.create') && html`<button class="iconbtn soft" aria-label=${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}><${Icon} name="userPlus" /></button>`}`} />
     <div class="scroll"><div class=${`page ${pushed ? '' : 'withnav'}`}>
+      ${landing && html`<${Banners} />`}
       ${side && !q && sideRows.length > 0 && html`<${SideHero} side=${side} rows=${sideRows} onLate=${() => setFilter('overdue')} />`}
+      ${landing && owner && !q && html`<${RecurringDueCard} /><${StartSteps} />`}
+      ${fresh ? html`<${GettingStarted} />` : html`
       <div class=${`search ${side && !q && sideRows.length > 0 ? 'mt12' : ''}`}><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالاسم أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} />
         ${q && html`<button class="iconbtn clear" onClick=${() => setQ('')}><${Icon} name="x" size=${18} /></button>`}</div>
       <div class="sortbar mt12">
@@ -132,7 +145,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
               ? html`<${Empty} icon="archive" title=${t('لا يوجد أحد في الأرشيف')} text=${t('من تؤرشفه من صفحته يظهر هنا، وتستطيع إعادته في أي وقت.')} />`
             : html`<${Empty} icon="search" title=${t('لا توجد نتائج')} text=${q ? t('جرّب كتابة جزء من الاسم أو آخر أرقام الهاتف.') : t('لا يوجد أشخاص ضمن هذا الفلتر.')} />`
           : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} quick=${can('tx.create')} />`)}</div>${sentinel}`}
-      </div>
+      </div>`}
     </div></div>`;
 }
 

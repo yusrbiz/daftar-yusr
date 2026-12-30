@@ -4,7 +4,7 @@ import { Icon } from './icons.js';
 import { t } from './i18n.js';
 
 let keySeq = 0;
-export const navState = { tab: 'home', stack: [], overlays: [], toast: null, busy: null };
+export const navState = { tab: 'customers', stack: [], overlays: [], toast: null, busy: null };
 const subs = new Set();
 export function onNav(fn) { subs.add(fn); return () => subs.delete(fn); }
 function notify() { for (const f of subs) f(); }
@@ -40,7 +40,7 @@ export function setTab(tab) {
 export function resetNav() {
   navState.stack = [];
   navState.overlays = [];
-  navState.tab = 'home';
+  navState.tab = 'customers';
   notify();
 }
 

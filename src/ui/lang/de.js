@@ -2103,8 +2103,8 @@ export default {
 "تعديل الرصيد": "Stand korrigiert",
 "تعديل رصيد الصندوق": "Kassenstand ändern",
 "حدّد الرصيد": "Stand festlegen",
-"إجمالي ما على العملاء": "Offene Forderungen an Kunden",
-"إجمالي ما للموردين": "Offene Schulden bei Lieferanten",
+"إجمالي ما على العملاء": "Kundenforderungen",
+"إجمالي ما للموردين": "Lieferantenschulden",
 "عملاء عليهم دين: {n}": "Kunden mit Schulden: {n}",
 "موردون لهم دين: {n}": "Lieferanten mit Forderung: {n}",
 "لا يوجد أحد في الأرشيف": "Niemand im Archiv",
@@ -2132,8 +2132,10 @@ export default {
 "مصروف شخصي": "Private Ausgabe",
 "شخصي: لا يُقسم على أحد ولا يُخصم من صندوق المحل.": "Privat: wird mit niemandem geteilt und nicht von der Geschäftskasse abgezogen.",
 "المصاريف الشخصية: {m}": "Private Ausgaben: {m}",
-"حُصّل هذا الشهر": "Diesen Monat erhalten",
-"دُفع هذا الشهر": "Diesen Monat bezahlt",
+"حُصّل هذا الشهر": "Im Monat erhalten",
+"دُفع هذا الشهر": "Im Monat bezahlt",
 "حد تنبيه الصندوق": "Warngrenze der Kasse",
-"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Geschäftsausgaben und Ihre privaten Ausgaben sind jetzt zwei getrennte Bücher; private werden nicht von der Geschäftskasse abgezogen"
+"مصاريف المحل ومصاريفك الشخصية صارتا دفترين منفصلين، والشخصية لا تُخصم من صندوق المحل": "Geschäftsausgaben und Ihre privaten Ausgaben sind jetzt zwei getrennte Bücher; private werden nicht von der Geschäftskasse abgezogen",
+"التطبيق يفتح على العملاء مباشرة: حُذفت الصفحة الرئيسية، وانتقل «بحث في الحركات» إلى «المزيد»": "Die App öffnet jetzt direkt bei den Kunden: Die Startseite entfällt, «Vorgänge durchsuchen» liegt unter «Mehr»",
+"التسجيل بالصوت صار زرًا في أعلى العملاء والموردين والمصاريف": "Die Spracheingabe ist jetzt eine Taste oben bei Kunden, Lieferanten und Ausgaben"
 };
