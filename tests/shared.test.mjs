@@ -90,3 +90,14 @@ test('إشعار كشف الشهر: آخر يوم من الشهر فقط، وع�
   assert.deepEqual(run({ now: new Date(2026, 11, 31, 21) }), [['2027-01', 31, 20]]); // مرّ وقت اليوم
   assert.deepEqual(run({ r: { days: [0], monthTime: '09:30' } }).length, 2); // يصل ولو في يوم راحة
 });
+
+test('المصروف الشخصي خارج التقسيم: لا يدخل الإجمالي ولا الأنصبة ولا الصندوق', () => {
+  const base = { cfg: cfg({ '2026-12': ['me', 'a'] }), until: '2026-12', pays: [pay('2026-12', 'a', 30000)] };
+  const shop = [ex('2026-12-03', 40000), ex('2026-12-09', 20000)];
+  const plain = sharedBook({ ...base, expenses: shop });
+  const mixed = sharedBook({ ...base, expenses: [...shop, ex('2026-12-05', 99900, { personal: true, cash: false }), ex('2026-12-20', 12345, { personal: true })] });
+  const x = mixed.get('2026-12').cur.SAR;
+  assert.deepEqual([x.total, x.each, x.box], [60000, 30000, -30000]);
+  assert.deepEqual(mixed.get('2026-12'), plain.get('2026-12'));
+  check(mixed);
+});

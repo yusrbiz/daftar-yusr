@@ -697,6 +697,7 @@ function ExpenseForm({ close, correct, pre, tabs }) {
   const [skip, setSkip] = useState(orig?.skip || []);
   const [method, setMethod] = useState(orig ? orig.method || (orig.cash === false && !orig.payer && !orig.split ? 'card' : 'cash') : 'cash');
   const [payee, setPayee] = useState(orig?.payee || '');
+  const [personal, setPersonal] = useState(!!(orig ? orig.personal : pre?.personal)); // مصروف شخصي: خارج دفتر المحل
   const [more, setMore] = useState(!!(orig && (orig.payee || orig.method || orig.skip || orig.split)) || !!kv('expMore'));
   const boxOn = !!cashbox();
   const [saving, setSaving] = useState(false);
@@ -709,10 +710,10 @@ function ExpenseForm({ close, correct, pre, tabs }) {
   const cents = parsed.ok ? parsed.cents : 0;
   // أسماء الشهر الذي يقع فيه تاريخ المصروف
   const oldSplit = !!orig?.split;
-  const names = oldSplit ? [] : monthNames(monthKey(when ? new Date(when) : new Date()));
+  const names = oldSplit || personal ? [] : monthNames(monthKey(when ? new Date(when) : new Date()));
   const people = payer !== 'box' && !names.includes(payer) && orig?.payer === payer ? [...names, payer] : names;
   const who = people.includes(payer) ? payer : 'box';
-  const freq = useMemo(() => (orig || pre?.amount ? [] : frequentExpenses()), []);
+  const freq = useMemo(() => (orig || pre?.amount ? [] : frequentExpenses(4, personal)), [personal]);
   const fillFrom = (e) => { setAmount(centsToInput(e.amount)); setCurrency(e.currency); setCat(e.categoryId); setNote(e.note || ''); if (e.payee) setPayee(e.payee); };
   const toggleMore = () => { const v = !more; setMore(v); import('../../data/store.js').then((m) => m.setKV('expMore', v)); };
 
@@ -725,6 +726,7 @@ function ExpenseForm({ close, correct, pre, tabs }) {
       const input = {
         id: formId, amount: cents, currency, categoryId: cat, note, occurredAt: when ? localInputToISO(when) : undefined, attachments: atts, split: splitInput(split),
         cash: oldSplit ? undefined : who === 'box' ? method === 'cash' : false, payer: who, skip: skip.filter((m) => names.includes(m)), method, payee,
+        personal: oldSplit ? false : personal,
       };
       let e;
       if (orig) {
@@ -737,11 +739,11 @@ function ExpenseForm({ close, correct, pre, tabs }) {
       close(e);
     } catch (ex) { setSaving(false); setErr(t(ex.message, ex.params)); }
   };
-  const sugg = more ? recentPayees(payee) : [];
-  const brief = [when ? fmtDate(localInputToISO(when)) : '', who === 'box' && method !== 'cash' ? t(METHOD_TXT[method]) : '', payee, atts.length ? `${t('المرفقات')} ${atts.length}` : ''].filter(Boolean).join(' · ');
+  const sugg = more ? recentPayees(payee, 6, personal) : [];
+  const brief = [when ? fmtDate(localInputToISO(when)) : '', personal ? '' : who === 'box' && method !== 'cash' ? t(METHOD_TXT[method]) : '', payee, atts.length ? `${t('المرفقات')} ${atts.length}` : ''].filter(Boolean).join(' · ');
 
   return html`
-    <${SheetHead} title=${orig ? t('تصحيح مصروف') : t('إضافة مصروف')} close=${() => close()} />
+    <${SheetHead} title=${orig ? t('تصحيح مصروف') : personal ? t('مصروف شخصي') : t('إضافة مصروف')} close=${() => close()} />
     <div class="sh-body">
       ${tabs}
       <div class="amount-box">
@@ -759,7 +761,9 @@ function ExpenseForm({ close, correct, pre, tabs }) {
       <button class="morebtn mt12" aria-expanded=${more ? 'true' : 'false'} onClick=${toggleMore}><span class="grow"><b class="small">${t('تفاصيل أكثر')}</b>${!more && html`<div class="tiny muted wrapname">${brief || t('التاريخ، طريقة الدفع، دُفع لمن، صورة الفاتورة')}</div>`}</span><${Icon} name="chevD" size=${18} class=${more ? 'flipy' : ''} /></button>
       ${more && html`
         <${Field} label=${t('التاريخ والوقت')} hint=${when ? '' : t('الآن (تلقائي)')}><${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} /></${Field}>
-        ${who === 'box' && !oldSplit && html`<${Field} label=${t('طريقة الدفع')} hint=${boxOn ? (method === 'cash' ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')) : ''}>
+        ${!oldSplit && html`<${Field} label=${t('نوع المصروف')} hint=${personal ? t('شخصي: لا يُقسم على أحد ولا يُخصم من صندوق المحل.') : ''}>
+          <${Seg} small value=${personal ? 'personal' : 'shop'} onChange=${(v) => setPersonal(v === 'personal')} options=${[{ v: 'shop', l: t('المحل') }, { v: 'personal', l: t('شخصي') }]} /></${Field}>`}
+        ${who === 'box' && !oldSplit && !personal && html`<${Field} label=${t('طريقة الدفع')} hint=${boxOn ? (method === 'cash' ? t('يُخصم من رصيد الصندوق') : t('دُفع بالبطاقة أو تحويل، لا يغيّر الصندوق')) : ''}>
           <${Seg} small value=${method} onChange=${setMethod} options=${Object.entries(METHOD_TXT).map(([v, l]) => ({ v, l: t(l) }))} /></${Field}>`}
         <${Field} label=${t('دُفع لمن؟ (اختياري)')}><input class="input" value=${payee} placeholder=${t('مثال: شركة الكهرباء')} onInput=${(e) => setPayee(e.target.value)} /></${Field}>
         ${sugg.length > 0 && html`<div class="row wrap gap6 mt8">${sugg.map((x) => html`<button class="chip soft" onClick=${() => setPayee(x)}>${x}</button>`)}</div>`}
@@ -778,13 +782,13 @@ function ExpenseForm({ close, correct, pre, tabs }) {
 /** نافذة الإدخال: مصروف أو دفعة من شخص (التبويبان يظهران فقط إذا كان في الشهر تقسيم) */
 function EntrySheet({ close, kind = 'expense', month, pre, pay }) {
   const [k, setK] = useState(kind);
-  const tabs = monthNames(month).length > 0 ? html`<${MonthTabs} value=${k} onChange=${setK} />` : null;
+  const tabs = !pre?.personal && monthNames(month).length > 0 ? html`<${MonthTabs} value=${k} onChange=${setK} />` : null;
   return k === 'pay' ? html`<${PayForm} close=${close} month=${month} tabs=${pay?.id ? null : tabs} ...${pay || {}} />` : html`<${ExpenseForm} close=${close} pre=${pre} tabs=${tabs} />`;
 }
 /** month: الشهر المعروض. إن لم يكن الشهر الحالي فالتاريخ الافتراضي آخر يوم فيه */
-export function openEntry({ kind = 'expense', month = monthKey(), pay } = {}) {
+export function openEntry({ kind = 'expense', month = monthKey(), pay, personal = false } = {}) {
   const [y, m] = month.split('-').map(Number);
-  const pre = month === monthKey() ? undefined : { when: new Date(y, m, 0, 12, 0).toISOString() };
+  const pre = month === monthKey() ? (personal ? { personal } : undefined) : { when: new Date(y, m, 0, 12, 0).toISOString(), personal };
   return openSheet(EntrySheet, { kind, month, pre, pay }, { full: true });
 }
 

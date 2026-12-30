@@ -35,12 +35,12 @@ export function BudgetCard({ expenses }) {
 /** تنبيه الميزانية المستحق بعد حفظ مصروف في الشهر الحالي، أو null */
 export function budgetNotice(e) {
   const b = budgets();
-  if (!b || !e || e.status === 'void') return null;
+  if (!b || !e || e.status === 'void' || e.personal) return null; // الميزانية لمصاريف المحل
   const d = new Date(e.occurredAt);
   const now = new Date();
   if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return null;
   const { start, end } = monthRange(now.getFullYear(), now.getMonth());
-  const al = budgetAlert(b, expensesIn(start, end), e);
+  const al = budgetAlert(b, expensesIn(start, end, { book: 'shop' }), e);
   if (!al) return null;
   const sym = curShort(al.currency);
   const p = { cat: catName(S.categories.get(al.categoryId)), spent: `${fmt(al.spent)} ${sym}`, budget: `${fmt(al.budget)} ${sym}`, pct: al.pct };

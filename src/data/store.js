@@ -1326,7 +1326,7 @@ function cleanMethod(e, input) {
 /** الشهور التي فيها مصاريف أو دفعات */
 function activeMonths() {
   const out = new Set();
-  for (const e of S.expenses.values()) if (e.status === 'active') out.add(monthKey(new Date(e.occurredAt)));
+  for (const e of S.expenses.values()) if (e.status === 'active' && !e.personal) out.add(monthKey(new Date(e.occurredAt)));
   for (const p of sharedPays()) if (p.status !== 'void') out.add(p.month);
   return out;
 }
@@ -1457,10 +1457,17 @@ export function addExpense(input) {
     if (input.oldSyp) e.oldSyp = input.oldSyp;
     if (input.correctionOf) e.correctionOf = input.correctionOf;
     if (input.cash === false) e.cash = false;
-    assertMonthOpen(e.occurredAt);
-    const split = cleanSplit(input.split, e.amount);
-    if (split) e.split = split; else Object.assign(e, cleanPayer(input));
-    cleanMethod(e, input);
+    if (input.personal) {
+      // مصروف شخصي: خارج دفتر المحل، فلا يُقسم ولا يُخصم من الصندوق ولا يمنعه إقفال الشهر
+      e.personal = true;
+      e.cash = false;
+      cleanMethod(e, { payee: input.payee });
+    } else {
+      assertMonthOpen(e.occurredAt);
+      const split = cleanSplit(input.split, e.amount);
+      if (split) e.split = split; else Object.assign(e, cleanPayer(input));
+      cleanMethod(e, input);
+    }
     const ops = [kvOp('counters', counters), { store: 'expenses', op: 'add', value: e }, ...attachmentOps(input.attachments, 'expense', e.id), auditOp('expense.create', 'expense', e.id, { after: e })];
     await commit(ops, () => {
       S.kv.counters = counters;
@@ -1476,7 +1483,7 @@ export function voidExpense(id, reason) {
     assertCan('expense.void');
     const before = S.expenses.get(id);
     if (!before) fail('المصروف غير موجود');
-    assertMonthOpen(before.occurredAt);
+    if (!before.personal) assertMonthOpen(before.occurredAt);
     if (!reason || !reason.trim()) fail('اكتب سبب الإلغاء');
     const next = { ...before, status: 'void', voidReason: reason.trim(), voidedAt: nowISO(), voidedBy: actor().by };
     await commit([{ store: 'expenses', op: 'put', value: next }, auditOp('expense.void', 'expense', id, { before, after: next, reason })], () => { S.expenses.set(id, next); }, { kind: 'expense.void', ref: before.ref, amount: before.amount, currency: before.currency, name: before.note || S.categories.get(before.categoryId)?.name || '' });
@@ -1496,12 +1503,19 @@ export function correctExpense(id, input, reason) {
       id: uid(), ref: counters.exp, amount: input.amount, currency: input.currency, categoryId: input.categoryId || '', note: (input.note || '').trim(),
       occurredAt: input.occurredAt || orig.occurredAt, createdAt: nowISO(), status: 'active', createdBy: a.by, device: a.device, correctionOf: id, attachmentCount: orig.attachmentCount || 0,
     };
-    assertMonthOpen(orig.occurredAt);
-    assertMonthOpen(e.occurredAt);
-    if ((input.cash !== undefined ? input.cash : orig.cash) === false) e.cash = false;
-    const split = cleanSplit(input.split, e.amount);
-    if (split) e.split = split; else Object.assign(e, cleanPayer(input));
-    cleanMethod(e, input);
+    const personal = input.personal !== undefined ? !!input.personal : !!orig.personal;
+    if (!orig.personal) assertMonthOpen(orig.occurredAt);
+    if (personal) {
+      e.personal = true;
+      e.cash = false;
+      cleanMethod(e, { payee: input.payee });
+    } else {
+      assertMonthOpen(e.occurredAt);
+      if ((input.cash !== undefined ? input.cash : orig.cash) === false) e.cash = false;
+      const split = cleanSplit(input.split, e.amount);
+      if (split) e.split = split; else Object.assign(e, cleanPayer(input));
+      cleanMethod(e, input);
+    }
     const voided = { ...orig, status: 'void', voidReason: `تصحيح: ${reason.trim()}`, voidedAt: nowISO(), voidedBy: a.by, correctedBy: e.id };
     const atts = attachmentsOf(id).map((x) => ({ ...x, ownerId: e.id, movedFrom: id }));
     await commit([
@@ -1536,10 +1550,11 @@ export function archiveCategory(id, archived) {
   });
 }
 
-export function expensesIn(startISO, endISO, { includeVoid = false } = {}) {
+/** book: 'shop' مصاريف المحل فقط، 'personal' الشخصية فقط، وبدونه الكل */
+export function expensesIn(startISO, endISO, { includeVoid = false, book } = {}) {
   const u = session();
   return [...S.expenses.values()]
-    .filter((e) => (includeVoid || e.status !== 'void') && (!startISO || e.occurredAt >= startISO) && (!endISO || e.occurredAt <= endISO))
+    .filter((e) => (includeVoid || e.status !== 'void') && (!startISO || e.occurredAt >= startISO) && (!endISO || e.occurredAt <= endISO) && (!book || (book === 'personal') === !!e.personal))
     .filter((e) => u.role === 'owner' || e.createdBy === u.userId)
     .sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1));
 }
@@ -1841,7 +1856,7 @@ export function cashbox() { return S.kv.cashbox && S.kv.cashbox.startedAt ? S.kv
 export function cashMoves() { return S.kv.cashMoves || []; }
 /** هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والديون (بضاعة أو قرض) لا، ما لم يغيّرها المستخدم */
 export function txCash(t) { return typeof t.cash === 'boolean' ? t.cash : t.type === 'received' || t.type === 'paid'; }
-export function expenseCash(e) { return e.cash !== false; }
+export function expenseCash(e) { return e.cash !== false && !e.personal; }
 
 let cashCache = { ver: -1, data: null };
 export function cashLedger() {
@@ -1895,10 +1910,33 @@ export function startCashbox(opening) {
       clean[cur] = v;
     }
     const before = S.kv.cashbox || null;
-    const next = { startedAt: nowISO(), opening: clean };
+    const next = { startedAt: nowISO(), opening: clean, ...(before?.low ? { low: before.low } : {}) };
     await commit([kvOp('cashbox', next), auditOp('cash.start', 'settings', 'cashbox', { before, after: next })], () => { S.kv.cashbox = next; }, { kind: 'cash.start', amounts: clean });
     return next;
   });
+}
+
+/** حد التنبيه: إن نزل رصيد العملة عنه يُنبَّه المستخدم. صفر = بلا تنبيه */
+export function setCashLow(currency, cents) {
+  return serial(async () => {
+    assertCan('settings');
+    const box = cashbox();
+    if (!box) fail('ابدأ الصندوق أولًا');
+    if (!CUR[currency]) fail('اختر العملة');
+    if (!Number.isSafeInteger(cents) || cents < 0) fail('أدخل مبلغًا صحيحًا');
+    if ((box.low?.[currency] || 0) === cents) return;
+    const low = { ...(box.low || {}) };
+    if (cents) low[currency] = cents; else delete low[currency];
+    const next = { ...box, low };
+    if (!Object.keys(low).length) delete next.low;
+    await commit([kvOp('cashbox', next), auditOp('cash.low', 'settings', 'cashbox', { before: box, after: next })], () => { S.kv.cashbox = next; }, { kind: 'cash.low', amount: cents, currency });
+  });
+}
+/** العملات التي نزل رصيد صندوقها الآن عن حد التنبيه */
+export function cashLowNow() {
+  const L = cashLedger();
+  const low = L.box?.low || {};
+  return Object.keys(low).filter((c) => (L.bal[c] || 0) < low[c]);
 }
 
 /** إيداع أو سحب يدوي، أو تسوية جرد (kind: in | out | adjust) */

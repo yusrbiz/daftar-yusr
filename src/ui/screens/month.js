@@ -23,7 +23,8 @@ import { shareToWhatsApp, openWhatsAppText, shareFiles, onAppState, platform } f
 
 const ymOf = (key) => { const [y, m] = key.split('-').map(Number); return { y, m: m - 1 }; };
 export const monthTitle = (key) => { const { y, m } = ymOf(key); return `${monthName(m)} ${y}`; };
-export const monthExpenses = (key) => { const { y, m } = ymOf(key); const { start, end } = monthRange(y, m); return expensesIn(start, end); };
+/** مصاريف الشهر في دفتر واحد: المحل (الافتراضي) أو الشخصي */
+export const monthExpenses = (key, book = 'shop') => { const { y, m } = ymOf(key); const { start, end } = monthRange(y, m); return expensesIn(start, end, { book }); };
 export const monthPays = (key) => sharedPays().filter((p) => p.month === key && p.status !== 'void').sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1));
 const money = (v, c) => `${fmt(Math.abs(v))}${c ? ` ${curShort(c)}` : ''}`;
 
@@ -429,12 +430,16 @@ function SendSheet({ close, month, only }) {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const INK = '#0B5D4E';
 
+const docTitle = (month, book) => (book === 'personal' ? t('المصاريف الشخصية: {m}', { m: monthTitle(month) }) : t('كشف مصاريف {m}', { m: monthTitle(month) }));
+
 /** مستند الشهر: الملخص، حساب الأشخاص، توزيع المصاريف، ثم كل المصاريف والدفعات */
-export function buildMonthDoc(month) {
-  const mo = sharedMonth(month);
+export function buildMonthDoc(month, book = 'shop') {
+  // الكشف الشخصي: قائمة مصاريف صاحب الدفتر وحده، بلا أشخاص ولا دفعات ولا صندوق
+  const personal = book === 'personal';
+  const mo = personal ? null : sharedMonth(month);
   const b = business() || {};
-  const allEx = monthExpenses(month);
-  const allPays = monthPays(month);
+  const allEx = monthExpenses(month, book);
+  const allPays = personal ? [] : monthPays(month);
   const list = [...new Set([...(mo ? curs(mo) : []), ...allEx.map((e) => e.currency)])];
   const used = list.filter((c) => allEx.some((e) => e.currency === c) || allPays.some((p) => p.currency === c) || (mo && Object.values(mo.cur[c]?.rows || {}).some((r) => r.net || r.open)));
   const sections = [];
@@ -488,7 +493,7 @@ export function buildMonthDoc(month) {
     }
   }
   const old = mo?.names.length ? allEx.filter((e) => e.split).length : 0;
-  return { style: 'month', ...(old ? { notice: t('فيها {n} مقسّمة بالطريقة السابقة ولا تدخل في هذا التقسيم.', { n: old }) } : {}), title: t('كشف مصاريف {m}', { m: monthTitle(month) }), header: { shop: b.name, shopSub: b.phone, docLines: [`${t('تاريخ الإصدار')}: ${fmtDate(nowISO())}`] }, contLabel: monthTitle(month), sections };
+  return { style: 'month', ...(old ? { notice: t('فيها {n} مقسّمة بالطريقة السابقة ولا تدخل في هذا التقسيم.', { n: old }) } : {}), title: docTitle(month, book), header: { shop: b.name, shopSub: b.phone, docLines: [`${t('تاريخ الإصدار')}: ${fmtDate(nowISO())}`] }, contLabel: monthTitle(month), sections };
 }
 
 /** ملف PDF جاهز للإرسال */
@@ -499,9 +504,10 @@ async function monthPdfFile(month) {
   return writeTemp(`${safeFileName(t('كشف مصاريف {m}', { m: monthTitle(month) }))}.pdf`, r.pdf, 'application/pdf');
 }
 
-export async function exportMonth(month) {
-  if (!monthExpenses(month).length && !monthPays(month).length) { toast(t('لا توجد مصاريف في هذا الشهر'), 'warn'); return; }
-  if (!(await needMyName(month))) return;
-  const v = await actionSheet(t('كشف مصاريف {m}', { m: monthTitle(month) }), [{ value: 'pdf', label: 'PDF', sub: t('للإرسال أو الطباعة'), icon: 'file' }, { value: 'image', label: t('صورة'), sub: t('مناسبة لمجموعة واتساب'), icon: 'image' }, { value: 'xlsx', label: 'Excel', icon: 'sheet' }]);
-  if (v) exportReport(v, buildMonthDoc(month), t('كشف مصاريف {m}', { m: monthTitle(month) }));
+export async function exportMonth(month, book = 'shop') {
+  const personal = book === 'personal';
+  if (!monthExpenses(month, book).length && (personal || !monthPays(month).length)) { toast(t('لا توجد مصاريف في هذا الشهر'), 'warn'); return; }
+  if (!personal && !(await needMyName(month))) return;
+  const v = await actionSheet(docTitle(month, book), [{ value: 'pdf', label: 'PDF', sub: t('للإرسال أو الطباعة'), icon: 'file' }, { value: 'image', label: t('صورة'), sub: t('مناسبة لمجموعة واتساب'), icon: 'image' }, { value: 'xlsx', label: 'Excel', icon: 'sheet' }]);
+  if (v) exportReport(v, buildMonthDoc(month, book), docTitle(month, book));
 }

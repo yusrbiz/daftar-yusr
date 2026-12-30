@@ -5,7 +5,7 @@
 //   3) مجموع ما للأشخاص وما عليهم = الموجود في الصندوق
 //   4) الصندوق = كل ما دُفع له − كل ما أُخذ منه − كل ما صُرف منه، محسوبًا من البداية
 //   5) رصيد كل شخص = ما دفعه للصندوق + ما دفعه من جيبه − ما أخذه − أنصبته، محسوبًا من البداية (الترحيل سليم)
-//   6) المصروف الملغى لا يدخل في شيء، وترتيب الإدخال لا يغيّر النتيجة
+//   6) المصروف الملغى والمصروف الشخصي لا يدخلان في شيء، وترتيب الإدخال لا يغيّر النتيجة
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sharedBook, shiftMonth, monthKey } from '../src/core/shared.js';
@@ -35,11 +35,12 @@ function scenario(seed) {
       const e = { id: `e${++id}`, status: r() < 0.1 ? 'void' : 'active', currency: pick(curs), amount: int(1, 500000), occurredAt: new Date(`${k}-${String(int(1, 28)).padStart(2, '0')}T12:00:00`).toISOString() };
       if (r() < 0.25) e.payer = pick(here);
       if (r() < 0.2) e.skip = here.filter(() => r() < 0.3);
+      if (r() < 0.15) { e.personal = true; delete e.payer; delete e.skip; } // مصروف شخصي: يجب ألا يدخل في أي حساب
       expenses.push(e);
     }
     for (let j = int(0, 6); j > 0; j--) pays.push({ id: `p${++id}`, status: r() < 0.1 ? 'void' : 'active', currency: pick(curs), kind: r() < 0.15 ? 'out' : 'in', month: k, m: pick(here), amount: int(1, 300000), occurredAt: new Date(`${k}-05T12:00:00`).toISOString() });
   }
-  return { cfg: { months }, expenses, pays, until: shiftMonth(start, nMonths - 1), allSkipFree: expenses.every((e) => !e.skip || !e.skip.length) };
+  return { cfg: { months }, expenses, pays, until: shiftMonth(start, nMonths - 1), allSkipFree: expenses.every((e) => e.personal || !e.skip || !e.skip.length) };
 }
 
 test('فحص محاسبي: 600 دفتر عشوائي تطابق الحساب المستقل', () => {
@@ -54,7 +55,7 @@ test('فحص محاسبي: 600 دفتر عشوائي تطابق الحساب ا�
     const N = (c, m) => ((net[c] = net[c] || {})[m] = net[c][m] || 0);
     for (const mo of book.values()) {
       months++;
-      const exp = sc.expenses.filter((e) => e.status === 'active' && monthKey(new Date(e.occurredAt)) === mo.key);
+      const exp = sc.expenses.filter((e) => e.status === 'active' && !e.personal && monthKey(new Date(e.occurredAt)) === mo.key);
       const pay = sc.pays.filter((p) => p.status !== 'void' && p.month === mo.key);
       for (const c of new Set([...exp.map((e) => e.currency), ...pay.map((p) => p.currency), ...Object.keys(mo.cur)])) {
         const x = mo.cur[c];

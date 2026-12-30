@@ -2,7 +2,7 @@
 import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, cashbox, cashLedger, startCashbox, addCashMove, countCash, voidCashMove, can, isOwner } from '../../data/store.js';
+import { S, cashbox, cashLedger, startCashbox, addCashMove, countCash, voidCashMove, setCashLow, can, isOwner } from '../../data/store.js';
 import { useStore, Header, Empty, AmountInput, CurrencySeg, Field, curShort, curName, useProgressive, DateInput, expTitle } from '../components.js';
 import { go, toast, toastError, confirmDialog, actionSheet, openSheet, SheetHead } from '../nav.js';
 import { fmt, parseAmount, activeCurrencies, primaryCurrency, centsToInput } from '../../core/money.js';
@@ -25,6 +25,8 @@ function BoxSheet({ close, currency, preset }) {
   const L = cashLedger();
   const now = L.box ? L.bal[currency] || 0 : preset;
   const [val, setVal] = useState(now > 0 ? centsToInput(now) : '');
+  const low0 = L.box?.low?.[currency] || 0;
+  const [low, setLow] = useState(low0 ? centsToInput(low0) : ''); // حد التنبيه: فارغ = بلا تنبيه
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const save = async () => {
@@ -33,10 +35,14 @@ function BoxSheet({ close, currency, preset }) {
     const p = parseAmount(raw);
     const want = p.ok ? p.cents : /^[0.]+$/.test(raw) ? 0 : null; // صفر مقبول هنا: صندوق فارغ
     if (want === null) { setErr(t(p.error)); return; }
+    const lp = parseAmount(low || '');
+    const lowWant = lp.ok ? lp.cents : !(low || '').trim() || /^[0.]+$/.test(low.trim()) ? 0 : null;
+    if (lowWant === null) { setErr(t(lp.error)); return; }
     setSaving(true);
     try {
       if (!L.box) await startCashbox({ [currency]: want });
       else await countCash(currency, want, 'تعديل الرصيد');
+      await setCashLow(currency, lowWant);
       toast(t('حُفظ رصيد الصندوق'));
       close(true);
     } catch (e) { setSaving(false); setErr(t(e.message)); }
@@ -45,6 +51,7 @@ function BoxSheet({ close, currency, preset }) {
     <div class="sh-body">
       <p class="small muted" style="margin-top:0;line-height:1.8">${L.box ? t('اكتب المبلغ الموجود في الصندوق الآن، فيتعدّل الرصيد عليه.') : t('اكتب المبلغ الموجود في الصندوق الآن. بعدها يُخصم منه كل مصروف جديد تلقائيًا.')}</p>
       <${Field} label=${curName(currency)} hint=${now < 0 ? t('الرصيد الآن بالسالب: {v}', { v: `−${fmt(-now)} ${curShort(currency)}` }) : ''}><div class="amount-box"><${AmountInput} value=${val} onInput=${(v) => { setVal(v); setErr(''); }} autoFocus onEnter=${save} /></div></${Field}>
+      <${Field} label=${t('نبّهني إذا نزل الرصيد عن')} hint=${t('اختياري. اتركه فارغًا إن لم ترد تنبيهًا.')}><div class="lowrow"><input class="input num" inputmode="decimal" autocomplete="off" aria-label=${t('نبّهني إذا نزل الرصيد عن')} placeholder=${t('بلا تنبيه')} value=${low} onInput=${(e) => { setLow(e.target.value); setErr(''); }} /><span class="muted small">${curShort(currency)}</span></div></${Field}>
       ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
       ${L.box && html`<button class="link bold mt16 row gap6" onClick=${() => { close(); go('cashbox'); }}><${Icon} name="list" size=${17} />${t('حركات الصندوق: إيداع وسحب')}</button>`}
     </div>
@@ -155,9 +162,11 @@ function StartSheet({ close, restart }) {
     <div class="sh-foot"><button class="btn primary block" disabled=${saving} onClick=${save}><${Icon} name="check" size=${20} />${saving ? t('جارٍ الحفظ…') : t('حفظ')}</button></div>`;
 }
 
-function MoveSheet({ close, kind }) {
+/** إيداع أو سحب مباشرة من أعلى صفحة المصاريف */
+export const openMove = (kind, currency) => openSheet(MoveSheet, { kind, currency });
+function MoveSheet({ close, kind, currency: c0 }) {
   const [amount, setAmount] = useState('');
-  const [currency, setCurrency] = useState(primaryCurrency());
+  const [currency, setCurrency] = useState(c0 || primaryCurrency());
   const [note, setNote] = useState('');
   const [when, setWhen] = useState(null);
   const [err, setErr] = useState('');

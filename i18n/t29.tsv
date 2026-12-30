@@ -218,7 +218,28 @@
 2108	Anyone you archive from their page appears here, and you can restore them at any time.	جسے آپ اس کے صفحے سے آرکائیو کریں وہ یہاں نظر آئے گا، اور آپ اسے کسی بھی وقت واپس لا سکتے ہیں۔	Sayfasından arşivlediğiniz kişiler burada görünür; istediğiniz zaman geri alabilirsiniz.	Wen Sie auf seiner Seite archivieren, erscheint hier und kann jederzeit zurückgeholt werden.
 2109	Archived customers and suppliers: {n}	آرکائیو شدہ گاہک اور سپلائرز: {n}	Arşivlenen müşteri ve tedarikçi: {n}	Archivierte Kunden und Lieferanten: {n}
 2110	Optional, for people who share expenses	اختیاری، ان کے لیے جو اخراجات بانٹتے ہیں	İsteğe bağlı, giderleri paylaşanlar için	Optional, für alle, die Ausgaben teilen
-2111	The cash box balance now sits beside the month’s expenses: tap to edit it, and expenses are deducted from it automatically	صندوق کا بیلنس اب مہینے کے اخراجات کے ساتھ نظر آتا ہے: دبا کر بدلیں، اور اخراجات خود بخود اس سے کٹتے ہیں	Kasa bakiyesi artık ayın giderlerinin yanında: dokunup düzenleyin, giderler otomatik düşülür	Der Kassenstand steht jetzt neben den Monatsausgaben: antippen zum Ändern, Ausgaben werden automatisch abgezogen
-2112	Total balance at the top of the Customers page and the Suppliers page, showing how much of it is overdue	گاہکوں اور سپلائرز کے صفحے کے شروع میں کل بیلنس، اور اس میں سے کتنا تاخیر کا شکار ہے	Müşteriler ve Tedarikçiler sayfasının başında toplam bakiye ve gecikmiş kısmı	Gesamtsaldo oben auf der Kunden- und der Lieferantenseite, mit dem überfälligen Anteil
+2111	The cash box balance now sits beside the month’s expenses: tap to edit it, deposit or withdraw right below it, and get an alert when it drops below an amount you choose	کیش باکس بیلنس اب مہینے کے اخراجات کے ساتھ ہے: دبا کر بدلیں، نیچے جمع اور نکاسی کے بٹن، اور مقررہ رقم سے کم ہونے پر تنبیہ	Kasa bakiyesi artık ayın giderlerinin yanında: dokunup düzenleyin, hemen altından yatırın veya çekin, belirlediğiniz tutarın altına düşünce uyarı alın	Der Kassenstand steht jetzt neben den Monatsausgaben: antippen zum Ändern, direkt darunter ein- und auszahlen, und Warnung, wenn er unter Ihren Betrag fällt
+2112	Total balance at the top of the Customers page and the Suppliers page, next to what was collected or paid this month	گاہکوں اور سپلائرز کے صفحے کے شروع میں کل بیلنس، اور ساتھ اس مہینے کی وصولی یا ادائیگی	Müşteriler ve Tedarikçiler sayfasının başında toplam bakiye; yanında bu ay tahsil edilen veya ödenen tutar	Gesamtsaldo oben auf der Kunden- und der Lieferantenseite, daneben der in diesem Monat erhaltene oder bezahlte Betrag
 2113	All, Overdue and Settled are now a dropdown next to sorting, and the Archive moved to “More”	سب، تاخیر شدہ اور صاف اب ترتیب کے ساتھ ایک فہرست میں ہیں، اور آرکائیو «مزید» میں منتقل ہو گیا	Tümü, Gecikmiş ve Kapalı artık sıralamanın yanında açılır listede; Arşiv «Daha fazla» bölümüne taşındı	Alle, Überfällig und Ausgeglichen sind jetzt eine Auswahlliste neben der Sortierung; das Archiv liegt unter «Mehr»
 2114	Each section has its own colour in the bottom bar: Customers, Suppliers and Expenses	نیچے کی پٹی میں ہر حصے کا اپنا رنگ: گاہک، سپلائرز اور اخراجات	Alt çubukta her bölümün kendi rengi var: Müşteriler, Tedarikçiler ve Giderler	Jeder Bereich hat in der unteren Leiste seine eigene Farbe: Kunden, Lieferanten und Ausgaben
+2115	Cash box balance is low: {v}	کیش باکس بیلنس کم ہے: {v}	Kasa bakiyesi düşük: {v}	Kassenstand niedrig: {v}
+2116	Alert me when the balance drops below	بیلنس اس سے کم ہو تو خبردار کریں	Bakiye şunun altına düşerse uyar	Warnen, wenn der Stand unter diesen Betrag fällt
+2117	Optional. Leave it empty if you don’t want an alert.	اختیاری۔ تنبیہ نہیں چاہیے تو خالی چھوڑ دیں۔	İsteğe bağlı. Uyarı istemiyorsanız boş bırakın.	Optional. Leer lassen, wenn Sie keine Warnung möchten.
+2118	No alert	کوئی تنبیہ نہیں	Uyarı yok	Keine Warnung
+2119	Low	کم	Düşük	Niedrig
+2120	Personal expenses: {m}	ذاتی اخراجات: {m}	Kişisel giderler: {m}	Private Ausgaben: {m}
+2121	Not deducted from the shop cash box	دکان کے کیش باکس سے نہیں کٹتے	Dükkân kasasından düşülmez	Wird nicht von der Geschäftskasse abgezogen
+2122	Shop	دکان	Dükkân	Geschäft
+2123	Personal	ذاتی	Kişisel	Privat
+2124	No personal expenses this month	اس مہینے کوئی ذاتی خرچ نہیں	Bu ay kişisel gider yok	Keine privaten Ausgaben in diesem Monat
+2125	Record your own expenses here, such as home and car. They are not counted in the shop’s expenses or its cash box.	یہاں اپنے ذاتی اخراجات درج کریں، جیسے گھر اور گاڑی۔ یہ دکان کے اخراجات یا اس کے کیش باکس میں شامل نہیں ہوتے۔	Ev ve araba gibi kendi giderlerinizi buraya kaydedin. Dükkân giderlerine ve kasasına dahil edilmez.	Erfassen Sie hier Ihre eigenen Ausgaben, etwa Haushalt und Auto. Sie zählen weder zu den Geschäftsausgaben noch zur Geschäftskasse.
+2126	Add personal expense	ذاتی خرچ شامل کریں	Kişisel gider ekle	Private Ausgabe hinzufügen
+2127	Expense type	خرچ کی قسم	Gider türü	Art der Ausgabe
+2128	Personal	ذاتی	Kişisel	Privat
+2129	Personal expense	ذاتی خرچ	Kişisel gider	Private Ausgabe
+2130	Personal: not split with anyone and not deducted from the shop cash box.	ذاتی: کسی پر تقسیم نہیں ہوتا اور دکان کے کیش باکس سے نہیں کٹتا۔	Kişisel: kimseyle bölüşülmez ve dükkân kasasından düşülmez.	Privat: wird mit niemandem geteilt und nicht von der Geschäftskasse abgezogen.
+2131	Personal expenses: {m}	ذاتی اخراجات: {m}	Kişisel giderler: {m}	Private Ausgaben: {m}
+2132	Collected this month	اس مہینے وصول ہوا	Bu ay tahsil edilen	Diesen Monat erhalten
+2133	Paid this month	اس مہینے ادا کیا	Bu ay ödenen	Diesen Monat bezahlt
+2134	Cash box alert limit	کیش باکس کی تنبیہ کی حد	Kasa uyarı sınırı	Warngrenze der Kasse
+2135	Shop expenses and your personal expenses are now two separate books, and personal ones are not deducted from the shop cash box	دکان کے اخراجات اور آپ کے ذاتی اخراجات اب دو الگ کھاتے ہیں، اور ذاتی اخراجات دکان کے کیش باکس سے نہیں کٹتے	Dükkân giderleri ile kişisel giderleriniz artık iki ayrı defter; kişisel giderler dükkân kasasından düşülmez	Geschäftsausgaben und Ihre privaten Ausgaben sind jetzt zwei getrennte Bücher; private werden nicht von der Geschäftskasse abgezogen

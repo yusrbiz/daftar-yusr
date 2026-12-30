@@ -53,12 +53,12 @@ export async function openNewCategory() {
   } catch (e) { toastError(e); return null; }
 }
 
-const recent = (days) => { const from = new Date(Date.now() - days * 864e5).toISOString(); return [...S.expenses.values()].filter((e) => e.status === 'active' && e.occurredAt >= from).sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)); };
+const recent = (days, personal = false) => { const from = new Date(Date.now() - days * 864e5).toISOString(); return [...S.expenses.values()].filter((e) => e.status === 'active' && !!e.personal === personal && e.occurredAt >= from).sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1)); };
 
 /** المصاريف التي تتكرر بالمبلغ والتصنيف نفسيهما (مرتان فأكثر خلال 90 يومًا) لتُسجَّل بلمسة */
-export function frequentExpenses(max = 4) {
+export function frequentExpenses(max = 4, personal = false) {
   const m = new Map();
-  for (const e of recent(90)) {
+  for (const e of recent(90, personal)) {
     if (String(e.id).startsWith('rec-') || S.categories.get(e.categoryId)?.archived || !activeCurrencies().includes(e.currency)) continue;
     const k = `${e.categoryId}|${norm(e.note)}|${e.amount}|${e.currency}`;
     const x = m.get(k) || { e, n: 0 };
@@ -69,9 +69,9 @@ export function frequentExpenses(max = 4) {
 }
 
 /** أسماء من دُفع لهم، الأحدث أولًا */
-export function recentPayees(q = '', max = 6) {
+export function recentPayees(q = '', max = 6, personal = false) {
   const nq = norm(q);
   const out = new Map();
-  for (const e of recent(730)) { if (!e.payee) continue; const k = norm(e.payee); if (!out.has(k) && (!nq || (k.includes(nq) && k !== nq))) out.set(k, e.payee); if (out.size >= max) break; }
+  for (const e of recent(730, personal)) { if (!e.payee) continue; const k = norm(e.payee); if (!out.has(k) && (!nq || (k.includes(nq) && k !== nq))) out.set(k, e.payee); if (out.size >= max) break; }
   return [...out.values()];
 }

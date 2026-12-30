@@ -5,6 +5,7 @@
 //         شهر بلا سجل يأخذ أسماء أقرب شهر قبله. قبل أول شهر مسجّل لا يوجد تقسيم.
 // pay   = { id, m, amount, currency, kind: 'in' دفعة للصندوق | 'out' استرداد منه, month, occurredAt, note, status }
 // expense.payer = معرّف الشخص الذي دفع من جيبه (غير موجود = من الصندوق)، expense.skip = أشخاص لا يُحسب عليهم هذا المصروف
+// expense.personal = مصروف شخصي لصاحب الدفتر: لا يُقسم على أحد ولا يُخصم من صندوق المحل
 import { computeShares } from './split.js';
 import { dayKey } from './util.js';
 
@@ -63,7 +64,7 @@ export function sharedBook({ expenses, pays, cfg, until }) {
   const bucket = (k) => { if (!byM.has(k)) byM.set(k, { e: [], p: [] }); return byM.get(k); };
   let last = until && until > start ? until : start;
   for (const e of expenses) {
-    if (e.status !== 'active' || e.split) continue;
+    if (e.status !== 'active' || e.split || e.personal) continue; // المصروف الشخصي خارج دفتر المحل وتقسيمه
     const k = monthKey(new Date(e.occurredAt));
     if (k < start) continue;
     bucket(k).e.push(e);

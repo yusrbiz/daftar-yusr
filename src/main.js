@@ -7,7 +7,10 @@ import { applyAppearance } from './ui/theme.js';
 import { setApp, APP } from './ui/appstate.js';
 import { appInfo, onBackButton, onAppState, minimizeApp, onNotificationTap, setSecureScreen, isNative, inExternalFlow, takeLaunchAction, onLaunchAction } from './platform/native.js';
 import { navState, back, setTab, closeTopOverlay, go, openSheet, SheetHead } from './ui/nav.js';
-import { logout, security, purgeTrash, maintainTxCache } from './data/store.js';
+import { logout, security, purgeTrash, maintainTxCache, cashLowNow, cashLedger } from './data/store.js';
+import { toast } from './ui/nav.js';
+import { curShort } from './ui/components.js';
+import { fmt } from './core/money.js';
 import { runDailyIfDue, setBackupAppVersion } from './data/backup.js';
 import { rescheduleReminders } from './ui/reminders.js';
 import { autoCheckUpdates } from './ui/screens/about.js';
@@ -120,7 +123,17 @@ async function boot() {
   requestPersistence();
 
   let dailyTimer = null;
+  // تنبيه انخفاض رصيد الصندوق: مرة واحدة لحظة نزوله عن الحد، ويتأخر قليلًا حتى لا تحجبه رسالة «تم الحفظ»
+  let lowSeen = new Set(cashLowNow());
+  let lowTimer = null;
   subscribe(() => {
+    const lowNow = cashLowNow();
+    const fresh = lowNow.filter((c) => !lowSeen.has(c));
+    lowSeen = new Set(lowNow);
+    if (fresh.length && S.session) {
+      clearTimeout(lowTimer);
+      lowTimer = setTimeout(() => { const bal = cashLedger().bal; toast(t('رصيد الصندوق منخفض: {v}', { v: fresh.map((c) => `${(bal[c] || 0) < 0 ? '−' : ''}${fmt(Math.abs(bal[c] || 0))} ${curShort(c)}`).join(' · ') }), 'warn', 5000); }, 1600);
+    }
     if (!S.session && !hasLock() && isOnboarded()) startOpenSession();
     if (S.session) { afterUnlock(); rescheduleReminders(); runQuick(); } else postDone = false;
     // نسخة يومية آلية بعد أول عملية في اليوم

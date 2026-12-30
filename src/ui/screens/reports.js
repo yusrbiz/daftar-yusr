@@ -123,6 +123,7 @@ export function ReportScreen({ kind, soon }) {
   const [period, setPeriod] = useState(initPeriod());
   const [days, setDays] = useState(settings().inactiveDays || 60);
   const [dueSoon, setDueSoon] = useState(!!soon);
+  const [book, setBook] = useState('shop'); // تقرير المصاريف: المحل أو الشخصية، كلٌّ وحده
   if (!isOwner()) return html`<${Header} title=${t('التقارير')} /><${NotAllowed} />`;
   const meta = REPORTS.find((r) => r.kind === kind) || REPORTS[0];
   const curs = activeCurrencies();
@@ -213,7 +214,9 @@ export function ReportScreen({ kind, soon }) {
 
   if (kind === 'expenses') {
     const { start, end } = periodBounds(period);
-    const list = expensesIn(start, end);
+    const hasPersonal = [...S.expenses.values()].some((e) => e.personal && e.status !== 'void');
+    const bk = hasPersonal ? book : 'shop';
+    const list = expensesIn(start, end, { book: bk });
     const byCat = {};
     const byMonth = {};
     for (const e of list) {
@@ -224,6 +227,7 @@ export function ReportScreen({ kind, soon }) {
     }
     const total = Object.values(byCat).reduce((a, b) => a + b, 0);
     body = html`
+      ${hasPersonal && html`<div class="mt12"><${Seg} small value=${bk} onChange=${setBook} options=${[{ v: 'shop', l: t('مصاريف المحل') }, { v: 'personal', l: t('مصاريف شخصية') }]} /></div>`}
       <div class="mt12"><${PeriodPicker} value=${period} onChange=${setPeriod} /></div>${curChips}
       <div class="card mt12"><div class="muted small">${t('الإجمالي')}</div><div class="xbold" style="font-size:1.5rem"><span class="num">${fmt(total)}</span> ${curShort(cur)}</div></div>
       <div class="sec-title"><h2>${t('حسب التصنيف')}</h2></div>
@@ -231,7 +235,7 @@ export function ReportScreen({ kind, soon }) {
         ${!total && html`<div class="item plain muted">${t('لا توجد مصاريف')}</div>`}</div>
       ${Object.keys(byMonth).length > 1 && html`<div class="sec-title"><h2>${t('حسب الشهر')}</h2></div>
         <div class="list">${Object.entries(byMonth).sort().map(([mk, v]) => html`<div class="item plain"><div class="grow t1">${mk.slice(5)}/${mk.slice(0, 4)}</div><b><span class="num">${fmt(v)}</span> ${curShort(cur)}</b></div>`)}</div>`}`;
-    doc = baseDoc(t(meta.title), [[t('الفترة'), periodText(period)], [t('العملة'), curName(cur)]]);
+    doc = baseDoc(t(meta.title), [[t('الفترة'), periodText(period)], [t('العملة'), curName(cur)], ...(hasPersonal ? [[t('نوع المصروف'), t(bk === 'personal' ? 'شخصي' : 'المحل')]] : [])]);
     doc.sections.push({ title: t('حسب التصنيف'), summary: [[t('الإجمالي'), `${fmt(total)} ${curShort(cur)}`]], columns: [{ key: 'k', label: t('التصنيف'), width: '60%' }, { key: 'v', label: t('المبلغ'), width: '40%', align: 'n' }], rows: Object.entries(byCat).map(([cid, v]) => ({ cells: { k: catName(S.categories.get(cid)), v: `${fmt(v)} ${curShort(cur)}` }, raw: { v: v / 100 } })) });
     doc.sections.push({ title: t('حسب الشهر'), columns: [{ key: 'k', label: t('الشهر'), width: '60%' }, { key: 'v', label: t('المبلغ'), width: '40%', align: 'n' }], rows: Object.entries(byMonth).sort().map(([mk, v]) => ({ cells: { k: `${mk.slice(5)}/${mk.slice(0, 4)}`, v: `${fmt(v)} ${curShort(cur)}` }, raw: { v: v / 100 } })) });
   }

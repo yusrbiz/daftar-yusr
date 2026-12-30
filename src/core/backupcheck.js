@@ -66,6 +66,7 @@ const cleanExpense = (r) => {
   });
   e.currency = cur(e.currency); e.amount = int(e.amount);
   if (e.skip && !e.skip.length) delete e.skip;
+  if (e.personal !== true) delete e.personal;
   for (const k of ['payer', 'payee', 'method']) if (e[k] != null && typeof e[k] !== 'string') delete e[k];
   e.categoryId = str(e.categoryId); e.note = str(e.note); e.status = str(e.status) || 'active';
   e.occurredAt = str(e.occurredAt); e.createdAt = str(e.createdAt) || e.occurredAt;
@@ -130,7 +131,7 @@ const cleanKV = {
   },
   sharedPays: (v) => list(v, (m) => ({ ...plain(m), m: str(m.m), kind: m.kind === 'out' ? 'out' : 'in', month: MONTH_RE.test(m.month) ? m.month : bad(), amount: int(m.amount), currency: cur(m.currency), note: str(m.note), occurredAt: str(m.occurredAt) })),
   recurring: (v) => list(v, (m) => ({ ...plain(m), amount: int(m.amount), currency: cur(m.currency) })),
-  cashbox: (v) => (isObj(v) ? { startedAt: str(v.startedAt), opening: byCur(v.opening) } : null),
+  cashbox: (v) => (isObj(v) ? { startedAt: str(v.startedAt), opening: byCur(v.opening), ...(isObj(v.low) && Object.keys(byCur(v.low)).length ? { low: byCur(v.low) } : {}) } : null),
   budgets: (v) => (isObj(v) && CUR_RE.test(v.currency) ? { currency: v.currency, total: Number.isSafeInteger(v.total) ? v.total : 0, cats: isObj(v.cats) ? Object.fromEntries(Object.entries(v.cats).filter(([k, n]) => !BAD_KEYS.has(k) && Number.isSafeInteger(n))) : {} } : null),
 };
 

@@ -146,7 +146,7 @@ export function computeStats({ period, scope, oneId, cur }) {
   let expenses = 0;
   const exch = { out: 0, in: 0, n: 0 };
   if (scope === 'all') {
-    for (const e of expensesIn(startISO, endISO)) if (e.currency === cur) expenses += e.amount;
+    for (const e of expensesIn(startISO, endISO, { book: 'shop' })) if (e.currency === cur) expenses += e.amount; // الشخصية ليست من مصاريف المحل
     for (const x of exchangesList()) {
       if ((startISO && x.occurredAt < startISO) || (endISO && x.occurredAt > endISO)) continue;
       if (x.from === cur) { exch.out += x.amount; exch.n++; }
