@@ -1,5 +1,5 @@
 // دفتر الشهر: شريط السنة والشهر، تقسيم إجمالي المصاريف على الأسماء، الدفعات، صفحة كل شخص، الإقفال، وكشف الشهر PDF
-import { html, useState, useRef } from '../h.js';
+import { html, useState, useRef, useEffect } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
@@ -19,7 +19,7 @@ import { Bar } from '../motion.js';
 import { mName, isMe } from './split.js';
 import { exportReport, finishDoc } from './reports.js';
 import { writeTemp } from '../../platform/files.js';
-import { shareToWhatsApp, openWhatsAppText, shareFiles } from '../../platform/native.js';
+import { shareToWhatsApp, openWhatsAppText, shareFiles, onAppState, platform } from '../../platform/native.js';
 
 const ymOf = (key) => { const [y, m] = key.split('-').map(Number); return { y, m: m - 1 }; };
 export const monthTitle = (key) => { const { y, m } = ymOf(key); return `${monthName(m)} ${y}`; };
@@ -323,6 +323,8 @@ export async function openSend(month, only = null) {
   if (await needMyName(month)) openSheet(SendSheet, { month, only }, { full: !only });
 }
 
+const SEQ_WAIT = 2500; // مهلة قبل فتح الشخص التالي، ليتمكن من الإيقاف
+
 function SendSheet({ close, month, only }) {
   useStore();
   const mo = sharedMonth(month);
@@ -337,10 +339,12 @@ function SendSheet({ close, month, only }) {
     if (file.current?.ver !== S.ver) file.current = { ver: S.ver, f: await monthPdfFile(month) };
     return file.current.f;
   };
+  /** يفتح واتساب على شخص واحد (أو المجموعة)، ويعيد true إن فُتح */
   const go1 = async (id) => {
-    if (busy) return;
+    if (busy) return false;
     const m = members({ all: true }).find((x) => x.id === id);
-    if (id && !m?.phone) { await openSheet(NameEdit, { id, name: m?.name || '', phone: '' }, { dialog: true }); return; }
+    if (id && !m?.phone) { await openSheet(NameEdit, { id, name: m?.name || '', phone: '' }, { dialog: true }); return false; }
+    let ok = false;
     const phone = id ? intlPhone(m.phone, cc) : '';
     const text = id ? personText(id, month) : groupText(month);
     setBusy(id || 'group');
@@ -352,9 +356,49 @@ function SendSheet({ close, month, only }) {
       setNow((x) => ({ ...x, [id || 'group']: true }));
       await setKV('sharedSent', { ...(kv('sharedSent') || {}), [month]: { ...((kv('sharedSent') || {})[month] || {}), [id || 'group']: nowISO() } });
       if (file.current) file.current.ver = S.ver;
+      ok = true;
     } catch (e) { toastError(e); }
     setBusy(null);
+    return ok;
   };
+
+  // ---- إرسال للكل بالتتابع: يُفتح واتساب على الأول، وعند الرجوع إلى التطبيق يُفتح التالي وحده بعد مهلة قصيرة ----
+  const [seq, setSeq] = useState(null); // { ids, i, wait }، wait: رجع إلى التطبيق والتالي على وشك الفتح
+  const run = useRef({ on: false, away: false, opening: false, timer: 0 }).current;
+  const stopSeq = () => { run.on = false; clearTimeout(run.timer); setSeq(null); };
+  const returned = () => setSeq((s) => (s && !s.wait ? { ...s, wait: true } : s));
+  const step = async (ids, i) => {
+    clearTimeout(run.timer);
+    run.on = true;
+    run.opening = true;
+    setSeq({ ids, i, wait: false });
+    const ok = await go1(ids[i]);
+    run.opening = false;
+    if (!run.on) return;
+    if (!ok) { stopSeq(); return; }
+    // لم يغادر التطبيق (قائمة مشاركة الآيفون تُفتح فوقه): ننتقل إلى التالي
+    if (!run.away) run.timer = setTimeout(returned, 1500);
+  };
+  run.step = step;
+  useEffect(() => {
+    const off = onAppState((active) => {
+      run.away = !active;
+      clearTimeout(run.timer);
+      if (!run.on) return;
+      if (active) { if (!run.opening) returned(); } else setSeq((s) => (s && s.wait ? { ...s, wait: false } : s));
+    });
+    return () => { off(); run.on = false; clearTimeout(run.timer); };
+  }, []);
+  useEffect(() => {
+    if (!seq?.wait) return undefined;
+    if (seq.i + 1 >= seq.ids.length) { stopSeq(); toast(t('انتهى الإرسال للكل')); return undefined; }
+    const tm = setTimeout(() => run.step(seq.ids, seq.i + 1), SEQ_WAIT);
+    return () => clearTimeout(tm);
+  }, [seq]);
+  const withPhone = people.filter((id) => phoneOf(id));
+  const left = withPhone.filter((id) => !sent[id]);
+  const noPhone = people.length - withPhone.length;
+  const seqNext = seq && seq.ids[seq.i + 1];
   const row = (id, name, sub, net) => { const done = sent[id]; return html`<div class=${`srow2 ${done ? 'done' : ''}`} key=${id}>
     <div class="grow"><div class="row gap6 wrap"><b class="wrapname">${name}</b>${net}</div><div class="tiny muted">${sub}${done ? html` · <span class="cin">✓ ${t('أُرسل {d}', { d: fmtDate(done) })}</span>` : ''}</div></div>
     <button class=${`btn sm ${done ? 'outline' : 'wa'}`} disabled=${!!busy} aria-label=${`${t('إرسال')} ${name}`} onClick=${() => go1(id === 'group' ? null : id)}>${busy === id ? html`<span class="spin"></span>` : html`<${Icon} name=${done ? 'check' : 'whatsapp'} size=${19} />`}${done && now[id] ? t('تم') : t('إرسال')}</button></div>`; };
@@ -362,8 +406,16 @@ function SendSheet({ close, month, only }) {
   return html`<${SheetHead} title=${t('إرسال كشف {m}', { m: monthTitle(month) })} close=${() => close()} />
     <div class="sh-body">
       <${Seg} value=${mode} onChange=${setMode} options=${[{ v: 'pdf', l: t('كشف PDF كامل') }, { v: 'text', l: t('رسالة قصيرة') }]} />
-      <div class="hint mt8">${mode === 'pdf' ? t('ملف فيه كل المصاريف والدفعات، ومعه رسالة بحساب الشخص.') : t('نصيب الشخص وما دفعه والباقي عليه.')} ${t('تُفتح محادثته في واتساب، وتضغط أنت زر الإرسال.')}</div>
+      <div class="hint mt8">${mode === 'pdf' ? t('ملف فيه كل المصاريف والدفعات، ومعه رسالة بحساب الشخص.') : t('نصيب الشخص وما دفعه والباقي عليه.')} ${platform === 'ios' && mode === 'pdf' ? t('على الآيفون: اختر واتساب ثم اسم الشخص.') : t('تُفتح محادثته في واتساب، وتضغط أنت زر الإرسال.')}</div>
       ${!only && people.length > 1 && html`<${Bar} pct=${Math.round((n / people.length) * 100)} label=${t('أُرسل')} /><div class="tiny muted mt4">${t('أُرسل إلى {n} من {m}', { n, m: people.length })}</div>`}
+      ${seq ? html`<div class="seqcard mt12" role="status">
+          <div class="row between gap8"><b class="wrapname">${seq.wait && seqNext ? t('التالي: {name}', { name: mName(seqNext) }) : t('الآن: {name}', { name: mName(seq.ids[seq.i]) })}</b><span class="num small muted">${seq.i + (seq.wait && seqNext ? 2 : 1)} / ${seq.ids.length}</span></div>
+          <div class="tiny muted mt4">${seq.wait ? t('يُفتح واتساب عليه بعد لحظة.') : seqNext ? t('اضغط إرسال في واتساب ثم ارجع إلى هنا، فيُفتح التالي وحده.') : t('هذا آخر شخص. اضغط إرسال في واتساب.')}</div>
+          <div class=${`seqbar ${seq.wait ? 'go' : ''}`}><i style=${`animation-duration:${SEQ_WAIT}ms`}></i></div>
+          <div class="btnrow mt8"><button class="btn sm outline" onClick=${stopSeq}>${t('إيقاف الإرسال')}</button>${seqNext && html`<button class="btn sm wa" disabled=${!!busy} onClick=${() => step(seq.ids, seq.i + 1)}>${t('افتح التالي')}</button>`}</div>
+        </div>`
+        : !only && withPhone.length > 1 && html`<button class="btn wa block mt12" disabled=${!!busy} onClick=${() => step(left.length ? left : withPhone, 0)}><${Icon} name="whatsapp" size=${20} />${left.length ? t('إرسال للكل بالتتابع') : t('إعادة الإرسال للكل')}</button>
+          ${noPhone > 0 && html`<div class="tiny muted mt4">${t('{n} بلا رقم. أضف الرقم ليشمله الإرسال.', { n: noPhone })}</div>`}`}
       <div class="card mt12" style="padding:2px 14px">
         ${people.map((id) => { const p = phoneOf(id); return row(id, mName(id), p ? html`<bdi class="num">${prettyIntl(intlPhone(p, cc))}</bdi>` : html`<span class="nophone">${t('أضف رقمه أولًا')}</span>`, curs(mo).map((c) => html`<${NetBadge} id=${id} net=${mo.cur[c]?.rows[id]?.net || 0} c=${c} />`)); })}
       </div>

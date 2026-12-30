@@ -2045,7 +2045,7 @@ export default {
 "الإعلانات": "Reklam",
 "قسم المصاريف بشكل جديد: كل شهر وحده، تتنقل بينها من السنة ورقم الشهر أو بالسحب": "Yeni giderler bölümü: her ay ayrı; yıl ve ay numarasıyla ya da kaydırarak geçin",
 "قسّم إجمالي الشهر على الأسماء بالتساوي، وسجّل دفعة كل شخص، ويظهر الباقي عليه أو له": "Aylık toplamı kişilere eşit bölün, ödemeleri kaydedin, kalanı görün",
-"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، مع تذكير آخر كل شهر": "Aylık PDF raporunu her kişinin WhatsApp numarasına gönderin; ay sonunda hatırlatma gelir",
+"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، أو للكل بالتتابع، مع تذكير آخر كل شهر": "Aylık PDF raporunu her kişinin WhatsApp numarasına veya sırayla herkese gönderin; ay sonunda hatırlatma gelir",
 "إضافة المصروف أسرع: مبلغ وملاحظة فقط، والتصنيف ومن دفع اختياريان": "Daha hızlı giriş: yalnızca tutar ve not; kategori ve ödeyen isteğe bağlı",
 "إقفال الشهر، والفواتير القادمة، ودُفع لمن، وأين صُرفت؟": "Ay kilitleme, yaklaşan faturalar, kime ödendi ve nereye harcandı",
 "تعديل أسماء الشهر": "Ayın kişileri düzenlendi",
@@ -2057,5 +2057,17 @@ export default {
 "فتح شهر": "Ay açıldı",
 "دفع {x}": "ödedi {x}",
 "دفعت {x}": "Ödediğiniz {x}",
-"المدفوع": "Ödenen"
+"المدفوع": "Ödenen",
+"إرسال للكل بالتتابع": "Herkese sırayla gönder",
+"إعادة الإرسال للكل": "Herkese yeniden gönder",
+"الآن: {name}": "Şimdi: {name}",
+"التالي: {name}": "Sıradaki: {name}",
+"يُفتح واتساب عليه بعد لحظة.": "WhatsApp birazdan bu kişi için açılacak.",
+"اضغط إرسال في واتساب ثم ارجع إلى هنا، فيُفتح التالي وحده.": "WhatsApp’ta gönder’e dokunup buraya dönün; sıradaki kendiliğinden açılır.",
+"هذا آخر شخص. اضغط إرسال في واتساب.": "Bu son kişi. WhatsApp’ta gönder’e dokunun.",
+"إيقاف الإرسال": "Göndermeyi durdur",
+"افتح التالي": "Sıradakini aç",
+"انتهى الإرسال للكل": "Herkese gönderim tamamlandı",
+"{n} بلا رقم. أضف الرقم ليشمله الإرسال.": "{n} kişinin numarası yok. Dahil etmek için numara ekleyin.",
+"على الآيفون: اختر واتساب ثم اسم الشخص.": "iPhone’da: WhatsApp’ı, ardından kişinin adını seçin."
 };

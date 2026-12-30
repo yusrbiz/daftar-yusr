@@ -2045,7 +2045,7 @@ export default {
 "الإعلانات": "Advertising",
 "قسم المصاريف بشكل جديد: كل شهر وحده، تتنقل بينها من السنة ورقم الشهر أو بالسحب": "A new expenses section: every month on its own; move between them by year and month number or by swiping",
 "قسّم إجمالي الشهر على الأسماء بالتساوي، وسجّل دفعة كل شخص، ويظهر الباقي عليه أو له": "Split the month’s total equally among names, record each person’s payment and see what they owe or get back",
-"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، مع تذكير آخر كل شهر": "Send the month’s PDF report to each person’s WhatsApp number, with a reminder at month end",
+"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، أو للكل بالتتابع، مع تذكير آخر كل شهر": "Send the month’s PDF report to each person’s WhatsApp number, or to everyone in turn, with a reminder at month end",
 "إضافة المصروف أسرع: مبلغ وملاحظة فقط، والتصنيف ومن دفع اختياريان": "Faster entry: just an amount and a note; category and payer are optional",
 "إقفال الشهر، والفواتير القادمة، ودُفع لمن، وأين صُرفت؟": "Month locking, upcoming bills, who was paid, and where the money went",
 "تعديل أسماء الشهر": "Month’s names edited",
@@ -2057,5 +2057,17 @@ export default {
 "فتح شهر": "Month unlocked",
 "دفع {x}": "paid {x}",
 "دفعت {x}": "You paid {x}",
-"المدفوع": "Paid"
+"المدفوع": "Paid",
+"إرسال للكل بالتتابع": "Send to everyone in turn",
+"إعادة الإرسال للكل": "Send to everyone again",
+"الآن: {name}": "Now: {name}",
+"التالي: {name}": "Next: {name}",
+"يُفتح واتساب عليه بعد لحظة.": "WhatsApp opens for them in a moment.",
+"اضغط إرسال في واتساب ثم ارجع إلى هنا، فيُفتح التالي وحده.": "Tap send in WhatsApp, then come back here. The next one opens by itself.",
+"هذا آخر شخص. اضغط إرسال في واتساب.": "This is the last person. Tap send in WhatsApp.",
+"إيقاف الإرسال": "Stop sending",
+"افتح التالي": "Open next",
+"انتهى الإرسال للكل": "Finished sending to everyone",
+"{n} بلا رقم. أضف الرقم ليشمله الإرسال.": "{n} without a number. Add it to include them.",
+"على الآيفون: اختر واتساب ثم اسم الشخص.": "On iPhone: choose WhatsApp, then the person’s name."
 };

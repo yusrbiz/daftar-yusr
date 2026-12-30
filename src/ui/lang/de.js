@@ -2045,7 +2045,7 @@ export default {
 "الإعلانات": "Werbung",
 "قسم المصاريف بشكل جديد: كل شهر وحده، تتنقل بينها من السنة ورقم الشهر أو بالسحب": "Neuer Ausgabenbereich: jeder Monat für sich, Wechsel über Jahr und Monat oder per Wischen",
 "قسّم إجمالي الشهر على الأسماء بالتساوي، وسجّل دفعة كل شخص، ويظهر الباقي عليه أو له": "Monatssumme gleichmäßig auf Personen verteilen, Zahlungen erfassen und Restbeträge sehen",
-"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، مع تذكير آخر كل شهر": "Monats-PDF an die WhatsApp-Nummer jeder Person senden, mit Erinnerung am Monatsende",
+"أرسل كشف الشهر PDF لكل شخص على رقم واتساب الخاص به، أو للكل بالتتابع، مع تذكير آخر كل شهر": "Monats-PDF an die WhatsApp-Nummer jeder Person oder der Reihe nach an alle senden, mit Erinnerung am Monatsende",
 "إضافة المصروف أسرع: مبلغ وملاحظة فقط، والتصنيف ومن دفع اختياريان": "Schnellere Eingabe: nur Betrag und Notiz; Kategorie und Zahler optional",
 "إقفال الشهر، والفواتير القادمة، ودُفع لمن، وأين صُرفت؟": "Monatssperre, anstehende Rechnungen, Empfänger und wofür ausgegeben wurde",
 "تعديل أسماء الشهر": "Personen des Monats geändert",
@@ -2057,5 +2057,17 @@ export default {
 "فتح شهر": "Monat entsperrt",
 "دفع {x}": "bezahlt {x}",
 "دفعت {x}": "Sie haben {x} bezahlt",
-"المدفوع": "Bezahlt"
+"المدفوع": "Bezahlt",
+"إرسال للكل بالتتابع": "Der Reihe nach an alle senden",
+"إعادة الإرسال للكل": "Erneut an alle senden",
+"الآن: {name}": "Jetzt: {name}",
+"التالي: {name}": "Als Nächstes: {name}",
+"يُفتح واتساب عليه بعد لحظة.": "WhatsApp öffnet sich gleich für diese Person.",
+"اضغط إرسال في واتساب ثم ارجع إلى هنا، فيُفتح التالي وحده.": "In WhatsApp auf Senden tippen und hierher zurückkehren. Die nächste Person öffnet sich von selbst.",
+"هذا آخر شخص. اضغط إرسال في واتساب.": "Das ist die letzte Person. In WhatsApp auf Senden tippen.",
+"إيقاف الإرسال": "Senden stoppen",
+"افتح التالي": "Nächste öffnen",
+"انتهى الإرسال للكل": "Senden an alle abgeschlossen",
+"{n} بلا رقم. أضف الرقم ليشمله الإرسال.": "{n} ohne Nummer. Nummer hinzufügen, um sie einzuschließen.",
+"على الآيفون: اختر واتساب ثم اسم الشخص.": "Auf dem iPhone: WhatsApp und dann den Namen wählen."
 };

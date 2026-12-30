@@ -925,6 +925,8 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 }
 .nophone { color: var(--danger); font-weight: 700; }
 .srow2 { display: flex; align-items: center; gap: 10px; padding: 12px 0; } .srow2 + .srow2 { border-top: 1px solid var(--line); }
+.seqcard { padding: 14px; border-radius: 18px; background: var(--me-soft); }
+.seqbar { height: 6px; border-radius: 6px; margin-top: 10px; overflow: hidden; background: color-mix(in srgb, var(--me) 18%, transparent); } .seqbar i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--me); } .seqbar.go i { animation: seqgo linear forwards; } @keyframes seqgo { to { width: 100%; } }
 .srow2 .btn.sm { flex: none; min-width: 104px; } .srow2.done .btn { color: var(--in-txt); border-color: color-mix(in srgb, var(--c-in) 40%, transparent); }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear infinite; }
 html, body { overscroll-behavior-x: none; }

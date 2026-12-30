@@ -152,7 +152,7 @@
 2042	Advertising	اشتہارات	Reklam	Werbung
 2043	A new expenses section: every month on its own; move between them by year and month number or by swiping	اخراجات کا نیا حصہ: ہر مہینہ الگ، سال اور مہینے کے نمبر یا سوائپ سے بدلیں	Yeni giderler bölümü: her ay ayrı; yıl ve ay numarasıyla ya da kaydırarak geçin	Neuer Ausgabenbereich: jeder Monat für sich, Wechsel über Jahr und Monat oder per Wischen
 2044	Split the month’s total equally among names, record each person’s payment and see what they owe or get back	مہینے کا کل ناموں پر برابر تقسیم کریں، ہر شخص کی ادائیگی درج کریں اور بقایا دیکھیں	Aylık toplamı kişilere eşit bölün, ödemeleri kaydedin, kalanı görün	Monatssumme gleichmäßig auf Personen verteilen, Zahlungen erfassen und Restbeträge sehen
-2045	Send the month’s PDF report to each person’s WhatsApp number, with a reminder at month end	ماہانہ PDF گوشوارہ ہر شخص کے واٹس ایپ نمبر پر بھیجیں، مہینے کے آخر میں یاد دہانی کے ساتھ	Aylık PDF raporunu her kişinin WhatsApp numarasına gönderin; ay sonunda hatırlatma gelir	Monats-PDF an die WhatsApp-Nummer jeder Person senden, mit Erinnerung am Monatsende
+2045	Send the month’s PDF report to each person’s WhatsApp number, or to everyone in turn, with a reminder at month end	ماہانہ PDF گوشوارہ ہر شخص کے واٹس ایپ نمبر پر، یا سب کو باری باری بھیجیں، مہینے کے آخر میں یاد دہانی کے ساتھ	Aylık PDF raporunu her kişinin WhatsApp numarasına veya sırayla herkese gönderin; ay sonunda hatırlatma gelir	Monats-PDF an die WhatsApp-Nummer jeder Person oder der Reihe nach an alle senden, mit Erinnerung am Monatsende
 2046	Faster entry: just an amount and a note; category and payer are optional	تیز اندراج: صرف رقم اور نوٹ، زمرہ اور ادا کرنے والا اختیاری	Daha hızlı giriş: yalnızca tutar ve not; kategori ve ödeyen isteğe bağlı	Schnellere Eingabe: nur Betrag und Notiz; Kategorie und Zahler optional
 2047	Month locking, upcoming bills, who was paid, and where the money went	مہینہ بند کرنا، آنے والے بل، کس کو ادا ہوا، اور کہاں خرچ ہوا	Ay kilitleme, yaklaşan faturalar, kime ödendi ve nereye harcandı	Monatssperre, anstehende Rechnungen, Empfänger und wofür ausgegeben wurde
 2048	Month’s names edited	مہینے کے ناموں میں ترمیم	Ayın kişileri düzenlendi	Personen des Monats geändert
@@ -165,3 +165,15 @@
 2055	paid {x}	ادا کیا {x}	ödedi {x}	bezahlt {x}
 2056	You paid {x}	آپ نے ادا کیا {x}	Ödediğiniz {x}	Sie haben {x} bezahlt
 2057	Paid	ادا شدہ	Ödenen	Bezahlt
+2058	Send to everyone in turn	سب کو باری باری بھیجیں	Herkese sırayla gönder	Der Reihe nach an alle senden
+2059	Send to everyone again	سب کو دوبارہ بھیجیں	Herkese yeniden gönder	Erneut an alle senden
+2060	Now: {name}	ابھی: {name}	Şimdi: {name}	Jetzt: {name}
+2061	Next: {name}	اگلا: {name}	Sıradaki: {name}	Als Nächstes: {name}
+2062	WhatsApp opens for them in a moment.	واٹس ایپ ابھی ان کے لیے کھلے گا۔	WhatsApp birazdan bu kişi için açılacak.	WhatsApp öffnet sich gleich für diese Person.
+2063	Tap send in WhatsApp, then come back here. The next one opens by itself.	واٹس ایپ میں بھیجیں دبائیں، پھر یہاں واپس آئیں، اگلا خود کھل جائے گا۔	WhatsApp’ta gönder’e dokunup buraya dönün; sıradaki kendiliğinden açılır.	In WhatsApp auf Senden tippen und hierher zurückkehren. Die nächste Person öffnet sich von selbst.
+2064	This is the last person. Tap send in WhatsApp.	یہ آخری شخص ہے۔ واٹس ایپ میں بھیجیں دبائیں۔	Bu son kişi. WhatsApp’ta gönder’e dokunun.	Das ist die letzte Person. In WhatsApp auf Senden tippen.
+2065	Stop sending	بھیجنا روکیں	Göndermeyi durdur	Senden stoppen
+2066	Open next	اگلا کھولیں	Sıradakini aç	Nächste öffnen
+2067	Finished sending to everyone	سب کو بھیجنا مکمل ہوا	Herkese gönderim tamamlandı	Senden an alle abgeschlossen
+2068	{n} without a number. Add it to include them.	{n} کا نمبر نہیں۔ شامل کرنے کے لیے نمبر ڈالیں۔	{n} kişinin numarası yok. Dahil etmek için numara ekleyin.	{n} ohne Nummer. Nummer hinzufügen, um sie einzuschließen.
+2069	On iPhone: choose WhatsApp, then the person’s name.	آئی فون پر: واٹس ایپ چنیں، پھر شخص کا نام۔	iPhone’da: WhatsApp’ı, ardından kişinin adını seçin.	Auf dem iPhone: WhatsApp und dann den Namen wählen.
