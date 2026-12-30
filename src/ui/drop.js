@@ -1,12 +1,21 @@
 // قائمة منسدلة تفتح تحت الزر مباشرة، ويغلقها زر الرجوع أو اللمس خارجها
-import { html, useEffect, useRef } from './h.js';
+import { html, useLayoutEffect, useRef } from './h.js';
 import { Icon } from './icons.js';
 import { openSheet } from './nav.js';
 
 /** options: [{ v, l, n?: رقم بارز, sub?: نص صغير في الطرف, icon?, color?, off? }] */
 function DropPanel({ close, rect, options, value, fit }) {
   const ref = useRef();
-  useEffect(() => { const el = ref.current?.querySelector('.on'); if (el) el.scrollIntoView({ block: 'center' }); }, []);
+  useLayoutEffect(() => {
+    const p = ref.current;
+    if (!p) return;
+    p.querySelector('.on')?.scrollIntoView({ block: 'center' });
+    // القائمة أعرض من المكان المتبقي (جوال صغير): تُزاح حتى تبقى داخل الشاشة
+    const w = p.offsetWidth;
+    const l = p.offsetLeft;
+    const fixed = Math.max(8, Math.min(l, window.innerWidth - w - 8));
+    if (fixed !== l) { p.style.right = 'auto'; p.style.left = `${fixed}px`; }
+  }, []);
   const vh = window.innerHeight;
   const rtl = document.documentElement.dir === 'rtl';
   const W = window.innerWidth;

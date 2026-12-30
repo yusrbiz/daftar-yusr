@@ -1,4 +1,4 @@
-import { html, useState, useRef } from '../h.js';
+import { html, Fragment, useState, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, cashbox, monthLocked, sharedMonth, memberSettles, budgets } from '../../data/store.js';
@@ -138,7 +138,8 @@ export function ExpensesScreen({ pushed }) {
   const onScroll = (e) => { clearTimeout(idle.current); idle.current = setTimeout(() => setHide(false), 900); const y = e.currentTarget.scrollTop; const d = y - lastY.current; if (Math.abs(d) < 8) return; lastY.current = y; setHide(d > 0 && y > 120); };
   const locked = monthLocked(month);
   const dayTotals = {};
-  for (const { at, e } of items) { if (!e) continue; const d = dayKey(at); dayTotals[d] = dayTotals[d] || {}; dayTotals[d][e.currency] = (dayTotals[d][e.currency] || 0) + e.amount; }
+  const dayCount = {}; // مجموع اليوم يظهر فقط إن كان فيه أكثر من مصروف
+  for (const { at, e } of items) { if (!e) continue; const d = dayKey(at); dayCount[d] = (dayCount[d] || 0) + 1; dayTotals[d] = dayTotals[d] || {}; dayTotals[d][e.currency] = (dayTotals[d][e.currency] || 0) + e.amount; }
   const usedCats = new Set(all.map((e) => e.categoryId || ''));
   const catOpts = [{ v: 'all', l: t('الكل'), icon: 'filter' }, ...catOptions(null).filter((o) => usedCats.has(o.v))];
   let last = '';
@@ -164,7 +165,7 @@ export function ExpensesScreen({ pushed }) {
           ? html`<${Empty} icon="receipt" title=${plain ? t('لا توجد مصاريف في هذا الشهر') : t('لا توجد نتائج')} text=${plain && !locked ? t('اضغط زر + في الأسفل، واكتب المبلغ وملاحظة قصيرة. تسديد دين المورد لا يُسجَّل هنا.') : ''} />`
           : html`<div class="list explist">${visible.map(({ at, e, p }) => {
               const d = dayKey(at);
-              const head = d !== last ? (last = d, html`<div class="item plain daysep tiny" key=${`d${d}`}><span class="grow"><b class="num">${fmtDate(at)}</b></span>${dayTotals[d] && html`<b class="num">${Object.entries(dayTotals[d]).map(([c, v]) => `${fmt(v)} ${curShort(c)}`).join(' · ')}</b>`}</div>`) : null;
+              const head = d !== last ? (last = d, html`<div class="item plain daysep tiny" key=${`d${d}`}><span class="grow"><b class="num">${fmtDate(at)}</b></span>${dayTotals[d] && dayCount[d] > 1 && html`<b>${Object.entries(dayTotals[d]).map(([c, v], i) => html`<${Fragment} key=${c}>${i ? ' · ' : ''}<span class="num">${fmt(v)}</span> ${curShort(c)}<//>`)}</b>`}</div>`) : null;
               return html`${head}${e ? html`<${ExpenseRow} e=${e} key=${e.id} />` : html`<${PayRow} p=${p} key=${p.id} />`}`;
             })}</div>${sentinel}`}
       </div>
