@@ -174,7 +174,9 @@ function sectionEndHTML(sec) {
     return `<div class="p-box">${sec.box.map(([k, n, sym, cls]) => `<div class="r ${cls || ''}"><span>${esc(k)}</span><b class="num">${esc(n)}<small>${esc(sym)}</small></b></div>`).join('')}</div>`;
   }
   if (!sec.end || !sec.end.length) return '';
-  return `<div class="p-end"${sec.color ? ` style="border-top-color:${sec.color}"` : ''}>${sec.end.map(([k, v, cls]) => `<span>${esc(k)}: <span class="num ${cls || ''}">${esc(v)}</span></span>`).join('')}</div>`;
+  // الرقم وحده من اليسار، والعملة بعده باتجاه الصفحة (كما في بقية الكشف)
+  const val = (v, cls) => { const m = /^([−-]?[\d.,]+) (\D+)$/.exec(String(v)); return m ? `<span class="num ${cls || ''}">${esc(m[1])}</span> ${esc(m[2])}` : `<span class="num ${cls || ''}">${esc(v)}</span>`; };
+  return `<div class="p-end"${sec.color ? ` style="border-top-color:${sec.color}"` : ''}>${sec.end.map(([k, v, cls]) => `<span>${esc(k)}: ${val(v, cls)}</span>`).join('')}</div>`;
 }
 
 export async function ensureFontCSS(node) {
