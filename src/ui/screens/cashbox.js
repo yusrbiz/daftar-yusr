@@ -16,39 +16,39 @@ function boxCurrencies(bal) {
   return [...new Set([...activeCurrencies(), ...Object.keys(bal).filter((c) => bal[c])])];
 }
 
-function todayTotals(entries) {
-  const day = dayKey();
-  const r = {};
-  for (const e of entries) {
-    if (dayKey(e.at) !== day) continue;
-    const x = (r[e.currency] = r[e.currency] || { in: 0, out: 0 });
-    if (e.amount > 0) x.in += e.amount; else x.out -= e.amount;
-  }
-  return r;
-}
-
-/** بطاقة رصيد الصندوق في أعلى صفحة المصاريف */
-export function CashCard() {
-  useStore();
+/**
+ * تعديل رصيد الصندوق مباشرة من أعلى صفحة المصاريف: يكتب المستخدم المبلغ الموجود الآن بعملة واحدة.
+ * أول مرة يبدأ به الصندوق، وبعدها يُسجَّل الفرق «تعديل الرصيد». preset: رصيد مقترح قبل بدء الصندوق
+ */
+export const editBox = (currency, preset = 0) => openSheet(BoxSheet, { currency, preset });
+function BoxSheet({ close, currency, preset }) {
   const L = cashLedger();
-  if (!L.box) {
-    return html`<button class="card mt12 cashcard empty" onClick=${() => (isOwner() ? openSheet(StartSheet, {}) : null)}>
-      <span class="cashico"><${Icon} name="wallet" size=${24} /></span>
-      <div class="grow"><div class="bold">${t('رصيد الصندوق')}</div><div class="tiny muted">${t('اعرف كم نقدًا في محلك الآن: أدخل المبلغ الموجود، ويُحسب بعدها كل قبض وصرف ومصروف تلقائيًا.')}</div></div>
-      ${isOwner() && html`<span class="btn sm primary">${t('ابدأ')}</span>`}
-    </button>`;
-  }
-  const curs = boxCurrencies(L.bal);
-  const today = todayTotals(L.entries);
-  return html`<button class="card mt12 cashcard" onClick=${() => go('cashbox')}>
-    <span class="cashico"><${Icon} name="wallet" size=${24} /></span>
-    <div class="grow">
-      <div class="tiny muted">${t('رصيد الصندوق')}</div>
-      ${curs.map((c) => html`<div class=${`cashbal num ${(L.bal[c] || 0) < 0 ? 'neg' : ''}`}>${(L.bal[c] || 0) < 0 ? '−' : ''}${fmt(Math.abs(L.bal[c] || 0))} <span class="cur">${curShort(c)}</span></div>`)}
-      ${Object.keys(today).length > 0 && html`<div class="tiny muted">${t('اليوم')}: ${Object.entries(today).map(([c, v]) => html`<span class="cin">+${fmt(v.in)}</span> <span class="cout">−${fmt(v.out)}</span> ${curShort(c)} `)}</div>`}
+  const now = L.box ? L.bal[currency] || 0 : preset;
+  const [val, setVal] = useState(now > 0 ? centsToInput(now) : '');
+  const [err, setErr] = useState('');
+  const [saving, setSaving] = useState(false);
+  const save = async () => {
+    if (saving) return;
+    const raw = (val || '').trim();
+    const p = parseAmount(raw);
+    const want = p.ok ? p.cents : /^[0.]+$/.test(raw) ? 0 : null; // صفر مقبول هنا: صندوق فارغ
+    if (want === null) { setErr(t(p.error)); return; }
+    setSaving(true);
+    try {
+      if (!L.box) await startCashbox({ [currency]: want });
+      else await countCash(currency, want, 'تعديل الرصيد');
+      toast(t('حُفظ رصيد الصندوق'));
+      close(true);
+    } catch (e) { setSaving(false); setErr(t(e.message)); }
+  };
+  return html`<${SheetHead} title=${t('رصيد الصندوق')} close=${() => close()} />
+    <div class="sh-body">
+      <p class="small muted" style="margin-top:0;line-height:1.8">${L.box ? t('اكتب المبلغ الموجود في الصندوق الآن، فيتعدّل الرصيد عليه.') : t('اكتب المبلغ الموجود في الصندوق الآن. بعدها يُخصم منه كل مصروف جديد تلقائيًا.')}</p>
+      <${Field} label=${curName(currency)} hint=${now < 0 ? t('الرصيد الآن بالسالب: {v}', { v: `−${fmt(-now)} ${curShort(currency)}` }) : ''}><div class="amount-box"><${AmountInput} value=${val} onInput=${(v) => { setVal(v); setErr(''); }} autoFocus onEnter=${save} /></div></${Field}>
+      ${err && html`<div class="note danger mt12"><${Icon} name="alert" size=${18} /><span class="grow">${err}</span></div>`}
+      ${L.box && html`<button class="link bold mt16 row gap6" onClick=${() => { close(); go('cashbox'); }}><${Icon} name="list" size=${17} />${t('حركات الصندوق: إيداع وسحب')}</button>`}
     </div>
-    <${Icon} name="chevL" size=${20} class="flipx chev" />
-  </button>`;
+    <div class="sh-foot"><button class="btn primary block" disabled=${saving} onClick=${save}><${Icon} name="check" size=${20} />${saving ? t('جارٍ الحفظ…') : t('حفظ')}</button></div>`;
 }
 
 function entryInfo(e) {
@@ -59,8 +59,10 @@ function entryInfo(e) {
   if (e.src === 'expense') return { icon: 'receipt', title: t('مصروف: {c}', { c: expTitle(e) }), dup: true, open: () => go('expense', { id: e.id }) };
   if (e.src === 'shared') return { icon: 'handCoins', title: e.amount > 0 ? t('دفعة من {name}', { name: mName(e.member) }) : t('{name} أخذ من الصندوق', { name: mName(e.member) }), open: () => {} };
   if (e.src === 'exchange') return { icon: 'exchange', title: t('تحويل عملة: {a} ← {b}', { a: curName(e.amount < 0 ? e.currency : e.other), b: curName(e.amount < 0 ? e.other : e.currency) }), open: () => go('exchange') };
-  const titles = { in: t('إيداع في الصندوق'), out: t('سحب من الصندوق'), adjust: t('تسوية جرد') };
-  return { icon: e.kind === 'in' ? 'plus' : e.kind === 'out' ? 'minus' : 'scale', title: titles[e.kind] || '', open: () => moveActions(e) };
+  // تعديل الرصيد من صفحة المصاريف يظهر باسمه، بلا مصطلح «تسوية جرد»
+  const edited = e.kind === 'adjust' && e.note === 'تعديل الرصيد';
+  const titles = { in: t('إيداع في الصندوق'), out: t('سحب من الصندوق'), adjust: edited ? t('تعديل الرصيد') : t('تسوية جرد') };
+  return { icon: e.kind === 'in' ? 'plus' : e.kind === 'out' ? 'minus' : edited ? 'edit' : 'scale', title: titles[e.kind] || '', dup: edited, open: () => moveActions(e) };
 }
 
 async function moveActions(e) {
@@ -116,7 +118,7 @@ export function CashboxScreen() {
             const info = entryInfo(e);
             return html`${head}<button class="item" onClick=${info.open}>
               <span class=${`tico ${e.amount > 0 ? 'received' : 'paid'}`}><${Icon} name=${info.icon} size=${18} /></span>
-              <div class="grow"><div class="t1 wrapname">${info.title}</div>${e.note && !info.dup && html`<div class="t2 wrapname">${e.note}</div>`}<div class="tiny faint">${fmtRelative(e.at)}</div></div>
+              <div class="grow"><div class="t1 wrapname">${info.title}</div>${e.note && !info.dup && html`<div class="t2 wrapname">${e.kind === 'adjust' ? t(e.note) : e.note}</div>`}<div class="tiny faint">${fmtRelative(e.at)}</div></div>
               <span class=${`num bold ${e.amount > 0 ? 'cin' : 'cout'}`}>${signed(e.amount, e.currency)}</span>
             </button>`;
           })}${sentinel}</div>`

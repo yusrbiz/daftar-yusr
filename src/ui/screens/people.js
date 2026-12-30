@@ -10,13 +10,51 @@ import { openInMaps, openDirections } from '../map.js';
 import { FLOW_META, FLOWS, typeForFlow, flowHint, fitFont } from '../components.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
-import { fmt } from '../../core/money.js';
+import { fmt, activeCurrencies } from '../../core/money.js';
+import { openDrop } from '../drop.js';
+import { Count } from '../motion.js';
 import { callPhone, openWhatsAppText } from '../../platform/native.js';
 import { fillTemplate, openWaText } from './statement.js';
 
 function lastPeopleFilter() {
   try { const v = localStorage.getItem('daftar.pf'); if (v === 'customers' || v === 'suppliers') return v; } catch (_) { /* */ }
   return 'customers';
+}
+
+/**
+ * إجمالي الرصيد في أول صفحة العملاء أو الموردين، لكل عملة: الرقم الكبير هو ما على العملاء (أو ما للموردين)،
+ * وتحته شريط يبيّن المتأخر منه، ثم العدد والجهة المعاكسة إن وُجدت. يُحسب من أسماء هذه الصفحة فقط.
+ */
+function SideHero({ side, rows, onLate }) {
+  const sup = side === 'suppliers';
+  const T = {};
+  const at = (c) => (T[c] = T[c] || { main: 0, other: 0, late: 0, n: 0 });
+  for (const { a } of rows) {
+    for (const [c, v] of Object.entries(a.bal)) {
+      if (!v) continue;
+      const x = at(c);
+      if (v > 0 !== sup) { x.main += Math.abs(v); x.n++; } else x.other += Math.abs(v);
+    }
+    for (const o of a.open) if (o.overdue && (o.direction === 'on') === sup) at(o.currency).late += o.overdueAmount;
+  }
+  const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || T[c]), ...Object.keys(T)])];
+  return html`<div class=${`mhero shero ${sup ? 'sup' : 'cus'}`}>
+    <span class="sico" aria-hidden="true"><${Icon} name=${sup ? 'truck' : 'people'} size=${26} /></span>
+    ${curs.map((c) => {
+      const x = T[c] || { main: 0, other: 0, late: 0, n: 0 };
+      const late = Math.min(x.late, x.main);
+      return html`<div class="hcur" key=${c}>
+        <div class="hl">${t(sup ? 'إجمالي ما للموردين' : 'إجمالي ما على العملاء')}</div>
+        <div class="hv" style=${`font-size:${fitFont(2.15, fmt(x.main).length + 3, '100vw - 130px')}`}><${Count} v=${x.main} /> <small>${curShort(c)}</small></div>
+        ${late > 0 && html`<div class="slate" role="img" aria-label=${`${t('متأخر')} ${Math.round((late / x.main) * 100)}%`}><i style=${`width:${Math.max(4, (late / x.main) * 100)}%`}></i></div>`}
+        <div class="hchips">
+          <span class="hchip">${t(sup ? 'موردون لهم دين: {n}' : 'عملاء عليهم دين: {n}', { n: x.n })}</span>
+          ${late > 0 && html`<button class="hchip bad" onClick=${onLate}>${t('متأخر')} <b class="num">${fmt(late)}</b></button>`}
+          ${x.other > 0 && html`<span class="hchip">${t(sup ? 'عليهم' : 'لهم')} <b class="num">${fmt(x.other)}</b></span>`}
+        </div>
+      </div>`;
+    })}
+  </div>`;
 }
 
 export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
@@ -35,15 +73,17 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   const newKind = side ? (side === 'suppliers' ? 'supplier' : 'customer') : filter === 'suppliers' ? 'supplier' : 'customer';
   const { visible, sentinel } = useProgressive(list, 50);
   const owner = isOwner();
+  const archive = filter === 'archived'; // الأرشيف صفحة مستقلة تُفتح من «المزيد»
   const filters = [
-    ...(side ? [{ v: 'all', l: t('الكل') }] : [{ v: 'customers', l: t('العملاء') }, { v: 'suppliers', l: t('الموردون') }]),
-    { v: 'overdue', l: t('متأخر') },
-    { v: 'settled', l: t('مسوّى') },
-    { v: 'archived', l: t('الأرشيف') },
+    ...(side ? [{ v: 'all', l: t('الكل'), icon: 'people' }] : [{ v: 'customers', l: t('العملاء'), icon: 'people' }, { v: 'suppliers', l: t('الموردون'), icon: 'truck' }]),
+    { v: 'overdue', l: t('متأخر'), icon: 'clock' },
+    { v: 'settled', l: t('مسوّى'), icon: 'check' },
   ];
   // عند القدوم من الرئيسية بفلتر «لك» أو «عليك» يظهر كشريحة مؤقتة يمكن إزالتها
   const tmp = { me: t('عليهم'), on: t('لهم') }[filter];
-  if (tmp) filters.unshift({ v: filter, l: `${tmp} ✕` });
+  if (tmp) filters.unshift({ v: filter, l: tmp, icon: 'filter' });
+  // أسماء هذه الصفحة كلها (بلا تصفية) لحساب الإجمالي في أعلاها
+  const sideRows = side && !q ? contactsList({}).filter(({ c }) => onSide(c)) : [];
   const pickSort = (v) => { setSort(v); setDir(DEF_DIR[v]); };
   const DIR_TXT = {
     recent: { desc: 'الأحدث حركة أولًا', asc: 'الأقدم حركة أولًا' },
@@ -60,19 +100,20 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
     { v: 'name', l: t('الاسم') },
   ];
   return html`
-    <${Header} title=${side ? t(side === 'suppliers' ? 'الموردين' : 'العملاء') : t('الأشخاص')} sub=${side ? t(side === 'suppliers' ? '{n} مورد' : '{n} عميل', { n: [...S.contacts.values()].filter((c) => !c.archived && onSide(c)).length }) : t('{n} شخص', { n: [...S.contacts.values()].filter((c) => !c.archived).length })} backBtn=${!!pushed}
-      actions=${html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button>${can('contact.create') && html`<button class="iconbtn soft" aria-label=${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}><${Icon} name="userPlus" /></button>`}`} />
+    <${Header} title=${archive ? t('الأرشيف') : side ? t(side === 'suppliers' ? 'الموردين' : 'العملاء') : t('الأشخاص')} sub=${archive ? '' : side ? t(side === 'suppliers' ? '{n} مورد' : '{n} عميل', { n: [...S.contacts.values()].filter((c) => !c.archived && onSide(c)).length }) : t('{n} شخص', { n: [...S.contacts.values()].filter((c) => !c.archived).length })} backBtn=${!!pushed}
+      actions=${!archive && html`<button class="iconbtn soft" aria-label=${t('تذكير جماعي عبر واتساب')} onClick=${() => chooseBulkReminder()}><${Icon} name="megaphone" /></button>${can('contact.create') && html`<button class="iconbtn soft" aria-label=${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')} onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}><${Icon} name="userPlus" /></button>`}`} />
     <div class="scroll"><div class=${`page ${pushed ? '' : 'withnav'}`}>
-      <div class="search"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالاسم أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} />
+      ${side && !q && sideRows.length > 0 && html`<${SideHero} side=${side} rows=${sideRows} onLate=${() => setFilter('overdue')} />`}
+      <div class=${`search ${side && !q && sideRows.length > 0 ? 'mt12' : ''}`}><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالاسم أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} />
         ${q && html`<button class="iconbtn clear" onClick=${() => setQ('')}><${Icon} name="x" size=${18} /></button>`}</div>
-      <div class="mt12"><${Chips} options=${filters} value=${filter} onChange=${(v) => (tmp && v === filter ? setFilter0(lastPeopleFilter()) : setFilter(v))} /></div>
-      <div class="sortbar mt8">
-        <button class="sortbtn" onClick=${async () => { const v = await actionSheet(t('ترتيب حسب'), sorts.map((o) => ({ value: o.v, label: o.l, icon: o.v === sort ? 'check' : 'sort' }))); if (v) pickSort(v); }}>
-          <${Icon} name="sort" size=${16} />${t('ترتيب')}: ${sorts.find((o) => o.v === sort)?.l}</button>
-        <button class="sortdir" aria-label=${t('عكس الترتيب')} onClick=${() => setDir(dir === 'asc' ? 'desc' : 'asc')}>
+      <div class="sortbar mt12">
+        ${!archive && html`<button class=${`sortbtn ${filter !== 'all' && filter !== 'customers' && filter !== 'suppliers' ? 'on' : ''}`} aria-haspopup="listbox" aria-label=${`${t('عرض')}: ${filters.find((o) => o.v === filter)?.l}`} onClick=${async (e) => { const v = await openDrop(e, { options: filters, value: filter }); if (v !== undefined) setFilter(v === filter && tmp ? lastPeopleFilter() : v); }}>
+          <${Icon} name="filter" size=${16} />${filters.find((o) => o.v === filter)?.l}<${Icon} name="chevD" size=${15} class="chv" /></button>`}
+        <button class="sortbtn" aria-haspopup="listbox" aria-label=${`${t('ترتيب')}: ${sorts.find((o) => o.v === sort)?.l}`} onClick=${async (e) => { const v = await openDrop(e, { options: sorts, value: sort }); if (v !== undefined) pickSort(v); }}>
+          <${Icon} name="sort" size=${16} />${sorts.find((o) => o.v === sort)?.l}<${Icon} name="chevD" size=${15} class="chv" /></button>
+        <button class="sortdir" aria-label=${`${t('عكس الترتيب')} — ${t(DIR_TXT[sort][dir])}`} onClick=${() => setDir(dir === 'asc' ? 'desc' : 'asc')}>
           <${Icon} name="up" size=${15} style=${dir === 'asc' ? '' : 'opacity:.3'} /><${Icon} name="down" size=${15} style=${dir === 'desc' ? '' : 'opacity:.3'} />
         </button>
-        <span class="dirtxt">${t(DIR_TXT[sort][dir])}</span>
       </div>
       ${filter === 'overdue' && list.length > 0 && html`<button class="btn wa block mt8" onClick=${openBulkReminder}><${Icon} name="megaphone" size=${20} />${t('تذكير الكل عبر واتساب')}</button>`}
       <div class="mt12">
@@ -81,6 +122,8 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
             ? html`<${Empty} icon="userPlus" title=${t('لا يوجد أشخاص بعد')} text=${t('أضف عملاءك ومورديك لتسجيل ما لك وما عليك.')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}>${side ? t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل') : t('إضافة شخص')}</button>`}</${Empty}>`
             : side && !q && filter === 'all' && !list0.some(({ c }) => onSide(c))
               ? html`<${Empty} icon="userPlus" title=${t(side === 'suppliers' ? 'لا يوجد موردون بعد' : 'لا يوجد عملاء بعد')}>${can('contact.create') && html`<button class="btn primary" onClick=${() => openContactForm({ thenOpen: true, kind: newKind })}>${t(side === 'suppliers' ? 'إضافة مورد' : 'إضافة عميل')}</button>`}</${Empty}>`
+            : archive && !q
+              ? html`<${Empty} icon="archive" title=${t('لا يوجد أحد في الأرشيف')} text=${t('من تؤرشفه من صفحته يظهر هنا، وتستطيع إعادته في أي وقت.')} />`
             : html`<${Empty} icon="search" title=${t('لا توجد نتائج')} text=${q ? t('جرّب كتابة جزء من الاسم أو آخر أرقام الهاتف.') : t('لا يوجد أشخاص ضمن هذا الفلتر.')} />`
           : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} quick=${can('tx.create')} />`)}</div>${sentinel}`}
       </div>

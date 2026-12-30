@@ -1920,11 +1920,11 @@ export function addCashMove({ kind, amount, currency, note, occurredAt }) {
 }
 
 /** جرد الصندوق: يُدخل المستخدم المبلغ الموجود فعلًا، فيُسجَّل الفرق تسوية */
-export function countCash(currency, actual) {
+export function countCash(currency, actual, note = 'جرد الصندوق') {
   if (!Number.isSafeInteger(actual) || actual < 0) return Promise.reject(new Error('أدخل المبلغ الموجود فعلًا'));
   const diff = actual - (cashLedger().bal[currency] || 0);
   if (!diff) return Promise.resolve(null);
-  return addCashMove({ kind: 'adjust', amount: diff, currency, note: 'جرد الصندوق' });
+  return addCashMove({ kind: 'adjust', amount: diff, currency, note });
 }
 
 export function voidCashMove(id) {

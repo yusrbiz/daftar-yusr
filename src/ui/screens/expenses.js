@@ -1,8 +1,8 @@
 import { html, Fragment, useState, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
-import { S, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, cashbox, monthLocked, sharedMonth, memberSettles, budgets } from '../../data/store.js';
-import { useStore, Header, Empty, Money, curShort, curName, useProgressive, Seg, catName, expTitle } from '../components.js';
+import { S, can, isOwner, attachmentsOf, voidExpense, addAttachments, unlinkAttachment, cashLedger, monthLocked, sharedMonth, memberSettles, budgets } from '../../data/store.js';
+import { useStore, Header, Empty, Money, curShort, curName, useProgressive, Seg, catName, expTitle, fitFont } from '../components.js';
 import { go, toast, toastError, promptDialog, actionSheet, navState } from '../nav.js';
 import { openExpenseForm, openEntry } from './forms.js';
 import { catIcon, catColor, catOptions } from '../cats.js';
@@ -14,7 +14,7 @@ import { monthKey, shiftMonth, sharersOf } from '../../core/shared.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
 import { NotAllowed } from './common.js';
 import { SharedCard, SplitDetail, mName } from './split.js';
-import { CashCard } from './cashbox.js';
+import { editBox } from './cashbox.js';
 import { BudgetCard } from './budget.js';
 import { UpcomingCard } from './recurring.js';
 import { MonthBar, PeopleCard, PayRow, monthExpenses, monthPays, exportMonth, openSend, toggleLock } from './month.js';
@@ -53,8 +53,13 @@ function SummaryCard({ month, all, mo }) {
   const totals = {};
   let old = 0;
   for (const e of all) { totals[e.currency] = (totals[e.currency] || 0) + e.amount; if (e.split && mo?.names.length) old++; }
-  const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || totals[c] || mo?.cur[c]), ...Object.keys(totals)])];
+  // رصيد الصندوق بجانب المصاريف: النقد الموجود الآن. قبل تحديده يظهر ما تجمّع من دفعات الأشخاص إن وُجدت
+  const L = cashLedger();
+  const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || totals[c] || mo?.cur[c] || L.bal[c]), ...Object.keys(totals)])];
   const name = monthName(Number(month.slice(5)) - 1);
+  const boxOf = (c) => (L.box ? L.bal[c] || 0 : mo?.names.length ? mo.cur[c]?.box || 0 : null);
+  const openBox = (c) => (isOwner() ? editBox(c, boxOf(c) || 0) : L.box ? go('cashbox') : null);
+  const fit = (v) => `font-size:${fitFont(1.62, fmt(v).length + 3, '50vw - 54px')}`;
   return html`<div class="mhero">${curs.map((c, i) => {
     const x = mo?.names.length ? mo.cur[c] || { each: 0, box: 0, equal: true, total: 0, rows: {} } : null;
     const total = totals[c] || 0;
@@ -63,15 +68,23 @@ function SummaryCard({ month, all, mo }) {
     const share = x ? Object.values(x.rows).reduce((s, r) => s + r.share, 0) : 0;
     const paid = x ? Object.values(x.rows).reduce((s, r) => s + Math.max(0, Math.min(r.share, r.open + r.in + r.pocket - r.out)), 0) : 0;
     const sym = curShort(c);
+    const box = boxOf(c);
     return html`<div class="hcur" key=${c}>
-      <div class="row between gap8"><div class="grow">
-        <div class="hl">${t('مصاريف {m}', { m: name })}</div>
-        <div class="hv"><${Count} v=${total} /> <small>${sym}</small></div>
-        ${x && html`<div class="heach">${x.equal ? html`${t('على كل شخص')} <b><${Count} v=${x.each} /> ${sym}</b>` : html`${t('مقسومة على')} <b class="num">${mo.names.length}</b>`}</div>`}
-      </div>${share > 0 && html`<${Ring} pct=${Math.floor((paid / share) * 100)} label=${t('سُدّد')} />`}</div>
+      <div class="htiles">
+        <div class="htile">
+          <div class="hl">${t('مصاريف {m}', { m: name })}</div>
+          <div class="hv" style=${fit(total)}><${Count} v=${total} /> <small>${sym}</small></div>
+        </div>
+        <button class=${`htile hbox ${box !== null && box < 0 ? 'neg' : ''}`} onClick=${() => openBox(c)} aria-label=${t('تعديل رصيد الصندوق')}>
+          <div class="hl"><span class="grow">${t('رصيد الصندوق')}</span>${isOwner() && html`<${Icon} name="edit" size=${14} />`}</div>
+          ${box === null
+            ? html`<div class="hset"><${Icon} name="plus" size=${17} stroke=${3} />${t('حدّد الرصيد')}</div>`
+            : html`<div class="hv" style=${fit(box)}><bdi dir="ltr">${box < 0 ? '−' : ''}<${Count} v=${Math.abs(box)} /></bdi> <small>${sym}</small></div>`}
+        </button>
+      </div>
+      ${x && html`<div class="row between gap8 hshare"><div class="heach grow">${x.equal ? html`${t('على كل شخص')} <b><${Count} v=${x.each} /> ${sym}</b>` : html`${t('مقسومة على')} <b class="num">${mo.names.length}</b>`}</div>${share > 0 && html`<${Ring} size=${64} pct=${Math.floor((paid / share) * 100)} label=${t('سُدّد')} />`}</div>`}
       ${!x && i === 0 && html`<${DayBars} list=${all.filter((e) => e.currency === c)} month=${month} key=${month} />`}
-      ${(x || tr) && html`<div class="hchips">
-        ${x && html`<span class=${`hchip ${x.box < 0 ? 'bad' : ''}`}><${Icon} name="wallet" size=${15} />${x.box < 0 ? t('ناقص في الصندوق') : t('في الصندوق')} <b class="num">${fmt(Math.abs(x.box))}</b></span>`}
+      ${tr && html`<div class="hchips">
         ${tr && html`<span class="hchip">${t('المعدل اليومي')} <b class="num">${fmt(Math.round(tr.avg / 100) * 100)}</b></span>`}
         ${tr && tr.pct !== null && tr.pct !== 0 && html`<span class="hchip" title=${tr.live ? t('مقارنة بالفترة نفسها في {m}', { m: tr.prev }) : ''}><i class=${`arr ${tr.pct > 0 ? 'up' : 'dn'}`}></i><b class="num">${Math.abs(tr.pct)}%</b> ${t('عن {m}', { m: tr.prev })}</span>`}</div>`}
     </div>`; })}
@@ -151,7 +164,6 @@ export function ExpensesScreen({ pushed }) {
       <${SummaryCard} month=${month} all=${all} mo=${mo} />
       <${PeopleCard} month=${month} />
       ${month === monthKey() && html`<${UpcomingCard} />`}
-      ${cashbox() && html`<${CashCard} />`}
       <${BreakdownCard} all=${all} onPick=${(by, k) => { if (by === 'payee') { setPayee(k); setCat('all'); } else { setCat(k); setPayee(''); } }} key=${month} />
       ${month === monthKey() && budgets() && html`<${BudgetCard} expenses=${all} />`}
       ${hasOldSplit() && html`<${SharedCard} />`}
@@ -169,7 +181,6 @@ export function ExpensesScreen({ pushed }) {
               return html`${head}${e ? html`<${ExpenseRow} e=${e} key=${e.id} />` : html`<${PayRow} p=${p} key=${p.id} />`}`;
             })}</div>${sentinel}`}
       </div>
-      ${!cashbox() && !mo && html`<${CashCard} />`}
     </div></div>
     ${!locked && can('expense.create') && html`<button class=${`efab ${pushed ? 'low' : ''} ${hide ? 'hide' : ''} ${all.length ? '' : 'call'}`} aria-label=${t('إضافة مصروف')} onClick=${() => openEntry({ month })}><${Icon} name="plus" size=${28} stroke=${3} /></button>`}`;
 }

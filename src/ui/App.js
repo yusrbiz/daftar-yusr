@@ -44,7 +44,7 @@ function BottomNav() {
   const showExp = can('expense.view');
   const app = useApp();
   const upd = !!(app.update?.available || app.update?.downloaded);
-  const item = (k, icon, label, dot) => html`<button class=${tab === k ? 'on' : ''} onClick=${() => setTab(k)} aria-label=${label}><span class="nico"><${Icon} name=${icon} size=${23} />${dot && html`<i class="ndot"></i>`}</span><span>${label}</span></button>`;
+  const item = (k, icon, label, dot) => html`<button class=${tab === k ? 'on' : ''} data-k=${k} onClick=${() => setTab(k)} aria-label=${label}><span class="nico"><${Icon} name=${icon} size=${23} />${dot && html`<i class="ndot"></i>`}</span><span>${label}</span></button>`;
   return html`<nav class="nav" style=${showExp ? '' : 'grid-template-columns:repeat(4,1fr)'}>
     ${item('home', 'home', t('الرئيسية'))}
     ${item('customers', 'people', t('العملاء'))}

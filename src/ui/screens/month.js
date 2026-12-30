@@ -4,7 +4,7 @@ import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
   S, members, saveMember, removeMember, sharedCfg, saveSharedCfg, sharedPays, sharedMonth, monthNames, monthLocked, setMonthNames, saveSharedPay, voidSharedPay, lockMonth, busyInMonth,
-  expensesIn, business, cashbox, can, kv, setKV,
+  expensesIn, business, cashbox, cashLedger, can, kv, setKV,
 } from '../../data/store.js';
 import { useStore, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, curName, catName, expTitle } from '../components.js';
 import { openSheet, toast, toastError, confirmDialog, promptDialog, actionSheet, SheetHead, go, withBusy } from '../nav.js';
@@ -77,10 +77,11 @@ export function PeopleCard({ month }) {
   const locked = monthLocked(month);
   if (!mo) {
     if (locked || !can('expense.create')) return null;
-    return html`<button class="card mt12 cashcard empty" onClick=${() => openSheet(NamesSheet, { month }, {})}>
-      <span class="cashico"><${Icon} name="people" size=${24} /></span>
-      <div class="grow"><div class="bold">${t('قسّم مصاريف الشهر على الأسماء')}</div><div class="tiny muted">${t('أضف الأسماء، فيُقسم إجمالي الشهر عليهم بالتساوي، وتُحسب دفعة كل شخص من نصيبه.')}</div></div>
-      <span class="btn sm primary">${t('ابدأ')}</span></button>`;
+    // دعوة مختصرة في سطر واحد: التقسيم اختياري، فلا يأخذ مساحة ممن لا يحتاجه
+    return html`<button class="invite mt12" onClick=${() => openSheet(NamesSheet, { month }, {})}>
+      <span class="cashico"><${Icon} name="people" size=${19} /></span>
+      <div class="grow"><div class="bold small">${t('قسّم مصاريف الشهر على الأسماء')}</div><div class="tiny muted">${t('اختياري، لمن يتشاركون المصاريف')}</div></div>
+      <${Icon} name="chevL" size=${18} class="flipx faint" /></button>`;
   }
   const list = curs(mo).length ? curs(mo) : [primaryCurrency()];
   return html`<div class="card mt12 people">
@@ -449,7 +450,11 @@ export function buildMonthDoc(month) {
     if (shared) {
       cards.push([x.equal ? t('نصيب كل شخص') : t('عدد الأشخاص'), x.equal ? money(x.each, c) : String(mo.names.length)]);
       cards.push([t('دُفع للصندوق'), money(x.boxIn - x.boxOut, c)]);
-      cards.push([x.box < 0 ? t('ناقص في الصندوق') : t('الباقي في الصندوق'), money(x.box, c), x.box < 0 ? 'on' : 'me']);
+      // الصندوق في الكشف هو نفسه الظاهر في أعلى صفحة المصاريف: قبل تحديد الرصيد ما تجمّع من الدفعات، وبعده الرصيد الفعلي (للشهر الجاري فقط)
+      const real = cashLedger().box;
+      const b = real ? cashLedger().bal[c] || 0 : x.box;
+      if (!real) cards.push([b < 0 ? t('ناقص في الصندوق') : t('الباقي في الصندوق'), money(b, c), b < 0 ? 'on' : 'me']);
+      else if (month === monthKey()) cards.push([b < 0 ? t('ناقص في الصندوق') : t('رصيد الصندوق'), money(b, c), b < 0 ? 'on' : 'me']);
     } else cards.push([t('عدد المصاريف'), String(ex.length)]);
     const cats = {};
     for (const e of ex) cats[e.categoryId] = (cats[e.categoryId] || 0) + e.amount;
