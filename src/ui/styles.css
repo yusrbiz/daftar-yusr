@@ -932,3 +932,11 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 html, body { overscroll-behavior-x: none; }
 [data-slide] .nav { view-transition-name: nav; } [data-slide] .efab { view-transition-name: fab; }
 ::view-transition-group(nav), ::view-transition-group(fab) { z-index: 5; animation-duration: 0s; }
+
+/* الصور والمستندات */
+.filemonth > button.grow { text-align: start; min-height: 46px; } .fm-sub { display: block; margin-top: 2px; }
+.filemonth .btn.sm { flex: none; }
+.selbar { flex: none; padding: 10px 16px calc(10px + var(--sa-bottom)); background: var(--surface); border-top: 1px solid var(--line); animation: selup .28s var(--spring); } @keyframes selup { from { transform: translateY(100%); } }
+.selbar .btn { height: auto; min-height: 54px; padding-block: 7px; } .selbar .dl { display: grid; line-height: 1.35; text-align: start; } .selbar .dn { font-size: .8rem; font-weight: 600; opacity: .9; white-space: nowrap; }
+.delbk { padding: 12px; border-radius: 14px; background: var(--bg); text-align: start; }
+.attwho { padding: 4px 4px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

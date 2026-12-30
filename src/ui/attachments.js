@@ -159,14 +159,14 @@ export function AttachmentPicker({ onAdd, count = 0, compact }) {
   </div>`;
 }
 
-export function AttachmentCard({ att, onOpen, onRemove }) {
+export function AttachmentCard({ att, onOpen, onRemove, removeLabel }) {
   const icon = TYPES[att.kind]?.icon || 'fileAny';
   return html`<div class="att">
     <button class="th" onClick=${() => onOpen && onOpen(att)}>${att.thumb ? html`<img src=${att.thumb} alt="" />` : html`<${Icon} name=${icon} size=${34} />`}</button>
     <div class="meta">
       <div class="nm">${att.name}</div>
       <div class="sz">${(att.kind || '').toUpperCase()} · ${bytesLabel(att.size)} · ${fmtDate(att.createdAt)}</div>
-      ${onRemove && html`<button class="btn sm ghost" style="height:30px;padding:0;color:var(--danger)" onClick=${() => onRemove(att)}>${t('إزالة')}</button>`}
+      ${onRemove && html`<button class="btn sm ghost" style="height:30px;padding:0;color:var(--danger)" onClick=${() => onRemove(att)}>${removeLabel || t('إزالة')}</button>`}
     </div>
   </div>`;
 }

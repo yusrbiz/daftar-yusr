@@ -163,6 +163,21 @@ async function prune() {
   for (const f of pool) if (!needed.has(f.name)) await remove(`backups/pool/${f.name}`);
 }
 
+/** يزيل ملفات حذفها المستخدم من النسخ المحفوظة على الجوال، إن لم يبقَ مرفق آخر بالبصمة نفسها */
+export async function dropFromLocalBackups(items) {
+  if (running) await running;
+  const used = new Set([...S.attachments.values()].map((a) => a.sha256));
+  const del = new Map(items.filter((a) => a.sha256 && !used.has(a.sha256)).map((a) => [a.sha256, a.size || 0]));
+  if (!del.size) return;
+  const ops = [];
+  for (const b of await listBackups()) {
+    const hit = (b.attHashes || []).filter((h) => del.has(h));
+    if (hit.length) ops.push({ store: 'backups', op: 'put', value: { ...b, attHashes: b.attHashes.filter((h) => !del.has(h)), size: Math.max(0, (b.size || 0) - hit.reduce((s, h) => s + del.get(h), 0)) } });
+  }
+  if (ops.length) await db.writeBatch(ops);
+  for (const h of del.keys()) await remove(`backups/pool/${h}`);
+}
+
 /** النسخة اليومية الآلية: تعمل عند فتح التطبيق والعودة إليه وبعد أول عملية في اليوم */
 let dailyRun = null;
 export function runDailyIfDue() {

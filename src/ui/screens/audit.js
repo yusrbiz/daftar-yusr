@@ -14,7 +14,7 @@ const LABELS = {
   'contact.create': 'إضافة شخص', 'contact.edit': 'تعديل بيانات شخص', 'contact.archive': 'أرشفة شخص', 'contact.unarchive': 'إلغاء أرشفة', 'contact.delete': 'حذف شخص',
   'tx.create': 'تسجيل حركة', 'tx.create.closed': 'تسجيل حركة ضمن فترة مقفلة', 'tx.void': 'إلغاء حركة', 'tx.edit': 'تعديل حركة', 'tx.delete': 'حذف حركة (إلى السلة)', 'tx.restore': 'استرجاع حركة من السلة', 'tx.purge': 'حذف نهائي من السلة', 'tx.void.closed': 'إلغاء حركة ضمن فترة مقفلة',
   'tx.correct': 'تصحيح حركة', 'tx.correct.closed': 'تصحيح حركة ضمن فترة مقفلة', 'closure.auto': 'تصفير الحساب', 'account.settle': 'تسوية وإقفال حساب',
-  'attachment.add': 'إضافة مرفق', 'attachment.unlink': 'إلغاء ربط مرفق', 'expense.create': 'تسجيل مصروف', 'expense.void': 'إلغاء مصروف', 'expense.correct': 'تصحيح مصروف',
+  'attachment.add': 'إضافة مرفق', 'attachment.unlink': 'إلغاء ربط مرفق', 'attachment.purge': 'حذف صور ومستندات', 'expense.create': 'تسجيل مصروف', 'expense.void': 'إلغاء مصروف', 'expense.correct': 'تصحيح مصروف',
   'budget.edit': 'تعديل ميزانية المصاريف', 'recurring.create': 'إضافة حركة متكررة', 'recurring.edit': 'تعديل حركة متكررة', 'recurring.delete': 'حذف حركة متكررة',
   'category.create': 'إضافة تصنيف', 'category.edit': 'تعديل تصنيف', 'category.archive': 'إخفاء تصنيف', 'statement.export': 'إصدار كشف حساب',
   'security.pin': 'تغيير رمز القفل', 'security.pin.remove': 'إلغاء القفل', 'security.lock.on': 'تفعيل قفل التطبيق', 'security.lock.off': 'إيقاف قفل التطبيق', 'security.lock.migrate': 'التحويل إلى قفل الجوال', 'security.edit': 'تعديل إعدادات الأمان',
@@ -50,7 +50,7 @@ export function AuditBody() {
         ${!list ? html`<div class="center mt24"><div class="spinner" style="margin:auto"></div></div>`
           : !items.length ? html`<${Empty} icon="log" title=${t('لا توجد عمليات')} />`
           : html`<div class="list">${visible.map((a) => html`<button class="item" onClick=${() => (a.entity === 'tx' && S.txs.has(a.entityId) ? go('tx', { id: a.entityId }) : a.entity === 'contact' && S.contacts.has(a.entityId) ? go('person', { id: a.entityId }) : a.entity === 'expense' && S.expenses.has(a.entityId) ? go('expense', { id: a.entityId }) : null)}>
-              <span class=${`tico ${/void|unlink|delete|remove/.test(a.action) ? 'debt_on' : /correct|closed/.test(a.action) ? 'exp' : 'received'}`}><${Icon} name=${/void/.test(a.action) ? 'ban' : /correct/.test(a.action) ? 'edit' : /attachment/.test(a.action) ? 'clip' : /security|login|user/.test(a.action) ? 'shield' : 'log'} size=${18} /></span>
+              <span class=${`tico ${/void|unlink|purge|delete|remove/.test(a.action) ? 'received' : /correct|closed/.test(a.action) ? 'exp' : 'debt_on'}`}><${Icon} name=${/void/.test(a.action) ? 'ban' : /correct/.test(a.action) ? 'edit' : /attachment/.test(a.action) ? 'clip' : /security|login|user/.test(a.action) ? 'shield' : 'log'} size=${18} /></span>
               <div class="grow"><div class="t1">${actionLabel(a.action)}</div>
                 <div class="t2 wrapname">${describe(a)}</div>
                 ${a.reason && html`<div class="t2">${t('السبب')}: ${a.reason}</div>`}
@@ -70,6 +70,7 @@ function describe(a) {
   }
   if (a.entity === 'contact') return S.contacts.get(a.entityId)?.name || x.name || b.name || '';
   if (a.entity === 'expense') return [x.ref ? `#${x.ref}` : '', x.amount != null ? `${fmt(x.amount)} ${curShort(x.currency)}` : ''].filter(Boolean).join(' · ');
+  if (a.action === 'attachment.purge') return [t({ customers: 'العملاء', suppliers: 'الموردين', expenses: 'المصاريف' }[a.extra?.section] || ''), (a.extra?.months || []).map((m) => m.split('-').reverse().join('/')).join('، '), t('الملفات: {n}', { n: a.extra?.count || 0 })].filter(Boolean).join(' · ');
   if (a.entity === 'attachment') return (x.name || b.name || '');
   if (a.entity === 'closure') return S.contacts.get(x.contactId)?.name || '';
   return '';

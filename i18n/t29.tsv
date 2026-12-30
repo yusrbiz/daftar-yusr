@@ -177,3 +177,28 @@
 2067	Finished sending to everyone	سب کو بھیجنا مکمل ہوا	Herkese gönderim tamamlandı	Senden an alle abgeschlossen
 2068	{n} without a number. Add it to include them.	{n} کا نمبر نہیں۔ شامل کرنے کے لیے نمبر ڈالیں۔	{n} kişinin numarası yok. Dahil etmek için numara ekleyin.	{n} ohne Nummer. Nummer hinzufügen, um sie einzuschließen.
 2069	On iPhone: choose WhatsApp, then the person’s name.	آئی فون پر: واٹس ایپ چنیں، پھر شخص کا نام۔	iPhone’da: WhatsApp’ı, ardından kişinin adını seçin.	Auf dem iPhone: WhatsApp und dann den Namen wählen.
+2070	Photos and documents	تصاویر اور دستاویزات	Fotoğraflar ve belgeler	Fotos und Dokumente
+2071	Delete by month, each section on its own	مہینے کے حساب سے حذف کریں، ہر حصہ الگ	Aya göre silin, her bölüm ayrı	Nach Monat löschen, jeder Bereich für sich
+2072	No saved files	کوئی محفوظ فائل نہیں	Kayıtlı dosya yok	Keine gespeicherten Dateien
+2073	Documents	دستاویزات	Belgeler	Dokumente
+2074	Photos	تصاویر	Fotoğraflar	Fotos
+2075	Photos: {n}	تصاویر: {n}	Fotoğraf: {n}	Fotos: {n}
+2076	Documents: {n}	دستاویزات: {n}	Belge: {n}	Dokumente: {n}
+2077	Files: {s}	فائلیں: {s}	Dosyalar: {s}	Dateien: {s}
+2078	Delete files: {s}	فائلیں حذف کریں: {s}	Dosyaları sil: {s}	Dateien löschen: {s}
+2079	Delete files: {s}?	فائلیں حذف کریں: {s}؟	Dosyalar silinsin mi: {s}?	Dateien löschen: {s}?
+2080	Delete this file?	یہ فائل حذف کریں؟	Bu dosya silinsin mi?	Diese Datei löschen?
+2081	Clear selection	انتخاب ختم کریں	Seçimi temizle	Auswahl aufheben
+2082	Select all	سب منتخب کریں	Tümünü seç	Alle auswählen
+2083	The month is that of the entry itself. Only files are deleted; amounts and entries stay as they are.	مہینہ اندراج ہی کا مہینہ ہے۔ صرف فائلیں حذف ہوتی ہیں، رقوم اور اندراجات ویسے ہی رہتے ہیں۔	Ay, kaydın kendi ayıdır. Yalnızca dosyalar silinir; tutarlar ve kayıtlar aynı kalır.	Es zählt der Monat des Eintrags. Nur Dateien werden gelöscht, Beträge und Einträge bleiben unverändert.
+2084	No files in this section	اس حصے میں کوئی فائل نہیں	Bu bölümde dosya yok	Keine Dateien in diesem Bereich
+2085	Photos and documents you attach to entries appear here by month.	اندراجات کے ساتھ لگائی گئی تصاویر اور دستاویزات یہاں مہینے کے حساب سے نظر آئیں گی۔	Kayıtlara eklediğiniz fotoğraf ve belgeler burada aya göre görünür.	Fotos und Dokumente, die Sie an Einträge anhängen, erscheinen hier nach Monat.
+2086	Deleting files…	فائلیں حذف ہو رہی ہیں…	Dosyalar siliniyor…	Dateien werden gelöscht…
+2087	Files deleted: {n}	حذف شدہ فائلیں: {n}	Silinen dosya: {n}	Gelöschte Dateien: {n}
+2088	Files: {n}	فائلیں: {n}	Dosya: {n}	Dateien: {n}
+2089	Nothing is deleted from the other two sections.	باقی دو حصوں سے کچھ حذف نہیں ہوگا۔	Diğer iki bölümden hiçbir şey silinmez.	Aus den anderen beiden Bereichen wird nichts gelöscht.
+2090	Also delete from the backups on this phone	اس فون کے بیک اپ سے بھی حذف کریں	Bu telefondaki yedeklerden de sil	Auch aus den Sicherungen auf diesem Handy löschen
+2091	Frees all the space now. They can no longer be restored from this phone.	پوری جگہ ابھی خالی ہوگی، اور فون سے واپس نہیں لائی جا سکیں گی۔	Tüm alan şimdi boşalır; telefondan geri yüklenemez.	Der gesamte Speicher wird sofort frei. Vom Handy lassen sie sich nicht wiederherstellen.
+2092	A copy stays in earlier backups until they expire.	پچھلے بیک اپ میں ان کی نقل مدت ختم ہونے تک رہے گی۔	Önceki yedeklerin süresi dolana kadar bir kopyası kalır.	Eine Kopie bleibt in früheren Sicherungen, bis diese ablaufen.
+2093	Photos and documents deleted	تصاویر اور دستاویزات حذف	Fotoğraf ve belgeler silindi	Fotos und Dokumente gelöscht
+2094	Delete old photos and documents by month, each section on its own: customers, suppliers and expenses	پرانی تصاویر اور دستاویزات مہینے کے حساب سے حذف کریں، ہر حصہ الگ: گاہک، سپلائر اور اخراجات	Eski fotoğraf ve belgeleri aya göre silin, her bölüm ayrı: müşteriler, tedarikçiler ve giderler	Alte Fotos und Dokumente nach Monat löschen, jeder Bereich für sich: Kunden, Lieferanten und Ausgaben

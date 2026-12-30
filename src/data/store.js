@@ -1030,6 +1030,48 @@ export function unlinkAttachment(id, reason) {
   });
 }
 
+/** حذف نهائي لسجلات مرفقات (الملفات نفسها يحذفها data/files.js). يعيد السجلات المحذوفة */
+export function purgeAttachments(ids, extra = {}) {
+  return serial(async () => {
+    assertCan('att.unlink');
+    const gone = [...new Set(ids)].map((id) => S.attachments.get(id)).filter(Boolean);
+    if (!gone.length) return [];
+    const goneIds = new Set(gone.map((a) => a.id));
+    // عدد المرفقات الظاهر على كل عملية
+    const owners = new Map();
+    for (const a of gone) {
+      const store = a.ownerType === 'expense' ? 'expenses' : 'txs';
+      const o = S[store].get(a.ownerId);
+      if (o && !owners.has(o.id)) owners.set(o.id, { store, next: { ...o, attachmentCount: attachmentsOf(o.id).filter((x) => !goneIds.has(x.id)).length } });
+    }
+    const ops = gone.map((a) => ({ store: 'attachments', op: 'delete', key: a.id }));
+    for (const { store, next } of owners.values()) ops.push({ store, op: 'put', value: next });
+    // سجل التراجع: نزيل منه الملفات المحذوفة ونوحّد العدد، حتى يبقى التراجع عن العمليات نفسها ممكنًا
+    const undo = [];
+    for (const u of S.undo) {
+      const touched = (u.entries || []).some((e) => (e.store === 'attachments' ? goneIds.has(e.key) : owners.has(e.key)));
+      if (!touched) { undo.push(u); continue; }
+      const fix = (v, n) => (v ? { ...v, attachmentCount: n } : v);
+      const entries = u.entries.filter((e) => !(e.store === 'attachments' && goneIds.has(e.key)))
+        .map((e) => (owners.has(e.key) && ['txs', 'expenses'].includes(e.store) ? { ...e, before: fix(e.before, owners.get(e.key).next.attachmentCount), after: fix(e.after, owners.get(e.key).next.attachmentCount) } : e));
+      // «إضافة مرفق» أو «إزالته» لا يبقى فيها ما يُتراجع عنه
+      if (/^attachment\./.test(u.kind) && !entries.some((e) => e.store === 'attachments')) { ops.push({ store: 'undo', op: 'delete', key: u.id }); continue; }
+      // «إضافة مرفقات» حُذف بعضها: التراجع عنها ينقص الباقي منها فقط
+      if (u.kind === 'attachment.add') { const n = entries.filter((e) => e.store === 'attachments').length; for (const e of entries) if (e.store !== 'attachments' && e.before) e.before = { ...e.before, attachmentCount: Math.max(0, (e.after?.attachmentCount || 0) - n) }; }
+      const nu = { ...u, entries };
+      undo.push(nu);
+      ops.push({ store: 'undo', op: 'put', value: nu });
+    }
+    ops.push(auditOp('attachment.purge', 'attachment', '', { extra: { ...extra, count: gone.length, bytes: gone.reduce((s, a) => s + (a.size || 0), 0) } }));
+    await commit(ops, () => {
+      for (const id of goneIds) S.attachments.delete(id);
+      for (const { store, next } of owners.values()) { S[store].set(next.id, next); if (store === 'txs') indexTx(next); }
+      S.undo = undo;
+    });
+    return gone;
+  });
+}
+
 // ---------- الاستيراد من ملف ----------
 /** يطابق سجلًا مستوردًا مع شخص موجود بالاسم أو الجوال */
 export function findExistingFor(rec) {

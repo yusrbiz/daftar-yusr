@@ -12,7 +12,8 @@ import { go, toast, toastError, confirmDialog, promptDialog, openSheet, SheetHea
 import { useApp, setApp } from '../appstate.js';
 import { deviceAuthInfo, deviceAuth, notifPermission, openNotificationSettings, isNative, platform, widgetSupported, canPinWidget, pinWidget } from '../../platform/native.js';
 import { widgetShowsAmounts } from '../widget.js';
-import { fmtRelative, daysBetween, dayKey } from '../../core/util.js';
+import { fmtRelative, daysBetween, dayKey, bytesLabel } from '../../core/util.js';
+import { totalFiles } from '../../data/files.js';
 import { catName, hasOldSplit } from './expenses.js';
 import { RateItem } from './about.js';
 import { catIcon, catColor, missingCats, addReadyCat } from '../cats.js';
@@ -28,6 +29,7 @@ export function MoreScreen() {
   const owner = isOwner();
   const bs = kv('backupState') || {};
   const lastOff = [bs.lastOffsiteAt, bs.lastDriveAt, bs.lastFolderAt].filter(Boolean).sort().pop();
+  const files = totalFiles();
   const off = lastOff ? fmtRelative(lastOff) : t('لا توجد');
   return html`<${Header} title=${t('المزيد')} backBtn=${false} />
     <div class="scroll"><div class="page withnav">
@@ -39,6 +41,7 @@ export function MoreScreen() {
         ${hasOldSplit() && html`<${MenuItem} icon="people" title=${t('التقسيم السابق')} sub=${t('مصاريف قُسّمت كل واحدة وحدها')} onClick=${() => go('members')} />`}
         <${MenuItem} icon="upload" title=${t('استيراد من Excel')} sub=${t('أضف العملاء وأرصدتهم من ملف')} onClick=${() => go('import')} />
         <${MenuItem} icon="drive" title=${t('النسخ الاحتياطي والاسترجاع')} sub=${`${t('آخر نسخة خارج الجوال')}: ${off}`} onClick=${() => go('backup')} />
+        <${MenuItem} icon="image" title=${t('الصور والمستندات')} sub=${files.n ? html`${t('احذفها حسب الشهر، ولكل قسم وحده')} · <bdi class="num">${bytesLabel(files.bytes)}</bdi>` : t('لا توجد ملفات محفوظة')} onClick=${() => go('files')} />
       </div>`}
       <div class="list mt12">
         ${owner && html`<${MenuItem} icon="settings" title=${t('الإعدادات')} sub=${t('المحل، العملات، اللغة، المظهر، التذكيرات')} onClick=${() => go('settings')} />`}
