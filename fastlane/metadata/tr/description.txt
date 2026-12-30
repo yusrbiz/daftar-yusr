@@ -22,6 +22,8 @@ Giderler ve kasa:
 • Kasa bakiyesi; para yatırma, çekme ve sayım.
 • Aylık bütçe; kira ve maaş gibi tekrarlanan kayıtlar.
 • Giderleri ortaklarınız veya arkadaşlarınızla bölüşün.
+• Dükkân giderleri ve kişisel giderler ayrı tutulur; kişisel olanlar dükkân kasasından düşülmez.
+• Ay ay görünüm ve kişi başına giderlerin PDF raporu.
 
 Ve dahası:
 • Bir veya iki para birimi, döviz değişimi ve kârı.
@@ -31,5 +33,7 @@ Ve dahası:
 • Telefonda günlük otomatik yedek ve iCloud Drive’a veya Dosyalar’a kopya.
 • Uygulamayı Face ID veya telefon parolasıyla kilitleyin.
 • Açık ve koyu görünüm; beş dil: Arapça, İngilizce, Urduca, Türkçe ve Almanca.
+• Tek cümleyle kayıt, yazmanız yeterli (şimdilik Arapça ve İngilizce).
+• Yer açmak için seçtiğiniz ayların fotoğraf ve belgelerini bölüm bölüm silin.
 
 Önce gizliliğiniz: Verileriniz yalnızca telefonunuzda kalır. Hesap yok, sunucu yok, reklam yok, izleme yok.

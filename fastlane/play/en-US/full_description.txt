@@ -22,6 +22,8 @@ A simple, fast debt book for shop owners and merchants — a replacement for the
 • Cash box balance with deposits, withdrawals and counts.
 • A monthly budget, and recurring entries such as rent and salaries.
 • Split expenses with partners or friends.
+• Shop expenses and your personal expenses are kept in separate books; personal ones are not taken from the shop cash box.
+• Month-by-month view, and a PDF report of each person’s expenses.
 
 ■ And more
 • One or two currencies, with currency exchange and its profits.
@@ -31,5 +33,7 @@ A simple, fast debt book for shop owners and merchants — a replacement for the
 • Automatic daily backup on your phone, and an optional copy to your own Google Drive.
 • Lock the app with your fingerprint or phone passcode.
 • Light and dark mode, in five languages: Arabic, English, Urdu, Turkish and German.
+• Record with one sentence, such as “Payment 50 from Ahmad”, spoken or typed.
+• Delete photos and documents of chosen months, section by section, to save space.
 
 Your privacy comes first: your data stays on your phone only. No account, no servers, no ads, no tracking.

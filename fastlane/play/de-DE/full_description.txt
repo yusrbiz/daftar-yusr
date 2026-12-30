@@ -22,6 +22,8 @@ Ein einfaches, schnelles Schuldenbuch für Ladenbesitzer und Händler – statt 
 • Kassenstand mit Einlagen, Entnahmen und Zählung.
 • Monatsbudget und wiederkehrende Buchungen wie Miete und Gehälter.
 • Ausgaben mit Partnern oder Freunden teilen.
+• Ladenausgaben und private Ausgaben stehen getrennt; private werden nicht aus der Ladenkasse abgezogen.
+• Ansicht Monat für Monat und ein PDF-Bericht der Ausgaben je Person.
 
 ■ Und mehr
 • Eine oder zwei Währungen, mit Geldwechsel und Wechselgewinn.
@@ -31,5 +33,7 @@ Ein einfaches, schnelles Schuldenbuch für Ladenbesitzer und Händler – statt 
 • Automatische tägliche Sicherung auf dem Telefon, auf Wunsch auch in Ihrem eigenen Google Drive.
 • App mit Fingerabdruck oder Telefoncode sperren.
 • Helles und dunkles Design, fünf Sprachen: Arabisch, Englisch, Urdu, Türkisch und Deutsch.
+• Erfassen mit einem Satz, gesprochen oder getippt (derzeit auf Arabisch und Englisch).
+• Fotos und Dokumente ausgewählter Monate je Bereich löschen, um Platz zu sparen.
 
 Ihre Privatsphäre zuerst: Ihre Daten bleiben nur auf Ihrem Telefon. Kein Konto, keine Server, keine Werbung, kein Tracking.
