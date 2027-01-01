@@ -101,7 +101,8 @@ public class DaftarNativePlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDe
                 if !text.isEmpty {
                     comps?.queryItems = [URLQueryItem(name: "text", value: text)]
                     // علامة + تصل إلى واتساب مسافةً إن لم تُرمَّز
-                    comps?.percentEncodedQuery = comps?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+                    let query = comps?.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+                    comps?.percentEncodedQuery = query
                 }
                 guard let url = comps?.url else {
                     call.reject("تعذر فتح واتساب", "ERROR")
