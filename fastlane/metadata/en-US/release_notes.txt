@@ -1,6 +1,7 @@
-• Notifications for late payments and due dates, at the hours and days you choose
-• Credit limit per customer, with a warning before it is exceeded
-• Recurring entries: rent, salaries and installments, recorded automatically or with a reminder
-• Monthly expense budget with an alert when you get close
-• Clearer buttons: “+ Debt” and “− Payment”
-• Many fixes and improvements, and stronger data protection
+• New app icon
+• Expenses month by month, split between people, with a PDF report
+• Separate books for shop and personal expenses
+• Cash box balance shown with expenses, and editable
+• Late payment reminders, credit limits and recurring entries
+• Record by typing a sentence, and delete photos and documents by month
+• Clearer "+ Debt" and "- Payment" buttons, fixes and improvements

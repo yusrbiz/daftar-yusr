@@ -1,6 +1,7 @@
-• Geciken ödemeler ve ödeme günleri için bildirimler; saatleri ve günleri siz seçin
-• Müşteriye özel borç limiti ve aşılmadan önce uyarı
-• Tekrarlanan kayıtlar: kira, maaş ve taksit; otomatik veya hatırlatmalı
-• Aylık gider bütçesi ve yaklaşınca uyarı
-• Daha anlaşılır düğmeler: “+ Borç” ve “− Ödeme”
-• Birçok düzeltme, iyileştirme ve daha güçlü veri koruması
+• Yeni uygulama simgesi
+• Aylık giderler, kişilere bölüştürme ve PDF raporu
+• Dükkân ve kişisel giderler için ayrı defterler
+• Kasa bakiyesi giderlerin yanında, düzenlenebilir
+• Gecikme hatırlatmaları, borç limiti ve tekrarlayan kayıtlar
+• Fotoğraf ve belgeleri aya göre silme
+• Daha anlaşılır düğmeler, düzeltmeler ve iyileştirmeler

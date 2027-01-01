@@ -22,7 +22,7 @@ app_review_information(
   demo_required: false,
   notes: "No account or sign-in is needed. All data is stored on the device only; the app has no server and shows no ads. To explore quickly, tap 'Try with sample data' on the Customers screen after first-run setup (Arabic: 'جرّب ببيانات تجريبية'). Languages: Arabic, English, Urdu, Turkish and German (chosen on the first screen).
 
-1. Screen recording: attached in App Review Information. It starts with launching the app and shows the normal flow: first-run setup (shop name, currency), loading sample data, opening a customer, recording a credit entry, the account statement, suppliers, expenses and the More menu. We do not have a physical iPhone available at the moment, so the recording was made on the iOS Simulator (latest iOS) with the same version that is submitted.
+1. This is an update to the published app (1.4.3). It adds month-by-month expenses with sharing between people, separate shop and personal books, reminders and sentence entry. The Home screen was removed; the app opens on Customers.
 
 2. Purpose and audience: Daftar YUSR is a free debt and expense book for small shop owners and merchants who sell on credit (mainly in Saudi Arabia and the Arabic-speaking region). It replaces the paper notebook: the merchant records what each customer owes him and what he owes each supplier, sees every balance per currency, sends an account statement (PDF or image) to the customer, and tracks shop expenses and cash on hand.
 
