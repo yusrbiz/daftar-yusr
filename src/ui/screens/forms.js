@@ -118,6 +118,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const isDebt = type === 'debt_me' || type === 'debt_on';
   const partNow = isDebt && nowCents > 0; // دين دُفع جزء منه نقدًا
   // هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والدين (بضاعة أو قرض) والبيع النقدي لا يمرّان به ما لم يُفعَّل الزر
+  // الزر نفسه داخل «خيارات أخرى» حتى لا يزحم النموذج؛ ومن لا يفتحها تُحفظ حركته بالقيمة الافتراضية
   const boxOn = !!cashbox() && (!!flowOf(type) || isCash);
   const cashVal = cashOv ?? (orig && typeof orig.cash === 'boolean' && orig.type === type ? orig.cash : type === 'received' || type === 'paid');
   const nowBoxVal = nowBoxOv ?? (orig && typeof orig.nowBox === 'boolean' ? orig.nowBox : false);
@@ -347,11 +348,6 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
         ${parts > 1 && !acct && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
       </div>`}
 
-      ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">
-        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${partNow ? t(boxIn ? 'المدفوع الآن يدخل الصندوق' : 'المدفوع الآن يخرج من الصندوق') : t(boxIn ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
-          <div class="tiny muted">${(partNow ? nowBoxVal : cashVal) ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : isCash || partNow ? t('لا يغيّر رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
-        ${partNow ? html`<${Toggle} on=${nowBoxVal} onChange=${(v) => setNowBoxOv(v)} />` : html`<${Toggle} on=${cashVal} onChange=${(v) => setCashOv(v)} />`}
-      </div>`}
       <div class="field mt12">
         <input class="input" placeholder=${t('ملاحظة (اختياري) — مثال: بضاعة، فاتورة 15')} value=${note} onInput=${(e) => setNote(e.target.value)} />
       </div>
@@ -366,6 +362,11 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
         <${Field} label=${t('تاريخ العملية ووقتها')} hint=${when ? t('حركة بتاريخ سابق: يُحفظ وقت التسجيل الفعلي أيضًا') : t('الآن (تلقائي)')}>
           <${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} />
         </${Field}>
+        ${boxOn && html`<div class="row between mt12" style="gap:10px;padding-top:12px;border-top:1px solid var(--line)">
+          <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${partNow ? t(boxIn ? 'المدفوع الآن يدخل الصندوق' : 'المدفوع الآن يخرج من الصندوق') : t(boxIn ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
+            <div class="tiny muted">${(partNow ? nowBoxVal : cashVal) ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : isCash || partNow ? t('لا يغيّر رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
+          ${partNow ? html`<${Toggle} on=${nowBoxVal} onChange=${(v) => setNowBoxOv(v)} />` : html`<${Toggle} on=${cashVal} onChange=${(v) => setCashOv(v)} />`}
+        </div>`}
         ${!isPayment && !isDebt && !isCash && html`<${Field} label=${t('تاريخ الاستحقاق (اختياري)')} hint=${t('يظهر في التذكيرات والديون المتأخرة')}>
           <div class="row"><${DateInput} type="date" value=${due} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${due && html`<button class="iconbtn" onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
         </${Field}>`}
