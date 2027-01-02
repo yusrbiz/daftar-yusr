@@ -13,11 +13,13 @@ export function TxRow({ tx, showName = true, onClick, extra = null }) {
   const c = S.contacts.get(tx.contactId);
   const voided = tx.status === 'void';
   const label = html`<span class="tlabel">${typeLabel(tx)}</span>`;
+  // دين دُفع جزء منه نقدًا عند الشراء: يظهر الجزء النقدي بجانب الملاحظة
+  const sub = [tx.paidNow ? `${t('دُفع نقدًا')} ${fmt(tx.paidNow)}` : '', tx.note].filter(Boolean).join(' · ');
   return html`<button class=${`item tx ${tx.type} ${voided ? 'void' : ''}`} onClick=${onClick || (() => go('tx', { id: tx.id }))}>
     <${TypeIcon} type=${tx.type} />
     <div class="grow">
       <div class="t1 wrapname">${showName ? c?.name || '—' : label}</div>
-      ${showName ? html`<div class="t2 wrapname">${label}${tx.note ? ` · ${tx.note}` : ''}</div>` : tx.note && html`<div class="t2 wrapname">${tx.note}</div>`}
+      ${showName ? html`<div class="t2 wrapname">${label}${sub ? ` · ${sub}` : ''}</div>` : sub && html`<div class="t2 wrapname">${sub}</div>`}
       ${extra}
     </div>
     <div class="end">

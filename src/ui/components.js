@@ -19,6 +19,8 @@ export const TYPE_META = {
   debt_on: { label: 'دين', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
   received: { label: 'سداد', hint: 'استلمت مبلغًا من الشخص', icon: 'minus' },
   paid: { label: 'سداد', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
+  cash_me: { label: 'بيع نقدي', hint: 'بيع دُفع ثمنه نقدًا: يُحسب في سحب الشخص ولا يغيّر رصيده', icon: 'cash' },
+  cash_on: { label: 'شراء نقدي', hint: 'شراء دفعتَ ثمنه نقدًا: يُحسب في مشترياتك منه ولا يغيّر رصيده', icon: 'cash' },
   opening: { label: 'رصيد افتتاحي', hint: 'رصيد سابق قبل استخدام التطبيق', icon: 'bookOpen' },
   settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
 };
@@ -109,7 +111,7 @@ export function nonZero(bal = {}) { return Object.keys(bal).filter((k) => bal[k]
 export function rateText(a, b, r) { return `1 ${curName(rateBase(a, b))} = ${r} ${curName(rateQuote(a, b))}`; }
 
 // ---------- المبالغ والأرصدة ----------
-const TYPE_AMT = { debt_me: 1, debt_on: 1, received: 1, paid: 1 };
+const TYPE_AMT = { debt_me: 1, debt_on: 1, received: 1, paid: 1, cash_me: 1, cash_on: 1 };
 export function Money({ cents, currency, cls = '', disc = false, type }) {
   const c = curColor(currency);
   const foreign = activeCurrencies().indexOf(currency) !== 0;

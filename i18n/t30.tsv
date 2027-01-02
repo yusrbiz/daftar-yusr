@@ -1,0 +1,53 @@
+2138	Purchase total	خریداری کی رقم	Alışveriş tutarı	Kaufbetrag
+2139	Paid in cash at purchase	خریداری کے وقت نقد ادا کیا	Alışverişte nakit ödendi	Beim Kauf bar bezahlt
+2140	Paid in cash	نقد ادا کیا	Nakit ödendi	Bar bezahlt
+2141	Sales & purchases	فروخت اور خریداری	Satışlar ve alımlar	Verkäufe & Einkäufe
+2142	Customer purchases	گاہک کی خریداری	Müşteri alışverişi	Käufe des Kunden
+2143	My purchases from this supplier	اس سپلائر سے میری خریداری	Bu tedarikçiden alımlarım	Meine Einkäufe bei diesem Lieferanten
+2144	Cash	نقد	Nakit	Bar
+2145	Credit	ادھار	Veresiye	Kredit
+2146	Cash sale or purchase: counted in the purchases total, does not change the balance	نقد فروخت یا خریداری: کل خریداری میں شمار ہوتی ہے، بیلنس نہیں بدلتا	Nakit satış veya alım: alışveriş toplamına eklenir, bakiyeyi değiştirmez	Barverkauf oder Bareinkauf: zählt zur Kaufsumme, ändert den Saldo nicht
+2147	Paid now (optional)	ابھی ادا کیا (اختیاری)	Şimdi ödenen (isteğe bağlı)	Jetzt bezahlt (optional)
+2148	Paid in full: recorded as a cash sale, balance unchanged	پوری رقم ادا ہوئی: نقد فروخت درج ہوگی، بیلنس نہیں بدلے گا	Tamamı ödendi: nakit satış olarak kaydedilir, bakiye değişmez	Vollständig bezahlt: wird als Barverkauf erfasst, der Saldo bleibt gleich
+2149	{x} stays on the account	کھاتے پر {x} باقی	Hesapta kalan: {x}	Auf dem Konto bleiben {x}
+2150	Part of the price paid in cash at purchase	قیمت کا کچھ حصہ خریداری کے وقت نقد ادا ہوا	Tutarın bir kısmı alışverişte nakit ödendi	Ein Teil des Preises wurde beim Kauf bar bezahlt
+2151	Does not change the cash box balance	کیش باکس بیلنس نہیں بدلتا	Kasa bakiyesini değiştirmez	Ändert den Kassenstand nicht
+2152	After saving (unchanged)	محفوظ کرنے کے بعد (تبدیل نہیں)	Kaydettikten sonra (değişmez)	Nach dem Speichern (unverändert)
+2153	Cash sale to {name}: counted in their purchases, balance unchanged	{name} کو نقد فروخت: اس کی خریداری میں شمار، بیلنس نہیں بدلتا	{name} için nakit satış: alışverişine eklenir, bakiyesi değişmez	Barverkauf an {name}: zählt zu den Käufen, der Saldo bleibt gleich
+2154	Cash purchase from {name}: counted in your purchases from them, balance unchanged	{name} سے نقد خریداری: آپ کی خریداری میں شمار، بیلنس نہیں بدلتا	{name} üzerinden nakit alım: alımlarınıza eklenir, bakiyesi değişmez	Bareinkauf bei {name}: zählt zu Ihren Einkäufen, der Saldo bleibt gleich
+2155	Cash sale	نقد فروخت	Nakit satış	Barverkauf
+2156	Cash purchase	نقد خریداری	Nakit alım	Bareinkauf
+2157	Paid in cash, not part of the balance	نقد ادا شدہ، بیلنس میں شامل نہیں	Nakit ödendi, bakiyeye dahil değil	Bar bezahlt, nicht im Saldo
+2158	Cash sales only	صرف نقد فروخت	Yalnızca nakit satışlar	Nur Barverkäufe
+2159	Cash sales	نقد فروخت	Nakit satışlar	Barverkäufe
+2160	Show cash sales	نقد فروخت دکھائیں	Nakit satışları göster	Barverkäufe anzeigen
+2161	Does not change the balance; turn off to show credit only	بیلنس نہیں بدلتا؛ صرف ادھار دکھانے کے لیے بند کریں	Bakiyeyi değiştirmez; yalnızca veresiyeyi göstermek için kapatın	Ändert den Saldo nicht; ausschalten, um nur Kredit zu zeigen
+2162	Cash sales	نقد فروخت	Nakit satışlar	Barverkäufe
+2163	Cash purchases	نقد خریداری	Nakit alımlar	Bareinkäufe
+2164	Customers ranked by purchases	خریداری کے لحاظ سے گاہکوں کی ترتیب	Alışverişe göre müşteri sıralaması	Kunden nach Käufen
+2165	Suppliers ranked by my purchases	میری خریداری کے لحاظ سے سپلائرز کی ترتیب	Alımlarıma göre tedarikçi sıralaması	Lieferanten nach meinen Einkäufen
+2166	Remaining on account	کھاتے پر باقی	Hesapta kalan	Rest auf dem Konto
+2167	Effect on balance	بیلنس پر اثر	Bakiyeye etkisi	Auswirkung auf den Saldo
+2168	Balance unchanged; counted in purchases	بیلنس نہیں بدلتا، خریداری میں شمار ہوتا ہے	Bakiyeyi değiştirmez, alışverişe eklenir	Saldo unverändert; zählt zu den Käufen
+2169	A sale paid in cash: counted in the person's purchases, balance unchanged	نقد ادا شدہ فروخت: شخص کی خریداری میں شمار، بیلنس نہیں بدلتا	Nakit ödenen satış: kişinin alışverişine eklenir, bakiyesi değişmez	Bar bezahlter Verkauf: zählt zu den Käufen der Person, der Saldo bleibt gleich
+2170	A purchase you paid in cash: counted in your purchases from them, balance unchanged	آپ کی نقد ادا شدہ خریداری: آپ کی خریداری میں شمار، بیلنس نہیں بدلتا	Nakit ödediğiniz alım: alımlarınıza eklenir, bakiyesi değişmez	Bar bezahlter Einkauf: zählt zu Ihren Einkäufen, der Saldo bleibt gleich
+2171	Paid now is more than the amount	ابھی ادا کی گئی رقم کل رقم سے زیادہ ہے	Şimdi ödenen, tutardan fazla	„Jetzt bezahlt“ ist höher als der Betrag
+2172	Paid-now amount goes into the cash box	ابھی ادا کی گئی رقم کیش باکس میں آتی ہے	Şimdi ödenen kasaya girer	Jetzt bezahlter Betrag geht in die Kasse
+2173	Paid-now amount comes out of the cash box	ابھی ادا کی گئی رقم کیش باکس سے نکلتی ہے	Şimdi ödenen kasadan çıkar	Jetzt bezahlter Betrag kommt aus der Kasse
+2174	“Paid now” is available for debts only	«ابھی ادا کیا» صرف قرض کے ساتھ دستیاب ہے	“Şimdi ödenen” yalnızca borçta kullanılabilir	„Jetzt bezahlt“ ist nur bei Schulden verfügbar
+2175	Bought from you	آپ سے خریدا	Sizden aldıkları	Bei Ihnen gekauft
+2176	You bought from them	آپ نے اس سے خریدا	Ondan aldıklarınız	Von Ihnen dort eingekauft
+2177	Paid in this period	اس مدت میں ادا کیا	Bu dönemde ödedi	In diesem Zeitraum bezahlt
+2178	You paid in this period	اس مدت میں آپ نے ادا کیا	Bu dönemde ödediniz	In diesem Zeitraum von Ihnen bezahlt
+2179	No purchases in this period	اس مدت میں کوئی خریداری نہیں	Bu dönemde alışveriş yok	Keine Käufe in diesem Zeitraum
+2180	No purchases in this period	اس مدت میں کوئی خریداری نہیں	Bu dönemde alım yok	Keine Einkäufe in diesem Zeitraum
+2181	Number of purchases	خریداری کی تعداد	Alışveriş sayısı	Anzahl der Käufe
+2182	Total purchases in the period	اس مدت کی کل خریداری	Dönemdeki toplam alışveriş	Käufe im Zeitraum gesamt
+2183	My total purchases from them in the period	اس مدت میں اس سے میری کل خریداری	Dönemde ondan toplam alımlarım	Meine Einkäufe dort im Zeitraum gesamt
+2184	Cash sales: under “+ Debt” choose Credit or Cash. Cash counts in the customer’s purchases without changing the balance; the same for cash purchases from a supplier	نقد فروخت: «+ قرض» میں ادھار یا نقد منتخب کریں۔ نقد گاہک کی خریداری میں شمار ہوتا ہے اور بیلنس نہیں بدلتا؛ سپلائر سے نقد خریداری بھی اسی طرح	Nakit satış: “+ Borç” altında Veresiye veya Nakit seçin. Nakit, müşterinin alışverişine eklenir ve bakiyeyi değiştirmez; tedarikçiden nakit alım da aynı şekilde	Barverkauf: bei „+ Schuld“ Kredit oder Bar wählen. Bar zählt zu den Käufen des Kunden und ändert den Saldo nicht; ebenso Bareinkäufe beim Lieferanten
+2185	Paid now: bought and paid part of the price? Enter what was paid and the rest goes on the account	ابھی ادا کیا: خریدا اور قیمت کا کچھ حصہ ادا کیا؟ ادا شدہ رقم لکھیں، باقی کھاتے پر درج ہوگی	Şimdi ödenen: alıp tutarın bir kısmını mı ödedi? Ödeneni yazın, kalanı hesabına kaydedilir	Jetzt bezahlt: gekauft und einen Teil bezahlt? Gezahlten Betrag eintragen, der Rest kommt aufs Konto
+2186	A “Customer purchases” card on the customer’s page: how much they bought in a month, a year or any period, in cash and on credit	گاہک کے صفحے پر «گاہک کی خریداری» کارڈ: ایک مہینے، سال یا کسی بھی مدت میں نقد اور ادھار کتنی خریداری کی	Müşteri sayfasında “Müşteri alışverişi” kartı: bir ayda, yılda veya herhangi bir dönemde nakit ve veresiye ne kadar aldı	Karte „Käufe des Kunden“ auf der Kundenseite: wie viel in einem Monat, Jahr oder beliebigen Zeitraum gekauft wurde, bar und auf Kredit
+2187	Customers ranked by purchases in Statistics, with PDF and Excel export	اعداد و شمار میں خریداری کے لحاظ سے گاہکوں کی ترتیب، PDF اور Excel ایکسپورٹ کے ساتھ	İstatistiklerde alışverişe göre müşteri sıralaması; PDF ve Excel olarak dışa aktarılır	Kunden nach Käufen in den Statistiken, mit PDF- und Excel-Export
+2188	The statement shows cash sales and total purchases in the period; you can hide cash sales when sending	اسٹیٹمنٹ میں نقد فروخت اور مدت کی کل خریداری دکھائی جاتی ہے؛ بھیجتے وقت نقد چھپا سکتے ہیں	Ekstre, nakit satışları ve dönemdeki toplam alışverişi gösterir; gönderirken nakdi gizleyebilirsiniz	Der Kontoauszug zeigt Barverkäufe und die Käufe im Zeitraum; beim Senden lassen sich Barverkäufe ausblenden
+2189	Record by sentence or voice: “Sold Ahmed 500 cash”	جملے یا آواز سے درج کریں: “Sold Ahmed 500 cash”	Cümleyle veya sesle kaydedin: “Sold Ahmed 500 cash”	Per Satz oder Sprache erfassen: „Sold Ahmed 500 cash“
+2190	Sold {name} 300 cash	Sold {name} 300 cash	Sold {name} 300 cash	Sold {name} 300 cash

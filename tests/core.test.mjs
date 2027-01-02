@@ -743,3 +743,114 @@ test('الإشعارات: أيام الراحة لا يصل فيها شيء، و
   const seen = one.filter((e) => e.kind === 'late').flatMap((e) => e.items.map((x) => x.contactId)).sort();
   assert.deepEqual(seen, ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
 });
+
+// ---------- البيع النقدي والسحب (1.8.0) ----------
+import { drawOf, isCashType, debtTypeOf, cashTypeOf } from '../src/core/ledger.js';
+
+test('cash sale does not change the balance and is not a debt', () => {
+  assert.equal(effectFor('cash_me', 50000), 0);
+  assert.equal(effectFor('cash_on', 50000), 0);
+  assert.ok(isCashType('cash_me') && isCashType('cash_on') && !isCashType('debt_me') && !isCashType('received'));
+  assert.equal(debtTypeOf('cash_me'), 'debt_me'); assert.equal(debtTypeOf('cash_on'), 'debt_on'); assert.equal(debtTypeOf('paid'), 'paid');
+  assert.equal(cashTypeOf('debt_on'), 'cash_on'); assert.equal(cashTypeOf('received'), 'received');
+  const list = [tx('debt_me', 60000), tx('cash_me', 100000), tx('received', 20000)];
+  assert.equal(balanceOf(list).SYP, 40000);
+  const a = analyzeContact(list);
+  assert.equal(a.open.length, 1); // النقدي ليس دينًا مفتوحًا
+  assert.equal(a.open[0].remaining, 40000);
+  assert.equal(a.count, 3);
+  assert.equal(detectClosure({ SYP: 40000 }, { SYP: 40000 }), null); // لا تصفير بسبب بيع نقدي
+});
+
+test('drawOf: cash + credit per side, paid-now counted as cash, period filter', () => {
+  const jan = (d) => new Date(Date.UTC(2026, 0, d, 9)).toISOString();
+  const feb = (d) => new Date(Date.UTC(2026, 1, d, 9)).toISOString();
+  const list = [
+    tx('cash_me', 700000, 'SYP', { occurredAt: jan(3) }),
+    { ...tx('debt_me', 60000, 'SYP', { occurredAt: jan(5) }), paidNow: 40000 }, // اشترى بـ1000 ودفع 400
+    tx('debt_me', 490000, 'SYP', { occurredAt: jan(9) }),
+    tx('received', 300000, 'SYP', { occurredAt: jan(20) }),
+    tx('cash_me', 999, 'SYP', { occurredAt: feb(2) }),
+    tx('debt_on', 5000, 'SYP', { occurredAt: jan(7) }),
+    tx('cash_on', 2500, 'SYP', { occurredAt: jan(8) }),
+    tx('paid', 1000, 'SYP', { occurredAt: jan(9) }),
+    tx('cash_me', 12300, 'USD', { occurredAt: jan(4) }),
+    { ...tx('cash_me', 55555, 'SYP', { occurredAt: jan(6) }), status: 'void' },
+    tx('opening', 77777, 'SYP', { occurredAt: jan(1), direction: 'me' }),
+  ];
+  const inJan = (x) => x.occurredAt >= jan(1) && x.occurredAt < feb(1);
+  const d = drawOf(list, inJan);
+  assert.deepEqual(d.SYP.me, { cash: 740000, credit: 550000, total: 1290000, paid: 300000, count: 3 });
+  assert.deepEqual(d.SYP.on, { cash: 2500, credit: 5000, total: 7500, paid: 1000, count: 2 });
+  assert.deepEqual(d.USD.me, { cash: 12300, credit: 0, total: 12300, paid: 0, count: 1 });
+  assert.equal(drawOf(list).SYP.me.total, 1290000 + 999); // بلا مدة: كل الحركات
+  assert.equal(drawOf([]).SYP, undefined);
+  // الرصيد لا يتأثر بالنقدي ولا بالمدفوع عند الشراء
+  assert.equal(balanceOf(list).SYP, 77777 + 60000 + 490000 - 300000 - 5000 + 1000);
+});
+
+test('statement: cash rows have no effect, draw totals per period, hideCash keeps balances', () => {
+  const d = (n) => new Date(Date.UTC(2026, 2, n, 9)).toISOString();
+  const list = [
+    tx('debt_me', 100000, 'SYP', { occurredAt: d(1) }),
+    tx('cash_me', 250000, 'SYP', { occurredAt: d(2) }),
+    { ...tx('debt_me', 30000, 'SYP', { occurredAt: d(3) }), paidNow: 20000 },
+    tx('received', 50000, 'SYP', { occurredAt: d(4) }),
+  ];
+  const st = buildStatement(list, { currency: 'SYP' });
+  const s = st.sections[0];
+  assert.equal(s.closing, 80000);
+  assert.equal(s.rows.length, 4);
+  assert.equal(s.rows[1].effect, 0);
+  assert.equal(s.rows[1].running, 100000); // الرصيد الجاري لا يتحرك عند البيع النقدي
+  assert.deepEqual(s.draw.me, { cash: 270000, credit: 130000, total: 400000, paid: 50000, count: 3 });
+  const hid = buildStatement(list, { currency: 'SYP', hideCash: true });
+  assert.equal(hid.sections[0].rows.length, 3);
+  assert.equal(hid.sections[0].closing, 80000);
+  assert.equal(hid.filtered, false); // إخفاء النقدي ليس فلترة للكشف
+  assert.equal(hid.sections[0].draw.me.total, 400000);
+  // المدة: بيع نقدي خارجها لا يُحسب في سحبها
+  const part = buildStatement(list, { currency: 'SYP', period: { kind: 'range', from: '2026-03-03', to: '2026-03-31' } });
+  assert.equal(part.sections[0].opening, 100000);
+  assert.deepEqual(part.sections[0].draw.me, { cash: 20000, credit: 30000, total: 50000, paid: 50000, count: 1 });
+});
+
+test('sentence: "نقدي" with buy/sell becomes a cash sale; loans stay debts', () => {
+  const ctx = { contacts: [{ id: 'c1', name: 'أحمد', kind: 'customer' }, { id: 's1', name: 'خالد', kind: 'supplier' }], categories: [], currencies: ['SAR'] };
+  const ps = (s) => parseSentence(s, ctx);
+  let r = ps('أحمد اشترى 500 نقدي');
+  assert.deepEqual([r.kind, r.type, r.amount, r.contactId], ['tx', 'cash_me', 50000, 'c1']);
+  r = ps('بعت أحمد 750 نقدا');
+  assert.deepEqual([r.type, r.amount, r.contactId], ['cash_me', 75000, 'c1']);
+  r = ps('اشتريت من خالد 300 كاش');
+  assert.deepEqual([r.type, r.amount, r.contactId], ['cash_on', 30000, 's1']);
+  r = ps('أحمد 200 نقدي');
+  assert.deepEqual([r.type, r.sure], ['cash_me', true]);
+  r = ps('خالد 200 نقدي');
+  assert.equal(r.type, 'cash_on');
+  r = ps('بيع نقدي لأحمد 120');
+  assert.deepEqual([r.type, r.amount, r.note], ['cash_me', 12000, '']);
+  // بلا «نقدي» يبقى كما كان
+  assert.equal(ps('أحمد اشترى 500').type, 'debt_me');
+  assert.equal(ps('دين على أحمد 200 ثمن سكر').type, 'debt_me');
+  // القبض والدفع نقدًا يبقيان سدادًا، والسلفة النقدية تبقى دينًا
+  assert.equal(ps('استلمت من أحمد 100 نقدا').type, 'received');
+  assert.equal(ps('دفعت إلى خالد 1000 نقدي').type, 'paid');
+  assert.equal(ps('سلفة نقدية لأحمد 500').type, 'debt_me');
+  assert.equal(ps('استلف أحمد 500 نقدي').type, 'debt_me');
+  // «نقدي» لا تتسرب إلى الملاحظة
+  assert.equal(ps('أحمد اشترى 500 نقدي').note, '');
+  // مصروف نقدي يبقى مصروفًا
+  assert.equal(ps('مصروف كهرباء 150 نقدي').kind, 'expense');
+});
+
+test('backup restore keeps paid-now only when it is a positive integer', () => {
+  const now = new Date().toISOString();
+  const mk = (id, extra) => ({ id, ref: 1, contactId: 'c1', type: 'debt_me', currency: 'SAR', amount: 100, effect: 100, occurredAt: now, createdAt: now, status: 'active', note: '', ...extra });
+  const out = sanitizeBackup({ contacts: [], kv: [], txs: [
+    mk('a', { paidNow: 40000, nowBox: true }), mk('b', { paidNow: '40000', nowBox: true }), mk('c', { paidNow: 12.5 }), mk('d', { paidNow: 500, nowBox: 'yes' }),
+    { ...mk('e'), type: 'cash_me', effect: 0, cash: true },
+  ] }).txs;
+  assert.deepEqual(out.map((x) => [x.paidNow, x.nowBox]), [[40000, true], [undefined, undefined], [undefined, undefined], [500, undefined], [undefined, undefined]]);
+  assert.deepEqual([out[4].type, out[4].effect, out[4].cash], ['cash_me', 0, true]);
+});

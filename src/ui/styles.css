@@ -599,8 +599,12 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .received, .paid, .flow.out { --tc: var(--c-out); }
 .settle { --tc: var(--c-settle); }
 .opening { --tc: var(--c-open); }
+/* البيع والشراء النقدي: نيلي، لا يغيّر الرصيد */
+:root { --c-cash: #4F46E5; --cash-txt: #4338CA; }
+:root.dark { --c-cash: #8B8CFF; --cash-txt: #A5A6FF; }
+.cash_me, .cash_on { --tc: var(--c-cash); }
 .tico.exp { --tc: var(--c-exp); }
-.tico.debt_me, .tico.debt_on, .tico.received, .tico.paid, .tico.settle, .tico.opening, .tico.exp { background: var(--tc); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--tc) 38%, transparent); }
+.tico.debt_me, .tico.debt_on, .tico.received, .tico.paid, .tico.cash_me, .tico.cash_on, .tico.settle, .tico.opening, .tico.exp { background: var(--tc); color: #fff; box-shadow: 0 3px 10px color-mix(in srgb, var(--tc) 38%, transparent); }
 .item.tx::after { content: ''; position: absolute; inset-inline-start: 0; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--tc); }
 [dir=rtl] .item.tx::after { border-radius: 4px 0 0 4px; }
 .item.tx.void::after { opacity: .3; }
@@ -689,11 +693,27 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .lock .lockbtn { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; box-shadow: var(--shadow); }
 .lock .lockbtn:active { transform: scale(.96); }
 .lock .lockbtn:disabled { opacity: .6; }
+.sumbox .srow.draw{background:color-mix(in srgb, var(--c-cash) 10%, transparent)}
+.sumbox .srow.draw span,.sumbox .srow.draw b{color:var(--cash-txt);font-weight:800}
+.sumbox .srow.draw .tiny{font-weight:600;opacity:.85}
 .sumbox .srow.pay{background:var(--warn-soft)}
 .sumbox .srow.pay span,.sumbox .srow.pay b{color:var(--warn);font-weight:800}
 /* رقم الحركة بلون نوعها */
 .tamt.debt_me, .tamt.debt_on { color: var(--in-txt); }
 .tamt.received, .tamt.paid { color: var(--out-txt); }
+.tamt.cash_me, .tamt.cash_on { color: var(--cash-txt); }
+/* السحب: شريط يبيّن حصة النقدي (نيلي) من الإجمالي، والباقي آجل (أخضر) */
+.drawbar { height: 7px; border-radius: 6px; background: var(--c-in); overflow: hidden; }
+.drawbar i { display: block; height: 100%; background: var(--c-cash); border-radius: 6px 0 0 6px; }
+[dir=rtl] .drawbar i { border-radius: 0 6px 6px 0; }
+.drawcard { padding: 12px 14px; }
+.drawcard .dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: start; }
+.drawcard .dper { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-weight: 700; font-size: .84rem; white-space: nowrap; }
+.drawcard .dsec { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+.drawcard .dtot { font-size: 1.3rem; font-weight: 800; }
+.drawcard .dleg { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .84rem; }
+.drawcard .dleg .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; }
+.rankn { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2, var(--line)); color: var(--text-2, inherit); font-weight: 800; font-size: .8rem; }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
 @supports (-webkit-touch-callout: none) { .input, .select, .textarea, input, textarea, select { font-size: max(16px, 1rem); } }
 

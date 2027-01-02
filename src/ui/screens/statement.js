@@ -3,7 +3,7 @@ import { html, useState, useEffect, useMemo, useRef } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang, langDir, isRtl } from '../i18n.js';
 import { S, txsOf, closuresOf, business, settings, logStatement, peekStatementRef, attachmentsOf, updateContact, isOwner } from '../../data/store.js';
-import { buildStatement, sectionHasContent } from '../../core/ledger.js';
+import { buildStatement, sectionHasContent, isCashType } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
 import { fmtDate, fmtTime, monthLabel, dayKey, intlPhone, prettyIntl, safeFileName, norm, nowISO, phoneHint } from '../../core/util.js';
 import { useStore, Header, Chips, Seg, Empty, Bal, Money, TypeIcon, typeLabel, curShort, curName, curColor, curHex, Toggle, Field, rateText, curList, isDiscount, DateInput } from '../components.js';
@@ -46,11 +46,15 @@ function periodFileLabel(p) {
 function typeWord(tx) {
   return {
     debt_me: t('دين'), debt_on: t('دين'), received: t('دفعة'), paid: t('دفعة'),
+    cash_me: t('بيع نقدي'), cash_on: t('شراء نقدي'),
     opening: t('رصيد سابق'), settle: tx.settleKind === 'discount' ? t('خصم') : t('تسوية'),
   }[tx.type];
 }
-function extraLines(tx, withNotes) {
+function extraLines(tx, withNotes, withCash = true) {
   const out = [];
+  // البيع النقدي لا يدخل في عمودي المدين والدائن: مبلغه يُكتب هنا
+  if (isCashType(tx.type)) out.push(`${fmt(tx.amount)} ${curShort(tx.currency)} · ${t('مدفوع نقدًا، لا يدخل في الرصيد')}`);
+  if (withCash && tx.paidNow) out.push(`${t('دُفع نقدًا عند الشراء')} ${fmt(tx.paidNow)} ${curShort(tx.currency)}`);
   if (tx.payCurrency) out.push(`${t('دُفع')} ${fmt(tx.payAmount)} ${curShort(tx.payCurrency)} · ${rateText(tx.payCurrency, tx.currency, tx.rate)}`);
   if (withNotes && tx.note) out.push(tx.note);
   if (tx.status === 'void') out.push(`[${t('ملغاة')}]`);
@@ -72,6 +76,23 @@ export function secTotals(s) {
     if (tx.type === 'received' || tx.type === 'paid' || (tx.type === 'settle' && tx.settleKind !== 'discount')) paid += Math.abs(tx.effect);
   }
   return { paid, before: s.closing - disc, disc, net: s.closing };
+}
+/** هل في الكشف بيع نقدي أو دفع عند الشراء؟ (يحدد ظهور خيار إخفاء النقدي) */
+export const hasCashInfo = (st) => st.sections.some((s) => s.draw && (s.draw.me.cash > 0 || s.draw.on.cash > 0));
+/**
+ * سطور «إجمالي السحب في المدة» لقسم العملة: ما اشتراه منك، وما اشتريته منه.
+ * مع إخفاء النقدي يبقى الآجل وحده حتى يطابق الإجمالي ما يظهر في الكشف.
+ */
+export function drawLines(s, withCash = true) {
+  const out = [];
+  if (!s.draw) return out;
+  for (const k of ['me', 'on']) {
+    const d = s.draw[k];
+    const total = withCash ? d.total : d.credit;
+    if (!total) continue;
+    out.push({ label: t(k === 'me' ? 'إجمالي السحب في المدة' : 'إجمالي مشترياتي منه في المدة'), total, cash: withCash ? d.cash : 0, credit: d.credit });
+  }
+  return out;
 }
 /** عنوان الصافي بصياغة العميل */
 export function netLabel(net, name) {
@@ -119,10 +140,12 @@ export function buildStatementDoc({ contact, st, period, ref, opts, filterDesc }
       rows.push({ cells: { type: rawCell(`<div class="ty">${escH(t('رصيد سابق'))}</div>`), debit: s.opening > 0 ? fmt(s.opening) : '-', credit: s.opening < 0 ? fmt(-s.opening) : '-' },
         raw: { type: t('رصيد سابق'), debit: s.opening > 0 ? s.opening / 100 : null, credit: s.opening < 0 ? -s.opening / 100 : null } });
     }
+    const withCash = opts.cash !== false;
     for (const r of s.rows) {
       const tx = r.t;
       if (!r.void && tx.type === 'settle' && tx.settleKind === 'discount') continue; // يظهر في خانة الخصم
-      const extra = extraLines(tx, opts.notes);
+      if (!withCash && isCashType(tx.type)) continue; // كشف بلا بيع نقدي: الأرصدة لا تتغير
+      const extra = extraLines(tx, opts.notes, withCash);
       const dt = fmtDate(tx.occurredAt);
       rows.push({
         cls: r.void ? 'void' : '',
@@ -145,6 +168,7 @@ export function buildStatementDoc({ contact, st, period, ref, opts, filterDesc }
       ],
       rows,
       box: [
+        ...drawLines(s, withCash).flatMap((d) => [[d.label, ...val(d.total), 'draw'], ...(d.cash ? [[`${t('نقدي')} ${fmt(d.cash)} · ${t('آجل')} ${fmt(d.credit)}`, '', '', 'sub']] : [])]),
         [t('إجمالي الدفعات'), ...val(tot.paid), 'pay'],
         [t('الإجمالي بعد الدفعات'), ...val(tot.before), ''],
         [t('الخصم'), ...val(tot.disc), tot.disc ? 'disc' : ''],
@@ -184,9 +208,9 @@ export function StatementScreen({ contactId }) {
   const filterFns = [];
   const fdesc = [];
   if (typeF !== 'all') {
-    const groups = { debts: ['debt_me', 'debt_on'], payments: ['received', 'paid'], other: ['opening', 'settle'] };
+    const groups = { debts: ['debt_me', 'debt_on'], payments: ['received', 'paid'], cash: ['cash_me', 'cash_on'], other: ['opening', 'settle'] };
     filterFns.push((x) => groups[typeF].includes(x.type));
-    fdesc.push({ debts: t('الديون فقط'), payments: t('التسديدات فقط'), other: t('الافتتاحي والتسويات فقط') }[typeF]);
+    fdesc.push({ debts: t('الديون فقط'), payments: t('التسديدات فقط'), cash: t('البيع النقدي فقط'), other: t('الافتتاحي والتسويات فقط') }[typeF]);
   }
   if (nq) {
     const digits = nq.replace(/[^0-9.]/g, '');
@@ -244,7 +268,7 @@ export function StatementScreen({ contactId }) {
       ${curs.length > 1 && html`<div class="mt8"><${Chips} value=${currency} onChange=${setCurrency} options=${[{ v: 'all', l: t('كل العملات') }, ...curs.map((x) => ({ v: x, l: curName(x) }))]} /></div>`}
       ${showSearch && html`<div class="mt8">
         <div class="search"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالمبلغ أو الملاحظة أو التاريخ أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
-        <div class="mt8"><${Chips} value=${typeF} onChange=${setTypeF} options=${[{ v: 'all', l: t('كل الحركات') }, { v: 'debts', l: t('الديون') }, { v: 'payments', l: t('التسديدات') }, { v: 'other', l: t('افتتاحي وتسويات') }]} /></div>
+        <div class="mt8"><${Chips} value=${typeF} onChange=${setTypeF} options=${[{ v: 'all', l: t('كل الحركات') }, { v: 'debts', l: t('الديون') }, { v: 'payments', l: t('التسديدات') }, ...(hasCashInfo(st) ? [{ v: 'cash', l: t('البيع النقدي') }] : []), { v: 'other', l: t('افتتاحي وتسويات') }]} /></div>
       </div>`}
 
       ${kind === 'closure' && st.period.noClosure && html`<div class="note info mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('لا يوجد تصفير سابق لهذا الحساب، لذلك يُعرض كامل الحساب.')}</span></div>`}
@@ -261,12 +285,13 @@ export function StatementScreen({ contactId }) {
         ${s.rows.slice(-limit).map((r) => html`<button class=${`st-row ${r.void ? 'void' : ''}`} style="width:100%;text-align:start" onClick=${() => go('tx', { id: r.t.id })}>
           <div class="row gap6" style="min-width:0"><${TypeIcon} type=${r.t.type} size=${16} />
             <div class="grow"><div class="bold small wrapname">${typeLabel(r.t)}${r.t.note ? ` · ${r.t.note}` : ''}</div>
-            <div class="tiny muted">${fmtDate(r.t.occurredAt, { time: true })}${r.t.attachmentCount ? ' · 📎' : ''}${r.void ? ` · ${t('ملغاة')}` : ''}</div></div></div>
+            <div class="tiny muted">${fmtDate(r.t.occurredAt, { time: true })}${r.t.paidNow ? ` · ${t('دُفع نقدًا')} ${fmt(r.t.paidNow)}` : ''}${r.t.attachmentCount ? ' · 📎' : ''}${r.void ? ` · ${t('ملغاة')}` : ''}</div></div></div>
           <div style="text-align:end"><div class="amt-type"><${Money} cents=${r.t.amount} currency=${r.t.currency} disc=${isDiscount(r.t)} type=${r.t.type} /></div></div>
         </button>`)}
         ${(() => {
           const tt = secTotals(s);
           return html`<div class="sumbox">
+            ${drawLines(s).map((d) => html`<div class="srow draw"><span>${d.label}${d.cash ? html`<div class="tiny">${t('نقدي')} ${fmt(d.cash)} · ${t('آجل')} ${fmt(d.credit)}</div>` : ''}</span><b class="num">${fmt(d.total)} ${curShort(s.currency)}</b></div>`)}
             <div class="srow pay"><span>${t('إجمالي الدفعات')}</span><b class="num">${fmt(tt.paid)} ${curShort(s.currency)}</b></div>
             <div class="srow"><span>${t('الإجمالي بعد الدفعات')}</span><b class="num">${fmt(Math.abs(tt.before))} ${curShort(s.currency)}</b></div>
             <div class=${`srow ${tt.disc ? 'disc' : ''}`}><span>${t('الخصم')}</span><b class="num">${fmt(Math.abs(tt.disc))} ${curShort(s.currency)}</b></div>
@@ -288,6 +313,8 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
   const [format, setFormat] = useState(mode === 'excel' ? 'xlsx' : mode === 'images' ? 'images' : 'pdf');
   const [notes, setNotes] = useState(true);
   const [internalNote, setInternalNote] = useState(false);
+  const [cash, setCash] = useState(true); // إظهار البيع النقدي وإجمالي السحب في الملف
+  const cashInfo = hasCashInfo(st);
   const [gen, setGen] = useState(null); // {pdf, images, urls, files}
   const [progress, setProgress] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -313,7 +340,7 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
     const live = () => turn.current === my;
     setBusy(true); setErr(''); setProgress(0); setGen(null);
     try {
-      const doc = buildStatementDoc({ contact, st, period, ref, opts: { notes, internalNote }, filterDesc });
+      const doc = buildStatementDoc({ contact, st, period, ref, opts: { notes, internalNote, cash }, filterDesc });
       const base = safeFileName(`${t('كشف حساب')} - ${contact.name} - ${periodFileLabel(period)} - ${dayKey()}`);
       let main;
       const files = [];
@@ -349,7 +376,7 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
     if (live()) setBusy(false);
   };
 
-  useEffect(() => { generate(); }, [format, notes, internalNote]);
+  useEffect(() => { generate(); }, [format, notes, internalNote, cash]);
 
   const log = (how) => logStatement({
     contactId: contact.id, periodLabel: pLabel, period, format, how, fileName: gen?.main?.name,
@@ -411,6 +438,7 @@ function ExportSheet({ close, mode, contact, st, period, filterDesc }) {
 
       <div class="card flat mt12" style="padding:6px 14px">
         <div class="row between" style="padding:8px 0"><span class="small">${t('إظهار ملاحظات الحركات')}</span><${Toggle} on=${notes} onChange=${setNotes} /></div>
+        ${cashInfo && html`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span class="small">${t('إظهار البيع النقدي')}<div class="tiny muted">${t('لا يغيّر الرصيد؛ أطفئه ليظهر الآجل فقط')}</div></span><${Toggle} on=${cash} onChange=${setCash} /></div>`}
         ${contact.note && html`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line)"><span class="small">${t('إضافة الملاحظة الداخلية للشخص')}</span><${Toggle} on=${internalNote} onChange=${setInternalNote} /></div>`}
       </div>
 

@@ -13,11 +13,21 @@ export const TX = {
   debt_on: { sign: -1, debt: true },
   received: { sign: -1, payment: true },
   paid: { sign: 1, payment: true },
+  // بيع نقدي (للعميل) وشراء نقدي (من المورد): يُحسبان في سحب الشخص ولا يغيّران رصيده
+  cash_me: { cash: true, of: 'debt_me' },
+  cash_on: { cash: true, of: 'debt_on' },
   opening: { debt: true },
   settle: {},
 };
 
 export const USER_TYPES = ['debt_me', 'debt_on', 'received', 'paid'];
+export const CASH_TYPES = ['cash_me', 'cash_on'];
+/** هل الحركة بيع أو شراء نقدي؟ */
+export const isCashType = (type) => !!TX[type]?.cash;
+/** نوع الدين المقابل للنقدي (cash_me → debt_me) */
+export const debtTypeOf = (type) => TX[type]?.of || type;
+/** نوع النقدي المقابل للدين (debt_me → cash_me) */
+export const cashTypeOf = (type) => (type === 'debt_me' ? 'cash_me' : type === 'debt_on' ? 'cash_on' : type);
 
 /** الأثر المالي الموقّع لحركة جديدة */
 export function effectFor(type, amount, opts = {}) {
@@ -27,6 +37,7 @@ export function effectFor(type, amount, opts = {}) {
     return (opts.balance || 0) > 0 ? -amount : amount;
   }
   const d = TX[type];
+  if (d && d.cash) return 0; // النقدي لا يغيّر الرصيد
   if (!d || !d.sign) throw new Error('نوع حركة غير معروف');
   return d.sign * amount;
 }
@@ -207,6 +218,26 @@ export function analyzeContact(txs, today = dayKey()) {
   return { bal, alloc, open, last, count: active.length };
 }
 
+/**
+ * سحب الشخص في مدة، لكل عملة: me = ما اشتراه منك، on = ما اشتريته منه.
+ * النقدي = البيع النقدي + ما دُفع نقدًا عند الشراء بالدين. الآجل = ما سُجّل دينًا. المسدَّد = دفعات المدة.
+ * inPeriod: دالة تحدد حركات المدة (بدونها: كل الحركات). الرصيد الافتتاحي والتسويات ليست سحبًا.
+ */
+export function drawOf(txs, inPeriod = null) {
+  const out = {};
+  const side = () => ({ cash: 0, credit: 0, total: 0, paid: 0, count: 0 });
+  for (const t of txs) {
+    if (!isActive(t) || (inPeriod && !inPeriod(t))) continue;
+    const s = out[t.currency] || (out[t.currency] = { me: side(), on: side() });
+    const d = s[t.type === 'debt_me' || t.type === 'cash_me' || t.type === 'received' ? 'me' : 'on'];
+    if (t.type === 'debt_me' || t.type === 'debt_on') { d.credit += t.amount; d.cash += t.paidNow || 0; d.count++; }
+    else if (t.type === 'cash_me' || t.type === 'cash_on') { d.cash += t.amount; d.count++; }
+    else if (t.type === 'received' || t.type === 'paid') d.paid += t.amount;
+  }
+  for (const s of Object.values(out)) for (const d of [s.me, s.on]) d.total = d.cash + d.credit;
+  return out;
+}
+
 /** إجماليات المحل: مجموع ما لك ومجموع ما عليك دون مقاصة بين الأشخاص */
 export function totals(balancesByContact) {
   const res = { me: emptyBal(), on: emptyBal(), countMe: emptyBal(), countOn: emptyBal() };
@@ -280,7 +311,7 @@ export function resolvePeriod(period, closures = [], currency = 'all') {
  * الفلاتر (filter) تخفي أسطرًا من العرض فقط ولا تغيّر الأرصدة.
  */
 export function buildStatement(txs, opts = {}) {
-  const { period, closures = [], currency = 'all', filter = null, includeVoid = false } = opts;
+  const { period, closures = [], currency = 'all', filter = null, includeVoid = false, hideCash = false } = opts;
   const rp = resolvePeriod(period, closures, currency);
   const sorted = [...txs].sort(byChrono);
   const currencies = currency === 'all' ? currenciesOf(sorted) : [currency];
@@ -303,11 +334,13 @@ export function buildStatement(txs, opts = {}) {
         if (t.type === 'settle' && t.settleKind === 'discount') discount += t.effect;
       }
       if (!act && !includeVoid) continue;
+      if (hideCash && isCashType(t.type)) continue; // البيع النقدي لا يغيّر الرصيد، فإخفاؤه لا يجعل الكشف ناقصًا
       rows.push({ t, effect: act ? t.effect : 0, running: opening + running, void: !act });
     }
     const closing = opening + running;
     const visible = filter ? rows.filter((r) => filter(r.t)) : rows;
-    out.sections.push({ currency: c, opening, closing, plus, minus, discount, rows: visible, totalRows: rows.length, current: out.current[c] });
+    const draw = drawOf(sorted.filter((t) => t.currency === c), rp.inPeriod)[c] || null;
+    out.sections.push({ currency: c, opening, closing, plus, minus, discount, rows: visible, totalRows: rows.length, current: out.current[c], draw });
   }
   return out;
 }

@@ -188,14 +188,15 @@ export function ReportScreen({ kind, soon }) {
     const { start, end } = periodBounds(period);
     const txs = [...S.txs.values()].filter((x) => x.status !== 'void' && x.status !== 'deleted' && (!start || (x.occurredAt >= start && x.occurredAt <= end))).sort((a, b) => (a.occurredAt < b.occurredAt ? 1 : -1));
     const sums = {};
-    const add = (k, c, v) => { sums[c] = sums[c] || { debt_me: 0, debt_on: 0, received: 0, paid: 0, opening_me: 0, opening_on: 0, settle: 0 }; sums[c][k] += v; };
+    const add = (k, c, v) => { sums[c] = sums[c] || { debt_me: 0, debt_on: 0, received: 0, paid: 0, opening_me: 0, opening_on: 0, settle: 0, cash_me: 0, cash_on: 0 }; sums[c][k] += v; };
     for (const x of txs) {
+      if (x.paidNow) add(x.type === 'debt_me' ? 'cash_me' : 'cash_on', x.currency, x.paidNow); // ما دُفع نقدًا عند الشراء بالدين
       if (x.type === 'received' || x.type === 'paid') add(x.type, x.payCurrency || x.currency, x.payAmount || x.amount); // النقد بعملته الأصلية
       else if (x.type === 'opening') add(x.direction === 'on' ? 'opening_on' : 'opening_me', x.currency, x.amount);
       else add(x.type, x.currency, x.amount);
     }
-    const s = sums[cur] || { debt_me: 0, debt_on: 0, received: 0, paid: 0, opening_me: 0, opening_on: 0, settle: 0 };
-    const LINES = [['debt_me', 'ديون جديدة عليهم'], ['debt_on', 'ديون جديدة لهم'], ['received', 'قبض نقدي'], ['paid', 'دفع نقدي'], ['opening_me', 'أرصدة افتتاحية عليهم'], ['opening_on', 'أرصدة افتتاحية لهم'], ['settle', 'خصومات وتنازلات (ليست نقدًا)']];
+    const s = sums[cur] || { debt_me: 0, debt_on: 0, received: 0, paid: 0, opening_me: 0, opening_on: 0, settle: 0, cash_me: 0, cash_on: 0 };
+    const LINES = [['debt_me', 'ديون جديدة عليهم'], ['debt_on', 'ديون جديدة لهم'], ['received', 'قبض نقدي'], ['paid', 'دفع نقدي'], ...(s.cash_me ? [['cash_me', 'مبيعات نقدية']] : []), ...(s.cash_on ? [['cash_on', 'مشتريات نقدية']] : []), ['opening_me', 'أرصدة افتتاحية عليهم'], ['opening_on', 'أرصدة افتتاحية لهم'], ['settle', 'خصومات وتنازلات (ليست نقدًا)']];
     const shown = txs.filter((x) => (x.payCurrency || x.currency) === cur || x.currency === cur);
     body = html`
       <div class="mt12"><${PeriodPicker} value=${period} onChange=${setPeriod} /></div>${curChips}

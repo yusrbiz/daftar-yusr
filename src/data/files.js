@@ -6,7 +6,7 @@ import { monthKey } from '../core/shared.js';
 import { remove, listDir } from '../platform/files.js';
 
 export const SECTIONS = ['customers', 'suppliers', 'expenses'];
-const SUPPLIER_TYPES = new Set(['debt_on', 'paid']);
+const SUPPLIER_TYPES = new Set(['debt_on', 'paid', 'cash_on']);
 
 const ownerOf = (a) => (a.ownerType === 'expense' ? S.expenses : S.txs).get(a.ownerId) || null;
 

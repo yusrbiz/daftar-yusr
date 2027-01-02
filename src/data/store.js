@@ -5,7 +5,7 @@
 import * as db from './db.js';
 import { uid, nowISO, dayKey, norm, normCompact, intlPhone, cleanPhone } from '../core/util.js';
 import { CUR, activeCurrencies, setActiveCurrencies, parseRate, convert, pairKey } from '../core/money.js';
-import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue } from '../core/ledger.js';
+import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue, isCashType } from '../core/ledger.js';
 import { FREQS, dueDates, nextDue } from '../core/recurring.js';
 import { normalizeReminders } from '../core/reminders.js';
 import { fxLedger, solveExchange, ROUND_STEPS } from '../core/fx.js';
@@ -641,7 +641,7 @@ function cleanSchedule(list, amount, type) {
 /** فحص الحركة وبناؤها دون حفظ (يُستخدم للمعاينة أيضًا) */
 export function prepareTx(input) {
   const type = input.type;
-  if (!['debt_me', 'debt_on', 'received', 'paid', 'opening', 'settle'].includes(type)) fail('اختر نوع الحركة');
+  if (!['debt_me', 'debt_on', 'received', 'paid', 'cash_me', 'cash_on', 'opening', 'settle'].includes(type)) fail('اختر نوع الحركة');
   const contact = S.contacts.get(input.contactId);
   if (!contact) fail('اختر الشخص');
   if (!CUR[input.currency]) fail('اختر العملة');
@@ -656,6 +656,13 @@ export function prepareTx(input) {
     pay = { currency: input.pay.currency, amount: input.pay.amount, rate: r.text };
   }
   if (!Number.isSafeInteger(amount) || amount <= 0) fail('أدخل مبلغًا أكبر من صفر');
+  // جزء دُفع نقدًا عند الشراء بالدين: يُحسب في السحب، والمبلغ المسجَّل هو الباقي على الحساب فقط
+  let paidNow = 0;
+  if (input.paidNow) {
+    if (type !== 'debt_me' && type !== 'debt_on') fail('الدفع الآن متاح مع الدين فقط');
+    if (!Number.isSafeInteger(input.paidNow) || input.paidNow < 0) fail('أدخل المبلغ المدفوع');
+    paidNow = input.paidNow;
+  }
   const occurredAt = input.occurredAt || nowISO();
   if (isNaN(new Date(occurredAt))) fail('تاريخ الحركة غير صحيح');
   const prevList = txsOf(contact.id);
@@ -666,7 +673,7 @@ export function prepareTx(input) {
   }
   const effect = effectFor(type, amount, { direction: input.direction, balance: prev[input.currency] });
   const next = { ...prev, [input.currency]: (prev[input.currency] || 0) + effect };
-  return { contact, type, amount, pay, occurredAt, effect, prev, next };
+  return { contact, type, amount, pay, occurredAt, effect, prev, next, paidNow };
 }
 
 export function addTx(input) {
@@ -678,7 +685,8 @@ export function addTx(input) {
     const a = actor();
     const createdAt = nowISO();
     const cl = lastClosureOf(p.contact.id, input.currency);
-    const inClosed = !!(cl && p.occurredAt <= cl.at);
+    // البيع النقدي لا يغيّر الرصيد، فلا تمنعه فترة مقفلة
+    const inClosed = !isCashType(p.type) && !!(cl && p.occurredAt <= cl.at);
     if (inClosed) {
       if (!isOwner()) fail('تاريخ الحركة يقع ضمن فترة مقفلة لهذا الحساب. اطلب من صاحب المحل تسجيلها.', 'CLOSED');
       if (!input.closedReason) fail('هذه الحركة تقع ضمن فترة مقفلة. اكتب سبب تسجيلها.', 'CLOSED_PERIOD');
@@ -703,6 +711,8 @@ export function addTx(input) {
     };
     if (p.pay) { t.payCurrency = p.pay.currency; t.payAmount = p.pay.amount; t.rate = p.pay.rate; }
     if (typeof input.cash === 'boolean') t.cash = input.cash;
+    if (p.paidNow) { t.paidNow = p.paidNow; if (typeof input.nowBox === 'boolean') t.nowBox = input.nowBox; }
+    if (isCashType(p.type)) t.dueDate = null;
     const sched = cleanSchedule(input.installments, p.amount, p.type);
     if (sched) { t.installments = sched; t.dueDate = sched[0].due; }
     if (input.targetId) t.targetId = input.targetId;
@@ -787,6 +797,8 @@ export function editTx(id, input) {
         type: input.type || before.type,
         direction: input.direction || before.direction,
         occurredAt: input.occurredAt || before.occurredAt,
+        // إذا لم يُذكر «الدفع الآن» يبقى كما كان ما دامت الحركة دينًا
+        paidNow: input.paidNow !== undefined ? input.paidNow : ['debt_me', 'debt_on'].includes(input.type || before.type) ? before.paidNow : 0,
       });
     } catch (e) {
       S.txs.set(id, before); indexTx(before);
@@ -805,6 +817,13 @@ export function editTx(id, input) {
     if (input.targetId !== undefined) { if (input.targetId) next.targetId = input.targetId; else delete next.targetId; }
     if (p.type !== 'received' && p.type !== 'paid') delete next.targetId;
     if (typeof input.cash === 'boolean') next.cash = input.cash;
+    else if (isCashType(p.type) !== isCashType(before.type)) delete next.cash; // تغيّر معنى خانة الصندوق بين الدين والنقدي
+    delete next.paidNow; delete next.nowBox;
+    if (p.paidNow) {
+      next.paidNow = p.paidNow;
+      if (typeof input.nowBox === 'boolean') next.nowBox = input.nowBox; else if (typeof before.nowBox === 'boolean') next.nowBox = before.nowBox;
+    }
+    if (isCashType(p.type)) next.dueDate = null;
     if (input.installments !== undefined) {
       const sched = cleanSchedule(input.installments, p.amount, p.type);
       if (sched) { next.installments = sched; next.dueDate = sched[0].due; } else delete next.installments;
@@ -909,7 +928,9 @@ export function correctTx(id, input, reason) {
       createdBy: a.by, device: a.device, correctionOf: id, attachmentCount: orig.attachmentCount || 0,
     };
     if (p.pay) { t.payCurrency = p.pay.currency; t.payAmount = p.pay.amount; t.rate = p.pay.rate; }
-    if (typeof input.cash === 'boolean') t.cash = input.cash; else if (typeof orig.cash === 'boolean') t.cash = orig.cash;
+    if (typeof input.cash === 'boolean') t.cash = input.cash; else if (typeof orig.cash === 'boolean' && isCashType(orig.type) === isCashType(p.type)) t.cash = orig.cash;
+    if (p.paidNow) { t.paidNow = p.paidNow; if (typeof input.nowBox === 'boolean') t.nowBox = input.nowBox; }
+    if (isCashType(p.type)) t.dueDate = null;
     if (orig.direction) t.direction = input.direction || orig.direction;
     if (orig.settleKind) { t.settleKind = orig.settleKind; t.reason = orig.reason; }
     voided.correctedBy = t.id;
@@ -1850,11 +1871,13 @@ export function deleteExchange(id) {
 // ======================= الصندوق =======================
 // رصيد النقد الموجود في المحل لكل عملة: يبدأ بمبلغ يعدّه المستخدم، ثم تُضاف إليه كل حركة نقدية بعد ذلك:
 // قبض نقدي (+)، صرف نقدي (−)، المصاريف (−)، تحويل العملة (− من عملة و+ للأخرى)، والإيداع والسحب والجرد اليدوي.
-const IN_TYPES = new Set(['received', 'debt_on']);
-const OUT_TYPES = new Set(['paid', 'debt_me']);
+const IN_TYPES = new Set(['received', 'debt_on', 'cash_me']);
+const OUT_TYPES = new Set(['paid', 'debt_me', 'cash_on']);
+/** اتجاه الحركة في الصندوق: 1 يدخل، −1 يخرج، 0 لا تمرّ به */
+export const cashSign = (type) => (IN_TYPES.has(type) ? 1 : OUT_TYPES.has(type) ? -1 : 0);
 export function cashbox() { return S.kv.cashbox && S.kv.cashbox.startedAt ? S.kv.cashbox : null; }
 export function cashMoves() { return S.kv.cashMoves || []; }
-/** هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والديون (بضاعة أو قرض) لا، ما لم يغيّرها المستخدم */
+/** هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والديون (بضاعة أو قرض) والبيع النقدي لا، ما لم يغيّرها المستخدم */
 export function txCash(t) { return typeof t.cash === 'boolean' ? t.cash : t.type === 'received' || t.type === 'paid'; }
 export function expenseCash(e) { return e.cash !== false && !e.personal; }
 
@@ -1869,8 +1892,11 @@ export function cashLedger() {
     const add = (e) => { if (!e.amount) return; bal[e.currency] = (bal[e.currency] || 0) + e.amount; entries.push(e); };
     for (const [cur, v] of Object.entries(box.opening || {})) bal[cur] = (bal[cur] || 0) + (v || 0);
     for (const t of S.txs.values()) {
-      if (t.status !== 'active' || t.occurredAt < from || !txCash(t)) continue;
-      const sign = IN_TYPES.has(t.type) ? 1 : OUT_TYPES.has(t.type) ? -1 : 0;
+      if (t.status !== 'active' || t.occurredAt < from) continue;
+      // ما دُفع نقدًا عند الشراء بالدين: يدخل الصندوق من العميل ويخرج منه للمورد، إذا اختار المستخدم ذلك
+      if (t.paidNow && t.nowBox) add({ src: 'tx', id: t.id, at: t.occurredAt, currency: t.currency, amount: (t.type === 'debt_me' ? 1 : -1) * t.paidNow, contactId: t.contactId, type: t.type, note: t.note });
+      if (!txCash(t)) continue;
+      const sign = cashSign(t.type);
       if (!sign) continue;
       add({ src: 'tx', id: t.id, at: t.occurredAt, currency: t.payCurrency || t.currency, amount: sign * (t.payAmount || t.amount), contactId: t.contactId, type: t.type, note: t.note });
     }

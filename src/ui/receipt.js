@@ -85,6 +85,7 @@ function noticeData(tx) {
   })) : [];
   const rows = [];
   if (inst.length === 1 && inst[0].due) rows.push([t('تاريخ الاستحقاق'), fmtDate(inst[0].due)]);
+  if (tx.paidNow) rows.push([t('ثمن الشراء'), `${fmt(tx.amount + tx.paidNow)} ${curShort(tx.currency)}`], [t('دُفع نقدًا عند الشراء'), `${fmt(tx.paidNow)} ${curShort(tx.currency)}`]);
   if (o && o.remaining !== o.original) rows.push([t('المتبقي من هذا الدين'), `${fmt(o.remaining)} ${curShort(tx.currency)}`]);
   return {
     c, b,

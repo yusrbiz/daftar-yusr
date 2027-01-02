@@ -7,6 +7,7 @@ export const CHART_COLORS = {
   paid: '#B620E0', // مدفوعات
   discount: '#E8173A', // خصومات
   expense: '#7A8699', // مصاريف
+  cash: '#4F46E5', // بيع وشراء نقدي (نفس لون «نقدي» في القوائم)
   balMe: '#1F5E8E',
   balOn: '#E36A2E',
 };

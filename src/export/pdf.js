@@ -79,6 +79,8 @@ table.p-t.st tr.alt td{background:#F1F5F9}
 .p-box .r.disc span,.p-box .r.disc b{color:#C2362B}
 .p-box .r.pay{background:#FFF4DB}
 .p-box .r.pay span,.p-box .r.pay b{color:#9A6200}
+.p-box .r.draw{background:#EEF0FF}
+.p-box .r.draw span,.p-box .r.draw b{color:#3730A3}
 .p-box .r.sub{font-size:13px;padding:7px 16px}
 .p-box .r.sub b{font-size:15px}
 .num{font-variant-numeric:tabular-nums}

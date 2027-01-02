@@ -29,6 +29,11 @@ const TOOK3 = set('اخذ اخد سحب استدان اشتري تدين تسل�
 const TOOK1 = set('اخذت اخدت اشتريت اشترينا استدنت تسلفت استلفت سحبت تدينت bought borrowed');
 const SOLD1 = set('بعت بعنا سلفت دينت اقرضت lent sold');
 const EXPENSE = set('مصروف مصاريف مصروفات صرفت صرف نفقه نفقات مصرف expense spent');
+// «نقدي» مع بيع أو شراء = بيع نقدي يُحسب في السحب ولا يغيّر الرصيد. أفعال الاستدانة (استلف، تسلّف…) تبقى دينًا ولو ذُكر النقد
+const CASH = set('نقدي نقدا نقديه نقد كاش بالكاش cash');
+const TRADE = set('اشتري اشتريت اشترينا بعت بعنا اخذ اخد اخذت اخدت سحب سحبت bought sold');
+const SELL_NOUN = set('بيع مبيع مبيعات sale');
+const BUY_NOUN = set('شراء مشتريات purchase');
 const ON_ME = set('عليا عليي علينا');
 const ALAYH = set('عليه عليها عليهم');
 const LAHU = set('له لها لهم');
@@ -244,7 +249,7 @@ export function parseSentence(text, ctx = {}) {
   }
 
   // الكلمات المساعدة والإشارات
-  const sig = { paid1: -1, recv1: -1, pay3: -1, payNoun: false, debt: false, loan: false, took3: -1, took1: false, sold1: false, exp: false, onMe: false, alayh: -1, lahu: false, li: false, en: false };
+  const sig = { paid1: -1, recv1: -1, pay3: -1, payNoun: false, debt: false, loan: false, took3: -1, took1: false, sold1: false, exp: false, onMe: false, alayh: -1, lahu: false, li: false, en: false, cash: false, trade: false, sellNoun: false, buyNoun: false };
   let descKind = null; let descTo = false;
   let noteStart = -1;
   toks.forEach((tk, i) => {
@@ -258,6 +263,10 @@ export function parseSentence(text, ctx = {}) {
     }
     if (tk.mark) return;
     const hit = (S) => kwIn(tk, S);
+    if (hit(CASH)) { sig.cash = true; tk.mark = 'kw'; return; }
+    if (hit(SELL_NOUN)) { sig.sellNoun = true; tk.mark = 'kw'; return; }
+    if (hit(BUY_NOUN)) { sig.buyNoun = true; tk.mark = 'kw'; return; }
+    if (hit(TRADE)) sig.trade = true;
     if (hit(PAID1)) { sig.paid1 = i; tk.mark = 'kw'; if (/^[a-z]/.test(k)) sig.en = true; } else if (hit(RECV1)) { sig.recv1 = i; tk.mark = 'kw'; } else if (hit(PAY3)) { sig.pay3 = i; tk.mark = 'kw'; } else if (hit(PAY_NOUN)) { sig.payNoun = true; tk.mark = 'kw'; } else if (hit(DEBT_NOUN)) { sig.debt = true; tk.mark = 'kw'; } else if (hit(LOAN_NOUN)) { sig.loan = true; tk.mark = 'kw'; } else if (hit(TOOK1)) { sig.took1 = true; tk.mark = 'kw'; } else if (hit(TOOK3)) { sig.took3 = i; tk.mark = 'kw'; } else if (hit(SOLD1)) { sig.sold1 = true; tk.mark = 'kw'; } else if (hit(EXPENSE)) { sig.exp = true; tk.mark = 'kw'; } else if (ON_ME.has(k)) { sig.onMe = true; tk.mark = 'kw'; } else if (ALAYH.has(k)) { sig.alayh = i; tk.mark = 'kw'; } else if (LAHU.has(k)) { sig.lahu = true; tk.mark = 'kw'; } else if (LI.has(k)) { sig.li = true; tk.mark = 'kw'; }
   });
   const inNote = (i) => noteStart >= 0 && i >= noteStart;
@@ -410,13 +419,22 @@ export function parseSentence(text, ctx = {}) {
   else if (catHit && !personFound) kind = 'expense';
   else sure = false;
 
+  // «نقدي»: بيع أو شراء دُفع ثمنه نقدًا
+  if (sig.cash && kind !== 'expense' && !sig.debt && !sig.loan) {
+    if ((type === 'debt_me' || type === 'debt_on') && sig.trade) type = type === 'debt_me' ? 'cash_me' : 'cash_on';
+    else if (!type && personFound) {
+      type = sig.buyNoun ? 'cash_on' : sig.sellNoun ? 'cash_me' : byKind('cash_on', 'cash_me');
+      sure = sig.buyNoun || sig.sellNoun || !!pKind;
+    }
+  }
+
   if (type) kind = 'tx';
   if (kind === 'expense') { type = null; res.categoryId = catHit?.id || null; }
   res.kind = kind;
   res.type = type;
   res.sure = !!kind && sure;
   if (!personFound && kind === 'tx') res.sure = false;
-  res.newKind = res.newName ? descKind || (type === 'paid' || type === 'debt_on' ? 'supplier' : 'customer') : null;
+  res.newKind = res.newName ? descKind || (type === 'paid' || type === 'debt_on' || type === 'cash_on' ? 'supplier' : 'customer') : null;
 
   // الملاحظة: ما تبقى من كلمات بترتيبها
   const rest = toks.filter((t, i) => (inNote(i) && !['date', 'amount', 'cur'].includes(t.mark)) || !t.mark || (t.mark === 'cat' && kind !== 'expense'));

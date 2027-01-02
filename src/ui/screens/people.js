@@ -8,6 +8,7 @@ import { go, back, actionSheet, toast, toastError, confirmDialog, openSheet, She
 import { openContactForm, openNewTx, openSettleForm, openDiscountForm, termText } from './forms.js';
 import { openInMaps, openDirections } from '../map.js';
 import { FLOW_META, FLOWS, typeForFlow, flowHint, fitFont, fitLabel } from '../components.js';
+import { DrawCard } from './draw.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
 import { lastClosure, sortKey, TX } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
@@ -279,6 +280,8 @@ export function PersonScreen({ id }) {
         ${owner && html`<button onClick=${() => openDiscountForm(id)}><${Icon} name="scale" size=${21} /><span>${t('خصم')}</span></button>`}
         ${owner && html`<button onClick=${() => go('exchange', { contactId: id })}><${Icon} name="exchange" size=${21} /><span>${t('صرف عملة')}</span></button>`}
       </div>
+
+      ${owner && html`<${DrawCard} contactId=${id} />`}
 
       ${hasInfo && html`<button class="infohead mt12" onClick=${() => setInfo(!info)}><${Icon} name="info" size=${17} /><span class="grow">${t('معلومات')}</span><${Icon} name=${info ? 'chevD' : 'chevL'} size=${16} /></button>`}
       ${hasInfo && info && html`<div class="card" style="padding:4px 16px">

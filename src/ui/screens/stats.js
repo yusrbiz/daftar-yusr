@@ -13,32 +13,9 @@ import { exportReport } from './reports.js';
 import { pickContact } from './forms.js';
 import { CHART_COLORS as CC } from '../charts.js';
 import { fillTemplate } from './statement.js';
+import { initPeriod, bounds, periodText, PeriodPicker } from '../period.js';
 
 const pad = (n) => String(n).padStart(2, '0');
-
-function initPeriod() {
-  const d = new Date();
-  return { kind: 'month', y: d.getFullYear(), m: d.getMonth(), from: dayKey(new Date(d.getFullYear(), d.getMonth(), 1)), to: dayKey() };
-}
-
-/** حدود الفترة بالتوقيت المحلي */
-function bounds(p) {
-  if (p.kind === 'month') return { start: new Date(p.y, p.m, 1), end: new Date(p.y, p.m + 1, 0, 23, 59, 59, 999) };
-  if (p.kind === 'year') return { start: new Date(p.y, 0, 1), end: new Date(p.y, 11, 31, 23, 59, 59, 999) };
-  if (p.kind === 'range') {
-    const [a, b] = p.from <= p.to ? [p.from, p.to] : [p.to, p.from];
-    const e = parseDay(b); e.setHours(23, 59, 59, 999);
-    return { start: parseDay(a), end: e };
-  }
-  return { start: null, end: null };
-}
-
-function periodText(p) {
-  if (p.kind === 'month') return monthLabel(p.y, p.m);
-  if (p.kind === 'year') return t('سنة {y}', { y: p.y });
-  if (p.kind === 'range') return `${fmtDate(p.from)} — ${fmtDate(p.to)}`;
-  return t('كل الفترات');
-}
 
 /** تقسيم الفترة إلى أعمدة: أيام للشهر، أشهر للسنة، وحسب الطول للمدة */
 function buckets(start, end) {
@@ -87,7 +64,7 @@ export function computeStats({ period, scope, oneId, cur }) {
   const endISO = end ? end.toISOString() : null;
   const all = [...S.txs.values()].filter((x) => isActive(x) && ids.has(x.contactId) && x.currency === cur).sort((a, b) => (a.occurredAt < b.occurredAt ? -1 : a.occurredAt > b.occurredAt ? 1 : 0));
   const inP = (x) => (!startISO || x.occurredAt >= startISO) && (!endISO || x.occurredAt <= endISO);
-  const sums = { debt_me: 0, debt_on: 0, received: 0, paid: 0, discount: 0, opening_me: 0, opening_on: 0 };
+  const sums = { debt_me: 0, debt_on: 0, received: 0, paid: 0, discount: 0, opening_me: 0, opening_on: 0, cash_me: 0, cash_on: 0 };
   const per = new Map();
   const bal = new Map();
   const balAt = () => { let me = 0; let on = 0; for (const v of bal.values()) { if (v > 0) me += v; else on -= v; } return { me, on }; };
@@ -114,12 +91,19 @@ export function computeStats({ period, scope, oneId, cur }) {
     bal.set(x.contactId, (bal.get(x.contactId) || 0) + x.effect);
     count++;
     active.add(x.contactId);
-    const p = per.get(x.contactId) || { debts: 0, pays: 0, disc: 0 };
+    // السحب: me ما اشتراه منك (نقدًا وآجلًا)، on ما اشتريته منه
+    const p = per.get(x.contactId) || { debts: 0, pays: 0, disc: 0, me: { cash: 0, credit: 0 }, on: { cash: 0, credit: 0 } };
     const k = x.type === 'opening' ? (x.direction === 'on' ? 'opening_on' : 'opening_me') : x.type === 'settle' ? 'discount' : x.type;
     sums[k] = (sums[k] || 0) + x.amount;
+    if (x.type === 'debt_me' || x.type === 'debt_on') {
+      const d = x.type === 'debt_me' ? p.me : p.on;
+      d.credit += x.amount;
+      if (x.paidNow) { d.cash += x.paidNow; sums[x.type === 'debt_me' ? 'cash_me' : 'cash_on'] += x.paidNow; }
+    } else if (x.type === 'cash_me') p.me.cash += x.amount;
+    else if (x.type === 'cash_on') p.on.cash += x.amount;
     if (x.type === 'debt_me' || x.type === 'debt_on' || x.type === 'opening') p.debts += x.amount;
     else if (x.type === 'received' || x.type === 'paid') p.pays += x.amount;
-    else p.disc += x.amount;
+    else if (x.type === 'settle') p.disc += x.amount;
     per.set(x.contactId, p);
     if (bi < B.length && series[x.type]) series[x.type][bi] += x.amount;
   }
@@ -139,9 +123,12 @@ export function computeStats({ period, scope, oneId, cur }) {
     const cl = closeBy.get(c.id) || 0;
     const p = per.get(c.id);
     if (!p && !o && !cl) continue;
-    rows.push({ c, opening: o, closing: cl, debts: p?.debts || 0, pays: p?.pays || 0, disc: p?.disc || 0 });
+    rows.push({ c, opening: o, closing: cl, debts: p?.debts || 0, pays: p?.pays || 0, disc: p?.disc || 0, me: p?.me || { cash: 0, credit: 0 }, on: p?.on || { cash: 0, credit: 0 } });
   }
   rows.sort((a, b) => Math.abs(b.closing) - Math.abs(a.closing));
+  // ترتيب السحب: من الأكثر إلى الأقل، للعملاء (ما اشتروه منك) وللموردين (ما اشتريته منهم)
+  const rank = (side) => rows.map((r) => ({ c: r.c, cash: r[side].cash, credit: r[side].credit, total: r[side].cash + r[side].credit })).filter((r) => r.total > 0).sort((a, b) => b.total - a.total);
+  const draw = { me: rank('me'), on: rank('on') };
   // المصاريف وتحويل العملة تخص المحل كله
   let expenses = 0;
   const exch = { out: 0, in: 0, n: 0 };
@@ -153,20 +140,7 @@ export function computeStats({ period, scope, oneId, cur }) {
       if (x.to === cur) { exch.in += x.result; exch.n++; }
     }
   }
-  return { B, series, sums, opening, closing, rows, count, activeN: active.size, expenses, exch, startISO, endISO };
-}
-
-function PeriodPicker({ value: p, onChange }) {
-  const shift = (n) => {
-    if (p.kind === 'year') return onChange({ ...p, y: p.y + n });
-    const d = new Date(p.y, p.m + n, 1);
-    onChange({ ...p, y: d.getFullYear(), m: d.getMonth() });
-  };
-  return html`<div>
-    <${Seg} small value=${p.kind} onChange=${(k) => onChange({ ...p, kind: k })} options=${[{ v: 'month', l: t('شهر') }, { v: 'year', l: t('سنة') }, { v: 'range', l: t('مدة') }, { v: 'all', l: t('الكل') }]} />
-    ${(p.kind === 'month' || p.kind === 'year') && html`<div class="monthnav mt8"><button class="iconbtn" onClick=${() => shift(-1)}><${Icon} name="chevR" class="flipx" /></button><span class="m">${p.kind === 'year' ? p.y : monthLabel(p.y, p.m)}</span><button class="iconbtn" onClick=${() => shift(1)}><${Icon} name="chevL" class="flipx" /></button></div>`}
-    ${p.kind === 'range' && html`<div class="row mt8"><${DateInput} required type="date" value=${p.from} onInput=${(e) => onChange({ ...p, from: e.target.value })} /><${DateInput} required type="date" value=${p.to} onInput=${(e) => onChange({ ...p, to: e.target.value })} /></div>`}
-  </div>`;
+  return { B, series, sums, opening, closing, rows, draw, count, activeN: active.size, expenses, exch, startISO, endISO };
 }
 
 export function StatsScreen() {
@@ -197,7 +171,14 @@ export function StatsScreen() {
     [t(one ? 'ديون جديدة له' : 'ديون جديدة لهم'), st.sums.debt_on, CC.debt_on],
     [t('مدفوعات'), st.sums.paid, CC.paid],
     [t('خصومات'), st.sums.discount, CC.discount],
+    ...(st.sums.cash_me ? [[t('مبيعات نقدية'), st.sums.cash_me, CC.cash]] : []),
+    ...(st.sums.cash_on ? [[t('مشتريات نقدية'), st.sums.cash_on, CC.cash]] : []),
     ...(scope === 'all' ? [[t('مصاريف'), st.expenses, CC.expense]] : []),
+  ] : [];
+  // قوائم السحب الظاهرة حسب النطاق: العملاء ما اشتروه منك، والموردون ما اشتريته منهم
+  const drawLists = st ? [
+    ...(scope !== 'suppliers' && scope !== 'oneSupplier' && st.draw.me.length ? [{ side: 'me', title: one ? t('سحب العميل') : t('ترتيب العملاء حسب السحب'), list: st.draw.me }] : []),
+    ...(scope !== 'customers' && scope !== 'oneCustomer' && st.draw.on.length ? [{ side: 'on', title: one ? t('مشترياتي منه') : t('ترتيب الموردين حسب مشترياتي'), list: st.draw.on }] : []),
   ] : [];
 
   const buildDoc = (format, details) => {
@@ -219,6 +200,15 @@ export function StatsScreen() {
       const fx = fxProfit(st.startISO, st.endISO);
       if (fx.count) doc.sections.push({ title: t('أرباح الصرف'), summary: [[t('عدد عمليات الصرف'), String(fx.count)], [t('صافي أرباح الصرف'), `${fx.pnl < 0 ? '−' : ''}${fmt(Math.abs(fx.pnl))} ${curShort(fx.national)}`]] });
     }
+    for (const d of drawLists) {
+      const sum = d.list.reduce((a, r) => ({ cash: a.cash + r.cash, credit: a.credit + r.credit, total: a.total + r.total }), { cash: 0, credit: 0, total: 0 });
+      doc.sections.push({
+        title: d.title,
+        columns: [{ key: 'name', label: t('الاسم'), width: '34%', xw: 26 }, { key: 'cash', label: t('نقدي'), width: '22%', align: 'n', xw: 14 }, { key: 'credit', label: t('آجل'), width: '22%', align: 'n', xw: 14 }, { key: 'total', label: t('الإجمالي'), width: '22%', align: 'n', xw: 14 }],
+        rows: d.list.map((r) => ({ cells: { name: r.c.name, cash: fmt(r.cash), credit: fmt(r.credit), total: fmt(r.total) }, raw: { cash: r.cash / 100, credit: r.credit / 100, total: r.total / 100 } })),
+        end: [[t('نقدي'), money(sum.cash)], [t('آجل'), money(sum.credit)], [t('الإجمالي'), money(sum.total)]],
+      });
+    }
     if (st.rows.length) {
       doc.sections.push({
         title: one ? one.name : t('الأرصدة حسب الشخص'),
@@ -227,14 +217,16 @@ export function StatsScreen() {
       });
     }
     if (details) {
-      const typeWord = (x) => ({ debt_me: t('دين عليه'), debt_on: t('دين له'), received: t('استلمت'), paid: t('دفع'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
+      const typeWord = (x) => ({ debt_me: t('دين عليه'), debt_on: t('دين له'), received: t('استلمت'), paid: t('دفع'), cash_me: t('بيع نقدي'), cash_on: t('شراء نقدي'), opening: t('رصيد سابق'), settle: t('خصم / تسوية') }[x.type]);
+      // البيع النقدي لا يغيّر الرصيد: مبلغه يُكتب في الوصف، وكذلك ما دُفع نقدًا عند الشراء بالدين
+      const cashNote = (x) => (x.type === 'cash_me' || x.type === 'cash_on' ? ` · ${fmt(x.amount)} ${sym}` : x.paidNow ? ` · ${t('دُفع نقدًا')} ${fmt(x.paidNow)}` : '');
       for (const r of st.rows) {
         const list = [...(S.byContact.get(r.c.id) || [])].filter((x) => isActive(x) && x.currency === cur && (!st.startISO || x.occurredAt >= st.startISO) && (!st.endISO || x.occurredAt <= st.endISO));
         if (!list.length) continue;
         doc.sections.push({
           title: `${r.c.name}`,
           columns: [{ key: 'dt', label: t('التاريخ'), width: '20%', xw: 14 }, { key: 'ty', label: t('النوع'), width: '30%', xw: 18 }, { key: 'db', label: t('مدين'), width: '25%', align: 'n', xw: 14 }, { key: 'cr', label: t('دائن'), width: '25%', align: 'n', xw: 14 }],
-          rows: list.map((x) => ({ cells: { dt: fmtDate(x.occurredAt), ty: `${typeWord(x)}${x.note ? ` · ${x.note}` : ''}`, db: x.effect > 0 ? fmt(x.effect) : '-', cr: x.effect < 0 ? fmt(-x.effect) : '-' }, raw: { db: x.effect > 0 ? x.effect / 100 : null, cr: x.effect < 0 ? -x.effect / 100 : null } })),
+          rows: list.map((x) => ({ cells: { dt: fmtDate(x.occurredAt), ty: `${typeWord(x)}${cashNote(x)}${x.note ? ` · ${x.note}` : ''}`, db: x.effect > 0 ? fmt(x.effect) : '-', cr: x.effect < 0 ? fmt(-x.effect) : '-' }, raw: { db: x.effect > 0 ? x.effect / 100 : null, cr: x.effect < 0 ? -x.effect / 100 : null } })),
           end: [[t('أول المدة'), fmt(r.opening, { signed: true })], [t('آخر المدة'), `${fmt(r.closing, { signed: true })} ${sym}`]],
         });
       }
@@ -273,6 +265,13 @@ export function StatsScreen() {
         </div>
         ${!st.count && html`<div class="card mt12 muted center small">${t('لا توجد حركات في هذه الفترة')}</div>`}
         ${scope === 'all' && html`<${FxStat} startISO=${st.startISO} endISO=${st.endISO} />`}
+        ${drawLists.map((d) => html`<div class="sec-title"><h2>${d.title}</h2></div>
+          <div class="list">${d.list.slice(0, 100).map((r, i) => html`<button class="item" onClick=${() => go('person', { id: r.c.id })}>
+            ${!one && html`<span class="rankn num">${i + 1}</span>`}
+            <div class="grow"><div class="t1 wrapname">${r.c.name}</div>
+              <div class="t2">${t('نقدي')} ${fmt(r.cash)} · ${t('آجل')} ${fmt(r.credit)}</div>
+              <div class="drawbar mt4"><i style=${`width:${r.total ? Math.round((r.cash / r.total) * 100) : 0}%`}></i></div></div>
+            <div class="end"><span class="num bold">${fmt(r.total)}</span><span class="tiny muted">${sym}</span></div></button>`)}</div>`)}
         ${st.rows.length > 0 && html`<div class="sec-title"><h2>${one ? t('ملخص الحساب') : t('الأرصدة حسب الشخص')}</h2></div>
           <div class="list">${st.rows.slice(0, 100).map((r) => html`<button class="item" onClick=${() => go('person', { id: r.c.id })}>
             <${Avatar} name=${r.c.name} /><div class="grow"><div class="t1 wrapname">${r.c.name}</div><div class="t2">${t('ديون')} ${fmt(r.debts)} · ${t('تسديدات')} ${fmt(r.pays + r.disc)}</div></div>

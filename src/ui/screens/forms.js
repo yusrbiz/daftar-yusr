@@ -5,11 +5,11 @@ import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import {
   S, addTx, correctTx, editTx, addContact, updateContact, findSimilar, analysis, txsOf, prepareTx, can, isOwner, creditState,
-  addExpense, correctExpense, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox,
+  addExpense, correctExpense, settleAccount, kv, settings, contactsList, business, attachmentsOf, cashbox, cashSign,
 } from '../../data/store.js';
-import { parseAmount, centsToInput, amountText, digitsInt, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
+import { parseAmount, centsToInput, cleanAmountInput, amountText, digitsInt, fmt, convert, parseRate, rateLabel, activeCurrencies, primaryCurrency, rateBase, rateQuote, pairKey } from '../../core/money.js';
 import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, dayKey, phoneHint } from '../../core/util.js';
-import { allocate, termDue, buildSchedule } from '../../core/ledger.js';
+import { allocate, termDue, buildSchedule, isCashType, debtTypeOf, cashTypeOf } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
   TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput, catName } from '../components.js';
@@ -68,11 +68,17 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const editing = !!edit;
   const [contactId, setContactId] = useState(orig?.contactId || cid0 || null);
   // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ دين» و«− سداد»
-  const fixedType = orig && editing && !USER_TYPES.includes(orig.type) ? orig.type : null;
-  const origFlow = orig && USER_TYPES.includes(orig.type) ? flowOf(orig.type) : null;
-  const [flow, setFlow] = useState(origFlow || flowOf(type0) || 'in');
+  // البيع النقدي يُعامل كأنه «+ دين» مع اختيار «نقدي» بدل «آجل»
+  const origBase = orig ? debtTypeOf(orig.type) : null;
+  const fixedType = orig && editing && !USER_TYPES.includes(origBase) ? orig.type : null;
+  const origFlow = orig && USER_TYPES.includes(origBase) ? flowOf(origBase) : null;
+  const [flow, setFlow] = useState(origFlow || flowOf(debtTypeOf(type0)) || 'in');
+  const [sale, setSale] = useState((orig ? isCashType(orig.type) : isCashType(type0) || pre?.sale === 'cash') ? 'cash' : 'credit');
+  const [nowAmt, setNowAmt] = useState(orig?.paidNow ? centsToInput(orig.paidNow) : '');
+  const [nowBoxOv, setNowBoxOv] = useState(null);
   const [currency, setCurrency] = useState(orig?.currency || pre?.currency || lastCurrency(cid0) || primaryCurrency());
-  const [amount, setAmount] = useState(orig ? centsToInput(orig.payAmount || orig.amount) : pre?.amount ? centsToInput(pre.amount) : '');
+  // في دين دُفع جزء منه نقدًا يظهر في الخانة كامل ثمن الشراء (الباقي على الحساب + المدفوع)
+  const [amount, setAmount] = useState(orig ? centsToInput(orig.payAmount || orig.amount + (orig.paidNow || 0)) : pre?.amount ? centsToInput(pre.amount) : '');
   const [when, setWhen] = useState(orig ? isoToLocalInput(orig.occurredAt) : pre?.when ? isoToLocalInput(pre.when) : null);
   const [due, setDue] = useState(orig?.dueDate || '');
   const [note, setNote] = useState(orig?.note || pre?.note || '');
@@ -98,12 +104,25 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const contact = contactId ? S.contacts.get(contactId) : null;
   const an = contact ? analysis(contactId) : null;
   // النوع الداخلي: يحفظ نوع الحركة الأصلية ما دام الاتجاه نفسه، ونوع الطلب الأول قبل أي تغيير
-  const type = fixedType || (origFlow && origFlow === flow ? orig.type : !orig && type0 && flowOf(type0) === flow ? type0 : typeForFlow(flow, contact, an?.bal));
-  // هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والدين بضاعة أو قرض لا يمرّ به
-  const boxOn = !!cashbox() && !!flowOf(type);
-  const cashVal = cashOv ?? (orig && typeof orig.cash === 'boolean' && orig.type === type ? orig.cash : type === 'received' || type === 'paid');
+  const baseType = fixedType || (origFlow && origFlow === flow ? origBase : !orig && type0 && flowOf(debtTypeOf(type0)) === flow ? debtTypeOf(type0) : typeForFlow(flow, contact, an?.bal));
+  // «+ دين» يُسجَّل آجلًا أو نقدًا؛ والمدفوع الآن جزء من ثمن الشراء بالدين
+  const inSale = !fixedType && (baseType === 'debt_me' || baseType === 'debt_on');
+  const total0 = parseAmount(amount);
+  const nowParsed = inSale && sale === 'credit' && String(nowAmt).trim() ? parseAmount(nowAmt) : null;
+  const nowCents = nowParsed && nowParsed.ok ? nowParsed.cents : 0;
+  const allNow = nowCents > 0 && total0.ok && nowCents === total0.cents; // دفع الثمن كله الآن = بيع نقدي
+  const cashMode = inSale && (sale === 'cash' || allNow);
+  const type = cashMode ? cashTypeOf(baseType) : baseType;
+  const isCash = isCashType(type);
   const isPayment = type === 'received' || type === 'paid';
   const isDebt = type === 'debt_me' || type === 'debt_on';
+  const partNow = isDebt && nowCents > 0; // دين دُفع جزء منه نقدًا
+  // هل تمرّ الحركة بالصندوق؟ القبض والتسديد نقدًا افتراضيًا، والدين (بضاعة أو قرض) والبيع النقدي لا يمرّان به ما لم يُفعَّل الزر
+  const boxOn = !!cashbox() && (!!flowOf(type) || isCash);
+  const cashVal = cashOv ?? (orig && typeof orig.cash === 'boolean' && orig.type === type ? orig.cash : type === 'received' || type === 'paid');
+  const nowBoxVal = nowBoxOv ?? (orig && typeof orig.nowBox === 'boolean' ? orig.nowBox : false);
+  // اتجاه المبلغ في الصندوق: ما يدفعه العميل يدخل، وما تدفعه للمورد يخرج
+  const boxIn = partNow ? type === 'debt_me' : cashSign(type) > 0;
   const payList = [...new Set([...activeCurrencies(), ...(orig?.payCurrency ? [orig.payCurrency] : [])])];
   const payCurrency = payPick && payPick !== currency ? payPick : null;
   const canCross = isPayment && payList.length > 1;
@@ -112,7 +131,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const rate = rateOverride != null ? rateOverride : curRate;
   const rBase = payCurrency ? rateBase(payCurrency, currency) : null;
   const rQuote = payCurrency ? rateQuote(payCurrency, currency) : null;
-  const parsed = parseAmount(amount);
+  const parsed = total0;
   let cents = parsed.ok ? parsed.cents : 0;
   let settleCents = cents;
   let rateErr = '';
@@ -129,13 +148,16 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const startKey = dayKey(when ? new Date(localInputToISO(when)) : new Date());
   const autoDue = isDebt ? termDue(term, startKey) : null;
   const effDue = dueTouched ? due : autoDue || '';
-  const schedule = isDebt && parts > 1 && cents ? buildSchedule(cents, parts, term, startKey).map((x, i) => ({ ...x, due: dueEdits[i] || x.due })) : null;
+  // ما يُسجَّل على الحساب: في الدين مع «دفع الآن» هو الباقي فقط
+  const nowErr = isDebt && nowCents > cents && cents ? 'المدفوع الآن أكبر من المبلغ' : '';
+  const acct = isDebt ? Math.max(0, cents - nowCents) : settleCents;
+  const schedule = isDebt && parts > 1 && acct ? buildSchedule(acct, parts, term, startKey).map((x, i) => ({ ...x, due: dueEdits[i] || x.due })) : null;
 
   // معاينة الرصيد بعد الحفظ
   let preview = null;
-  if (contact && cents && !rateErr) {
+  if (contact && acct && !rateErr && !nowErr) {
     try {
-      const p = prepareTx({ contactId, type, currency, amount: settleCents, direction: 'me' });
+      const p = prepareTx({ contactId, type, currency, amount: acct, direction: 'me' });
       const prevBal = p.prev[currency] || 0;
       let nextBal = p.next[currency] || 0;
       if (orig && orig.status !== 'void' && orig.currency === currency) nextBal -= orig.effect;
@@ -160,13 +182,14 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     if (self && self.remaining > 0) allocPreview.push({ credit: self.remaining });
   }
 
-  const typeHint = contact ? hintFor(type, contact.name) : flowOf(type) ? t(flow === 'in' ? 'دين جديد: بيع أو شراء بالدين' : 'سداد: مبلغ سدّده لك الشخص أو دفعته له') : t(TYPE_META[type].hint);
+  const typeHint = contact ? hintFor(type, contact.name) : isCash ? t('بيع أو شراء نقدي: يُحسب في السحب ولا يغيّر الرصيد') : flowOf(type) ? t(flow === 'in' ? 'دين جديد: بيع أو شراء بالدين' : 'سداد: مبلغ سدّده لك الشخص أو دفعته له') : t(TYPE_META[type].hint);
 
   const save = async (closedReason) => {
     if (saving) return;
     setErr('');
     if (!contact) { setErr(t('اختر الشخص أولًا')); return; }
     if (!parsed.ok) { setErr(t(parsed.error)); return; }
+    if (nowErr) { setErr(t(nowErr)); return; }
     if (xc && rateErr) { setErr(rateErr); return; }
     if (xc && !(parseRate(rate).scaled > 0n)) { setErr(t('سعر الصرف يجب أن يكون أكبر من صفر')); return; }
     // المبلغ أكبر من المتبقي؟ يُسأل المستخدم: تسجيل الزيادة رصيدًا أو الرفض
@@ -201,19 +224,21 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
     // سقف الدين: تنبيه قبل حفظ دين يتجاوز السقف المحدد للعميل
     if (type === 'debt_me' && !closedReason && contact.creditLimit && contact.creditLimit.currency === currency) {
       const base = (an.bal[currency] || 0) - (orig && orig.status === 'active' && orig.currency === currency ? orig.effect : 0);
-      const cs = creditState(contact, { [currency]: base }, settleCents);
+      const cs = creditState(contact, { [currency]: base }, acct);
       if (cs.over > 0 && !(await confirmLimit(contact, cs))) return;
     }
     setSaving(true);
     try {
       const input = {
-        id: formId, contactId, type, currency, amount: settleCents,
+        id: formId, contactId, type, currency, amount: acct,
+        paidNow: isDebt ? nowCents : 0,
+        nowBox: partNow && boxOn ? nowBoxVal : undefined,
         occurredAt: when ? localInputToISO(when) : undefined,
-        dueDate: !isPayment ? (schedule ? schedule[0].due : effDue || null) : null, note, attachments: atts,
+        dueDate: !isPayment && !isCash ? (schedule ? schedule[0].due : effDue || null) : null, note, attachments: atts,
         installments: isDebt ? (schedule || (editing ? [] : undefined)) : undefined,
         targetId: isPayment && targetId ? targetId : undefined,
         pay: xc ? { currency: payCurrency, amount: cents, rate } : null,
-        cash: boxOn ? cashVal : undefined,
+        cash: boxOn && !partNow ? cashVal : undefined,
         closedReason,
       };
       let tx;
@@ -272,6 +297,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
           <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${24} stroke=${3.2} /></span><span class="a1">${t(FLOW_META[f].label)}</span></button>`)}
       </div>`}
       ${fixedType && html`<div class="card flat mt12 row" style="padding:10px 14px;gap:8px"><${TypeIcon} type=${type} size=${18} /><b>${typeLabel(orig || { type })}</b></div>`}
+      ${inSale && html`<div class="mt8"><${Seg} small value=${sale} onChange=${(v) => { setSale(v); setCashOv(null); if (v === 'cash') setNowAmt(''); }} options=${[{ v: 'credit', l: t('آجل') }, { v: 'cash', l: t('نقدي') }]} /></div>`}
       <div class="hint mt8">${typeHint}</div>
 
       <div class="amount-box mt12">
@@ -296,6 +322,12 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
         ${cents && !rateErr ? html`<div class="preview mt8"><div class="pr"><span>${t('المبلغ المكافئ بعملة الدين')}</span><b><${Money} cents=${settleCents} currency=${currency} /></b></div></div>` : null}
       </div>`}
 
+      ${inSale && sale === 'credit' && html`<div class="card flat mt12" style="padding:10px 14px">
+        <div class="row between" style="gap:10px"><span><b class="small">${t('دفع الآن (اختياري)')}</b>
+          <div class="tiny muted">${nowErr ? html`<span style="color:var(--danger)">${t(nowErr)}</span>` : allNow ? t('دُفع الثمن كله: تُسجَّل بيعًا نقديًا لا يغيّر الرصيد') : partNow && cents ? t('يبقى على الحساب {x}', { x: `${fmt(acct)} ${curShort(currency)}` }) : t('جزء من الثمن دُفع نقدًا عند الشراء')}</div></span>
+          <input class="input ltr" inputmode="decimal" autocomplete="off" style="max-width:128px;text-align:center" placeholder="0" aria-label=${t('دفع الآن (اختياري)')} value=${nowAmt} onInput=${(e) => setNowAmt(cleanAmountInput(e.target.value))} /></div>
+      </div>`}
+
       ${isDebt && html`<div class="card mt12" style="padding:12px 14px">
         <div class="row between"><div class="bold">${t('مدة السداد')}</div>${contactTerm && termPick === null && html`<span class="tiny muted">${t('افتراضي {name}', { name: contact?.name || '' })}</span>`}</div>
         <div class="mt8"><${Chips} value=${termKind} onChange=${(v) => { setTermPick(v); setDueTouched(false); setDueEdits({}); }} options=${TERM_OPTS.map((o) => ({ v: o.v, l: t(o.l) }))} /></div>
@@ -312,13 +344,13 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
             <${DateInput} type="date" style="max-width:170px" value=${x.due || ''} onInput=${(e) => setDueEdits({ ...dueEdits, [i]: e.target.value })} />
             <b class="num small">${fmt(x.amount)} ${curShort(currency)}</b></div>`)}
           <div class="hint">${t('الدفعات متساوية، وكل دفعة تُسدَّد تلقائيًا بالتسديدات بالترتيب.')}</div></div>`}
-        ${parts > 1 && !cents && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
+        ${parts > 1 && !acct && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
       </div>`}
 
       ${boxOn && html`<div class="card flat mt12 row between" style="padding:10px 14px;gap:10px">
-        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${t(flow === 'in' ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
-          <div class="tiny muted">${cashVal ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
-        <${Toggle} on=${cashVal} onChange=${(v) => setCashOv(v)} />
+        <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${partNow ? t(boxIn ? 'المدفوع الآن يدخل الصندوق' : 'المدفوع الآن يخرج من الصندوق') : t(boxIn ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
+          <div class="tiny muted">${(partNow ? nowBoxVal : cashVal) ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : isCash || partNow ? t('لا يغيّر رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
+        ${partNow ? html`<${Toggle} on=${nowBoxVal} onChange=${(v) => setNowBoxOv(v)} />` : html`<${Toggle} on=${cashVal} onChange=${(v) => setCashOv(v)} />`}
       </div>`}
       <div class="field mt12">
         <input class="input" placeholder=${t('ملاحظة (اختياري) — مثال: بضاعة، فاتورة 15')} value=${note} onInput=${(e) => setNote(e.target.value)} />
@@ -328,13 +360,13 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       ${atts.length > 0 && html`<div class="mt12"><${AttachmentGrid} list=${atts} onRemove=${(a) => { removeFile(a.path); setAtts(atts.filter((x) => x.id !== a.id)); }} /></div>`}
 
       <button class="row mt12 small" style="color:var(--primary);font-weight:700;padding:6px 2px" onClick=${() => setMore(!more)}>
-        <${Icon} name="chevD" size=${18} style=${more ? 'transform:rotate(180deg)' : ''} />${isDebt ? t('تاريخ العملية وخيارات أخرى') : t('التاريخ والاستحقاق وخيارات أخرى')}
+        <${Icon} name="chevD" size=${18} style=${more ? 'transform:rotate(180deg)' : ''} />${isDebt || isCash ? t('تاريخ العملية وخيارات أخرى') : t('التاريخ والاستحقاق وخيارات أخرى')}
       </button>
       ${more && html`<div class="card" style="padding:14px">
         <${Field} label=${t('تاريخ العملية ووقتها')} hint=${when ? t('حركة بتاريخ سابق: يُحفظ وقت التسجيل الفعلي أيضًا') : t('الآن (تلقائي)')}>
           <${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} />
         </${Field}>
-        ${!isPayment && !isDebt && html`<${Field} label=${t('تاريخ الاستحقاق (اختياري)')} hint=${t('يظهر في التذكيرات والديون المتأخرة')}>
+        ${!isPayment && !isDebt && !isCash && html`<${Field} label=${t('تاريخ الاستحقاق (اختياري)')} hint=${t('يظهر في التذكيرات والديون المتأخرة')}>
           <div class="row"><${DateInput} type="date" value=${due} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${due && html`<button class="iconbtn" onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
         </${Field}>`}
         ${isPayment && openDebts.length > 0 && html`<${Field} label=${t('تسديد دين محدد (اختياري)')} hint=${t('بدون اختيار: يُسدَّد الأقدم استحقاقًا أولًا')}>
@@ -346,8 +378,10 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       </div>`}
 
       ${preview && html`<div class="preview mt12">
+        ${partNow && html`<div class="pr"><span class="muted">${t('ثمن الشراء')}</span><span class="num">${fmt(cents)} ${curShort(currency)}</span></div>
+          <div class="pr"><span class="muted">${t('دُفع نقدًا')}</span><span class="num">${fmt(nowCents)} ${curShort(currency)}</span></div>`}
         <div class="pr"><span class="muted">${t('الرصيد الحالي')}</span><${Bal} cents=${preview.prev} currency=${currency} /></div>
-        <div class="pr"><span class="bold">${t('بعد الحفظ')}</span><${Bal} cents=${preview.next} currency=${currency} /></div>
+        <div class="pr"><span class="bold">${isCash ? t('بعد الحفظ (لا يتغيّر)') : t('بعد الحفظ')}</span><${Bal} cents=${preview.next} currency=${currency} /></div>
         ${allocPreview.map((x) => x.credit
           ? html`<div class="pr tiny"><span class="muted">${t('مبلغ زائد يصبح رصيدًا مقدّمًا')}</span><span class="num">${fmt(x.credit)} ${curShort(currency)}</span></div>`
           : null)}
@@ -377,6 +411,8 @@ function hintFor(type, name) {
     case 'debt_on': return t('مبلغ مستحق لـ{name} عليك', { name });
     case 'received': return t('استلمت مبلغًا من {name}', { name });
     case 'paid': return t('دفعت مبلغًا إلى {name}', { name });
+    case 'cash_me': return t('بيع نقدي لـ{name}: يُحسب في سحبه ولا يغيّر رصيده', { name });
+    case 'cash_on': return t('شراء نقدي من {name}: يُحسب في مشترياتك منه ولا يغيّر رصيده', { name });
     default: return '';
   }
 }

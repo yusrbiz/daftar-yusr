@@ -8,7 +8,7 @@ import { openEditTx } from './forms.js';
 import { AttachmentGrid, AttachmentPicker } from '../attachments.js';
 import { fmtDate, fmtTime } from '../../core/util.js';
 import { fmt } from '../../core/money.js';
-import { debtStatus, installmentsStatus } from '../../core/ledger.js';
+import { debtStatus, installmentsStatus, isCashType } from '../../core/ledger.js';
 import { dueLabel } from './common.js';
 import { actionLabel } from './audit.js';
 import { canReceipt, sendReceipt, canNotice, sendDebtNotice, amountWords } from '../receipt.js';
@@ -93,6 +93,10 @@ export function TxScreen({ id }) {
         <div class="kv"><span class="k">${t('تاريخ العملية')}</span><span class="v">${fmtDate(tx.occurredAt, { time: true })}</span></div>
         ${createdDiff && html`<div class="kv"><span class="k">${t('وقت التسجيل')}</span><span class="v">${fmtDate(tx.createdAt, { time: true })}</span></div>`}
         ${tx.dueDate && !(tx.installments?.length > 1) && html`<div class="kv"><span class="k">${t('الاستحقاق')}</span><span class="v">${fmtDate(tx.dueDate)}</span></div>`}
+        ${tx.paidNow && html`<div class="kv"><span class="k">${t('ثمن الشراء')}</span><span class="v"><${Money} cents=${tx.amount + tx.paidNow} currency=${tx.currency} /></span></div>
+          <div class="kv"><span class="k">${t('دُفع نقدًا عند الشراء')}</span><span class="v"><${Money} cents=${tx.paidNow} currency=${tx.currency} /></span></div>
+          <div class="kv"><span class="k">${t('الباقي على الحساب')}</span><span class="v"><${Money} cents=${tx.amount} currency=${tx.currency} /></span></div>`}
+        ${isCashType(tx.type) && html`<div class="kv"><span class="k">${t('الأثر على الرصيد')}</span><span class="v">${t('لا يغيّر الرصيد، ويُحسب في السحب')}</span></div>`}
         ${tx.note && html`<div class="kv"><span class="k">${t('الملاحظة')}</span><span class="v">${tx.note}</span></div>`}
         ${tx.payCurrency && html`<div class="kv"><span class="k">${t('المبلغ المدفوع')}</span><span class="v"><${Money} cents=${tx.payAmount} currency=${tx.payCurrency} /></span></div>
           <div class="kv"><span class="k">${t('سعر الصرف')}</span><span class="v">${rateText(tx.payCurrency, tx.currency, tx.rate)}</span></div>

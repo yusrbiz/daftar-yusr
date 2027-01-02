@@ -5,9 +5,9 @@ import { t, lang } from '../i18n.js';
 import { S, addTx, addContact, addExpense, categoriesList, can, prepareTx, recentTxs, analysis, creditState } from '../../data/store.js';
 import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
-import { termDue } from '../../core/ledger.js';
+import { termDue, isCashType, debtTypeOf, cashTypeOf } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
-import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, curShort, curName, KIND_LABEL } from '../components.js';
+import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, Seg, curShort, curName, KIND_LABEL } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
 import { pickContact, openNewTx, openExpenseForm, lastCurrency, confirmLimit, CatField } from './forms.js';
 import { speechAvailable, speechListen } from '../../platform/native.js';
@@ -53,6 +53,7 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
     t('دفعة 50 من {name}', { name: name0 }),
     t('دين على {name} 200 ثمن سكر', { name: name0 }),
     t('دفعت إلى {name} 1000', { name: name0 }),
+    t('{name} اشترى 300 نقدي', { name: name0 }),
     t('مصروف كهرباء 150 أمس'),
   ];
 
@@ -65,7 +66,11 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
   const newKind = ov.newKind || p.newKind || 'customer';
   // زرّا «+ دين» و«− سداد»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
   const flowPick = ov.flow || null;
-  const type = kind !== 'tx' ? null : flowPick ? (p.type && flowOf(p.type) === flowPick && !ov.contactId ? p.type : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : p.type;
+  // «نقدي» في الجملة = بيع نقدي؛ ويُعامل كزر «+ دين» مع اختيار نقدي بدل آجل
+  const pBase = debtTypeOf(p.type);
+  const baseType = kind !== 'tx' ? null : flowPick ? (pBase && flowOf(pBase) === flowPick && !ov.contactId ? pBase : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : pBase;
+  const saleCash = ov.sale ? ov.sale === 'cash' : isCashType(p.type);
+  const type = baseType && flowOf(baseType) === 'in' && saleCash ? cashTypeOf(baseType) : baseType;
   const candidates = !picked && !contact ? p.candidates.map((id) => S.contacts.get(id)).filter(Boolean) : [];
   const currency = ov.currency || p.currency || (contact && lastCurrency(contact.id)) || primaryCurrency();
   // التصنيف اختياري: ما ذُكر في الجملة أو اختاره المستخدم فقط
@@ -137,7 +142,7 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
   };
 
   const typeOpts = [...(canTx ? FLOWS : []), ...(canExp ? ['expense'] : [])];
-  const typeOn = kind === 'expense' ? 'expense' : flowOf(type);
+  const typeOn = kind === 'expense' ? 'expense' : flowOf(baseType);
   const showCard = !!text.trim();
 
   return html`
@@ -158,6 +163,8 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
         <div class="flabel mb8">${t('فهمتُ العملية هكذا')}${p.sure && kind ? '' : html` <span class="qwarn">${t('تأكد منها')}</span>`}</div>
         <div class="qtypes">${typeOpts.map((ty) => html`<button class=${`qt ${ty === 'expense' ? ty : `flow ${ty}`} ${typeOn === ty ? 'on' : ''}`} onClick=${() => setType(ty)}>
           ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<span class="fsign"><${Icon} name=${FLOW_META[ty].icon} size=${16} stroke=${3.2} /></span>`}<span>${ty === 'expense' ? t('مصروف') : t(FLOW_META[ty].label)}</span></button>`)}</div>
+        ${typeOn === 'in' && html`<div class="mt8"><${Seg} small value=${saleCash ? 'cash' : 'credit'} onChange=${(v) => setOv({ ...ov, sale: v })} options=${[{ v: 'credit', l: t('آجل') }, { v: 'cash', l: t('نقدي') }]} /></div>
+          ${saleCash && html`<div class="hint mt8">${t('بيع أو شراء نقدي: يُحسب في السحب ولا يغيّر الرصيد')}</div>`}`}
 
         <div class="qamount mt12">
           ${amount ? html`<b class="num">${fmt(amount)}</b> <span class="muted">${curName(currency)} ${curShort(currency)}</span>` : html`<span class="muted">${t('المبلغ؟')}</span>`}

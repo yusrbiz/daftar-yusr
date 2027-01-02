@@ -46,6 +46,9 @@ const cleanTx = (r) => {
   t.occurredAt = str(t.occurredAt); t.createdAt = str(t.createdAt) || t.occurredAt; t.note = str(t.note);
   if (t.installments && !t.installments.length) delete t.installments;
   if (t.payCurrency != null || t.payAmount != null) { t.payCurrency = cur(t.payCurrency); t.payAmount = int(t.payAmount); t.rate = str(t.rate); }
+  // ما دُفع نقدًا عند الشراء بالدين: عدد صحيح موجب أو يُهمل
+  if (t.paidNow != null && !(Number.isSafeInteger(t.paidNow) && t.paidNow > 0)) { delete t.paidNow; delete t.nowBox; }
+  if (t.nowBox != null && typeof t.nowBox !== 'boolean') delete t.nowBox;
   return t;
 };
 const cleanContact = (r) => {
