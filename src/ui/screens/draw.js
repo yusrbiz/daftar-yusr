@@ -1,4 +1,5 @@
-// بطاقة «السحب» في صفحة الشخص: كم اشترى في شهر أو سنة أو مدة، نقدًا وآجلًا، دون النظر إلى البضاعة
+// بطاقة «السحب» في صفحة الشخص: كم اشترى في شهر أو سنة أو مدة، نقدًا وآجلًا، دون النظر إلى البضاعة،
+// وكم حُصّل منه في المدة نفسها: من الآجل (سداد ديونه) ومن النقدي (بيع نقدي وما دفعه عند الشراء)
 import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
@@ -21,8 +22,9 @@ export function DrawCard({ contactId }) {
   const [pick, setPick] = useState(false);
   const txs = txsOf(contactId);
   const all = drawOf(txs);
-  // الجهات التي سُجّل فيها بيع أو شراء: me ما اشتراه منك، on ما اشتريته منه
-  const sides = ['me', 'on'].filter((k) => Object.values(all).some((s) => s[k].count > 0));
+  // الجهات التي سُجّل فيها بيع أو شراء أو سداد: me ما اشتراه منك وما حُصّل منه، on ما اشتريته منه وما دفعته له
+  const used = (s) => s.count > 0 || s.paid > 0;
+  const sides = ['me', 'on'].filter((k) => Object.values(all).some((s) => used(s[k])));
   if (!sides.length) return null;
   const d = drawIn(txs, period);
   const order = activeCurrencies();
@@ -30,7 +32,7 @@ export function DrawCard({ contactId }) {
   const title = sides.length === 2 ? t('السحب والمشتريات') : sides[0] === 'me' ? t('سحب العميل') : t('مشترياتي منه');
   const blocks = [];
   for (const k of sides) for (const cur of curs) {
-    if (!all[cur][k].count) continue;
+    if (!used(all[cur][k])) continue;
     blocks.push({ k, cur, v: d[cur]?.[k] || { cash: 0, credit: 0, total: 0, paid: 0, count: 0 } });
   }
   return html`<div class="card drawcard mt12">
@@ -47,7 +49,11 @@ export function DrawCard({ contactId }) {
         <span><span class="dot" style="background:var(--c-cash)"></span>${t('نقدي')} <b class="num">${fmt(v.cash)}</b></span>
         <span><span class="dot" style="background:var(--c-in)"></span>${t('آجل')} <b class="num">${fmt(v.credit)}</b></span>
       </div>
-      <div class="tiny muted mt8">${v.count ? `${t(k === 'me' ? 'سدّد في المدة' : 'دفعتُ له في المدة')} ${fmt(v.paid)} · ${t('عدد مرات الشراء')} ${v.count}` : t(k === 'me' ? 'لا يوجد سحب في هذه المدة' : 'لا توجد مشتريات في هذه المدة')}</div>
+      <div class="tiny muted mt8">${v.count ? `${t('عدد مرات الشراء')} ${v.count}` : t(k === 'me' ? 'لا يوجد سحب في هذه المدة' : 'لا توجد مشتريات في هذه المدة')}</div>
+      <div class="dgot">
+        <div class="row between" style="align-items:baseline"><span class="small bold">${t(k === 'me' ? 'حُصّل منه في المدة' : 'دفعتُ له في المدة')}</span><b><span class="num">${fmt(v.paid + v.cash)}</span> <small>${curShort(cur)}</small></b></div>
+        <div class="small muted mt4">${t('من الآجل')} <b class="num">${fmt(v.paid)}</b> · ${t('من النقدي')} <b class="num">${fmt(v.cash)}</b></div>
+      </div>
     </div>`)}
   </div>`;
 }

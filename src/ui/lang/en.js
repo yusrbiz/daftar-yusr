@@ -2186,9 +2186,13 @@ export default {
 "إجمالي مشترياتي منه في المدة": "My total purchases from them in the period",
 "بيع نقدي: عند «+ دين» اختر «آجل» أو «نقدي». النقدي يُحسب في سحب العميل ولا يغيّر رصيده، وكذلك الشراء النقدي من المورد": "Cash sales: under “+ Debt” choose Credit or Cash. Cash counts in the customer’s purchases without changing the balance; the same for cash purchases from a supplier",
 "دفع الآن: اشترى ودفع جزءًا من الثمن؟ اكتب ما دفعه ويُسجَّل الباقي على حسابه": "Paid now: bought and paid part of the price? Enter what was paid and the rest goes on the account",
-"بطاقة «سحب العميل» في صفحته: كم اشترى في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "A “Customer purchases” card on the customer’s page: how much they bought in a month, a year or any period, in cash and on credit",
+"بطاقة «سحب العميل» في صفحته: كم اشترى وكم حُصّل منه في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "A “Customer purchases” card on the customer’s page: how much they bought and how much you collected in a month, a year or any period, in cash and on credit",
 "ترتيب العملاء حسب السحب في الإحصائيات، مع تصديره PDF و Excel": "Customers ranked by purchases in Statistics, with PDF and Excel export",
 "كشف الحساب يعرض البيع النقدي وإجمالي السحب في المدة، ويمكنك إخفاء النقدي عند الإرسال": "The statement shows cash sales and total purchases in the period; you can hide cash sales when sending",
 "سجّل بجملة أو بالصوت: «أحمد اشترى 500 نقدي»": "Record by sentence or voice: “Sold Ahmed 500 cash”",
-"{name} اشترى 300 نقدي": "Sold {name} 300 cash"
+"{name} اشترى 300 نقدي": "Sold {name} 300 cash",
+"«حُصّل هذا الشهر» في أعلى العملاء و«دُفع هذا الشهر» في أعلى الموردين يفصّلان الآجل والنقدي": "“Collected this month” on Customers and “Paid this month” on Suppliers now split credit and cash",
+"حُصّل منه في المدة": "Collected in this period",
+"من الآجل": "From credit",
+"من النقدي": "From cash"
 };

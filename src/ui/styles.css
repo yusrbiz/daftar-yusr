@@ -712,6 +712,7 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .drawcard .dsec { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .drawcard .dtot { font-size: 1.3rem; font-weight: 800; }
 .drawcard .dleg { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .84rem; }
+.drawcard .dgot { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 9px; }
 .drawcard .dleg .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; }
 .rankn { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2, var(--line)); color: var(--text-2, inherit); font-weight: 800; font-size: .8rem; }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
@@ -976,6 +977,8 @@ html, body { overscroll-behavior-x: none; }
 .htile .hl { display: flex; align-items: center; gap: 6px; font-size: .84rem; min-height: 22px; white-space: nowrap; overflow: hidden; }
 .htile .hl .grow { min-width: 0; overflow: hidden; }
 .htile .hv { line-height: 1.45; } .htile .hv small { font-size: .55em; }
+/* تفصيل محصَّل الشهر تحت الرقم: آجل ونقدي */
+.htile .hs { font-size: .74rem; line-height: 1.5; opacity: .88; white-space: nowrap; overflow: hidden; }
 .hbox { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 6px 16px rgba(0, 40, 30, .16); transition: transform .18s var(--spring); }
 .hbox:active { transform: scale(.96); }
 .hbox .hl .ic { flex: none; opacity: .9; }

@@ -2186,9 +2186,13 @@ export default {
 "إجمالي مشترياتي منه في المدة": "Dönemde ondan toplam alımlarım",
 "بيع نقدي: عند «+ دين» اختر «آجل» أو «نقدي». النقدي يُحسب في سحب العميل ولا يغيّر رصيده، وكذلك الشراء النقدي من المورد": "Nakit satış: “+ Borç” altında Veresiye veya Nakit seçin. Nakit, müşterinin alışverişine eklenir ve bakiyeyi değiştirmez; tedarikçiden nakit alım da aynı şekilde",
 "دفع الآن: اشترى ودفع جزءًا من الثمن؟ اكتب ما دفعه ويُسجَّل الباقي على حسابه": "Şimdi ödenen: alıp tutarın bir kısmını mı ödedi? Ödeneni yazın, kalanı hesabına kaydedilir",
-"بطاقة «سحب العميل» في صفحته: كم اشترى في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "Müşteri sayfasında “Müşteri alışverişi” kartı: bir ayda, yılda veya herhangi bir dönemde nakit ve veresiye ne kadar aldı",
+"بطاقة «سحب العميل» في صفحته: كم اشترى وكم حُصّل منه في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "Müşteri sayfasında “Müşteri alışverişi” kartı: bir ayda, yılda veya herhangi bir dönemde ne kadar aldı ve ne kadar tahsil edildi; nakit ve veresiye",
 "ترتيب العملاء حسب السحب في الإحصائيات، مع تصديره PDF و Excel": "İstatistiklerde alışverişe göre müşteri sıralaması; PDF ve Excel olarak dışa aktarılır",
 "كشف الحساب يعرض البيع النقدي وإجمالي السحب في المدة، ويمكنك إخفاء النقدي عند الإرسال": "Ekstre, nakit satışları ve dönemdeki toplam alışverişi gösterir; gönderirken nakdi gizleyebilirsiniz",
 "سجّل بجملة أو بالصوت: «أحمد اشترى 500 نقدي»": "Cümleyle veya sesle kaydedin: “Sold Ahmed 500 cash”",
-"{name} اشترى 300 نقدي": "Sold {name} 300 cash"
+"{name} اشترى 300 نقدي": "Sold {name} 300 cash",
+"«حُصّل هذا الشهر» في أعلى العملاء و«دُفع هذا الشهر» في أعلى الموردين يفصّلان الآجل والنقدي": "Müşterilerdeki “Bu ay tahsil edilen” ve Tedarikçilerdeki “Bu ay ödenen” artık veresiye ve nakdi ayrı gösterir",
+"حُصّل منه في المدة": "Bu dönemde tahsil edilen",
+"من الآجل": "Veresiyeden",
+"من النقدي": "Nakitten"
 };

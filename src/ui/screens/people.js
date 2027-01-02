@@ -33,9 +33,11 @@ function lastPeopleFilter() {
 function SideHero({ side, rows, onLate }) {
   const sup = side === 'suppliers';
   const T = {};
-  const at = (c) => (T[c] = T[c] || { main: 0, other: 0, late: 0, n: 0, month: 0 });
+  const at = (c) => (T[c] = T[c] || { main: 0, other: 0, late: 0, n: 0, month: 0, cash: 0 });
   const now = monthKey();
   const payType = sup ? 'paid' : 'received'; // سداد العميل لي، أو سدادي للمورد
+  const cashType = sup ? 'cash_on' : 'cash_me'; // بيع نقدي للعميل، أو شراء نقدي من المورد
+  const debtType = sup ? 'debt_on' : 'debt_me';
   for (const { c: person, a } of rows) {
     for (const [c, v] of Object.entries(a.bal)) {
       if (!v) continue;
@@ -43,7 +45,13 @@ function SideHero({ side, rows, onLate }) {
       if (v > 0 !== sup) { x.main += Math.abs(v); x.n++; } else x.other += Math.abs(v);
     }
     for (const o of a.open) if (o.overdue && (o.direction === 'on') === sup) at(o.currency).late += o.overdueAmount;
-    for (const x of txsOf(person.id)) if (x.status === 'active' && x.type === payType && monthKey(new Date(x.occurredAt)) === now) at(x.currency).month += x.amount;
+    // محصَّل الشهر: من الآجل (سداد الديون) ومن النقدي (البيع النقدي وما دُفع عند الشراء)
+    for (const x of txsOf(person.id)) {
+      if (x.status !== 'active' || monthKey(new Date(x.occurredAt)) !== now) continue;
+      if (x.type === payType) at(x.currency).month += x.amount;
+      else if (x.type === cashType) at(x.currency).cash += x.amount;
+      else if (x.type === debtType && x.paidNow) at(x.currency).cash += x.paidNow;
+    }
   }
   const curs = [...new Set([...activeCurrencies().filter((c, i) => !i || T[c]), ...Object.keys(T)])];
   const fit = (v) => `font-size:${fitFont(1.62, fmt(v).length + 3, '50vw - 64px')}`;
@@ -52,12 +60,14 @@ function SideHero({ side, rows, onLate }) {
   const lfit = fitLabel(Math.max(l1.length, l2.length));
   return html`<div class=${`mhero shero ${sup ? 'sup' : 'cus'}`}>
     ${curs.map((c) => {
-      const x = T[c] || { main: 0, other: 0, late: 0, n: 0, month: 0 };
+      const x = T[c] || { main: 0, other: 0, late: 0, n: 0, month: 0, cash: 0 };
       const late = Math.min(x.late, x.main);
+      const got = x.month + x.cash;
+      const split = `${t('آجل')} ${fmt(x.month)} · ${t('نقدي')} ${fmt(x.cash)}`;
       return html`<div class="hcur" key=${c}>
         <div class="htiles">
-          <div class="htile"><div class="hl" style=${lfit}>${l1}</div><div class="hv" style=${fit(x.main)}><${Count} v=${x.main} /> <small>${curShort(c)}</small></div></div>
-          <div class="htile"><div class="hl" style=${lfit}>${l2}</div><div class="hv" style=${fit(x.month)}><${Count} v=${x.month} /> <small>${curShort(c)}</small></div></div>
+          <div class="htile"><div class="hl" style=${lfit}>${l1}</div><div class="hv" style=${fit(x.main)}><${Count} v=${x.main} /> <small>${curShort(c)}</small></div>${got > 0 && html`<div class="hs" aria-hidden="true"> </div>`}</div>
+          <div class="htile"><div class="hl" style=${lfit}>${l2}</div><div class="hv" style=${fit(got)}><${Count} v=${got} /> <small>${curShort(c)}</small></div>${got > 0 && html`<div class="hs num" style=${fitLabel(split.length, 0.74)}>${split}</div>`}</div>
         </div>
         ${late > 0 && html`<div class="slate" role="img" aria-label=${`${t('متأخر')} ${Math.round((late / x.main) * 100)}%`}><i style=${`width:${Math.max(4, (late / x.main) * 100)}%`}></i></div>`}
         <div class="hchips">
