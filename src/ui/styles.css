@@ -709,12 +709,16 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .dbar.credit i { background: var(--c-in); }
 .dbar.thin { height: 5px; } .dbar.thin + .dbar.thin { margin-top: 3px; }
 .drawcard { padding: 12px 14px; }
-.drawcard .dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: start; }
-.drawcard .dper { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-weight: 700; font-size: .84rem; white-space: nowrap; }
+.drawcard .dhead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; width: 100%; text-align: start; }
+.drawcard .dttl { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.drawcard .dper { color: var(--text-2); font-weight: 600; font-size: .8rem; }
+.drawcard .dsum { display: inline-flex; align-items: center; gap: 8px; margin-inline-start: auto; white-space: nowrap; }
+.drawcard .dsum small { font-size: .72em; }
+.drawcard .dgotx { font-size: .8rem; padding: 2px 9px; border-radius: 999px; color: var(--in-txt); background: color-mix(in srgb, var(--c-in) 13%, transparent); }
 .drawcard .dsec { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .drawcard .dtot { font-size: 1.3rem; font-weight: 800; }
 .drawcard .dleg { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .88rem; }
-.drawcard .dgot { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 9px; }
+.drawcard .dpaid { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 10px; }
 .drawcard .dleg .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
 .drawcard .dleg .dot.cash { background: var(--c-cash); } .drawcard .dleg .dot.credit { background: var(--c-in); }
 .rankn { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2, var(--line)); color: var(--text-2, inherit); font-weight: 800; font-size: .8rem; }

@@ -80,6 +80,14 @@ function SideHero({ side, rows, onLate }) {
   </div>`;
 }
 
+/** نص سحب الشهر تحت الاسم عند الترتيب به: «سحب الشهر 1,300 ر.س» (لكل عملة فيها سحب) */
+function drawText(draw, side) {
+  if (!draw) return '';
+  const k = side === 'suppliers' ? 'on' : 'me';
+  const parts = Object.entries(draw).map(([cur, s]) => [cur, s[k].total || s[k === 'me' ? 'on' : 'me'].total]).filter(([, v]) => v > 0).map(([cur, v]) => `${fmt(v)} ${curShort(cur)}`);
+  return parts.length ? `${t(side === 'suppliers' ? 'مشتريات الشهر' : 'سحب الشهر')} ${parts.join(' + ')}` : '';
+}
+
 export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   useStore();
   const [q, setQ] = useState('');
@@ -87,7 +95,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   const [filter, setFilter0] = useState(f0 || (side ? 'all' : lastPeopleFilter()));
   const setFilter = (v) => { setFilter0(v); if (['customers', 'suppliers'].includes(v)) { try { localStorage.setItem('daftar.pf', v); } catch (_) { /* */ } } };
   const [sort, setSort] = useState(s0 || 'recent');
-  const DEF_DIR = { recent: 'desc', balance: 'desc', debtDate: 'asc', due: 'asc', name: 'asc' };
+  const DEF_DIR = { recent: 'desc', balance: 'desc', draw: 'desc', debtDate: 'asc', due: 'asc', name: 'asc' };
   const [dir, setDir] = useState(DEF_DIR[s0 || 'recent']);
   // البحث يشمل العملاء والموردين معًا
   const onSide = (c) => (side === 'suppliers' ? c.kind === 'supplier' || c.kind === 'both' : c.kind !== 'supplier');
@@ -115,6 +123,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   const DIR_TXT = {
     recent: { desc: 'الأحدث حركة أولًا', asc: 'الأقدم حركة أولًا' },
     balance: { desc: 'الأكبر مبلغًا أولًا', asc: 'الأصغر مبلغًا أولًا' },
+    draw: { desc: 'الأكثر سحبًا هذا الشهر أولًا', asc: 'الأقل سحبًا هذا الشهر أولًا' },
     debtDate: { asc: 'الأقدم دَينًا أولًا', desc: 'الأحدث دَينًا أولًا' },
     due: { asc: 'الأقرب استحقاقًا أولًا', desc: 'الأبعد استحقاقًا أولًا' },
     name: { asc: 'الاسم من الألف إلى الياء', desc: 'الاسم من الياء إلى الألف' },
@@ -122,6 +131,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
   const sorts = [
     { v: 'recent', l: t('آخر حركة') },
     { v: 'balance', l: t('المبلغ') },
+    ...(archive ? [] : [{ v: 'draw', l: t(side === 'suppliers' ? 'مشتريات الشهر' : 'سحب الشهر') }]),
     { v: 'debtDate', l: t('تاريخ الدين') },
     { v: 'due', l: t('الاستحقاق') },
     { v: 'name', l: t('الاسم') },
@@ -155,7 +165,7 @@ export function PeopleScreen({ filter: f0, sort: s0, pushed, side }) {
             : archive && !q
               ? html`<${Empty} icon="archive" title=${t('لا يوجد أحد في الأرشيف')} text=${t('من تؤرشفه من صفحته يظهر هنا، وتستطيع إعادته في أي وقت.')} />`
             : html`<${Empty} icon="search" title=${t('لا توجد نتائج')} text=${q ? t('جرّب كتابة جزء من الاسم أو آخر أرقام الهاتف.') : t('لا يوجد أشخاص ضمن هذا الفلتر.')} />`
-          : html`<div class="list">${visible.map(({ c, a }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} quick=${can('tx.create')} />`)}</div>${sentinel}`}
+          : html`<div class="list">${visible.map(({ c, a, draw }) => html`<${ContactRow} c=${c} a=${a} hideBalance=${false} quick=${can('tx.create')} sub2=${sort === 'draw' ? drawText(draw, side) : ''} />`)}</div>${sentinel}`}
       </div>`}
     </div></div>`;
 }

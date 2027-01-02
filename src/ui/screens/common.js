@@ -30,13 +30,14 @@ export function TxRow({ tx, showName = true, onClick, extra = null }) {
   </button>`;
 }
 
-export function ContactRow({ c, a, onClick, hideBalance, quick }) {
+export function ContactRow({ c, a, onClick, hideBalance, quick, sub2 }) {
   const an = a || analysis(c.id);
   const overdue = an.open.filter((o) => o.overdue);
   const bals = nonZero(an.bal);
   const overLimit = (creditState(c, an.bal)?.over || 0) > 0;
   // في قائمة الأشخاص يكفي تاريخ آخر حركة بلا وقت، فيبقى السطر قصيرًا
-  const sub = [c.phone, an.last ? fmtDate(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
+  // sub2: نص يحلّ محل تاريخ آخر حركة (سحب الشهر عند الترتيب به)
+  const sub = [c.phone, sub2 || (an.last ? fmtDate(an.last.occurredAt) : t('لا توجد حركات'))].filter(Boolean).join(' · ');
   const open = onClick || (() => go('person', { id: c.id }));
   // زرّا «+ بيع» (للمورد «+ شراء») و«− سداد» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
   const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(flowLabel(f, c, an.bal))} — ${c.name}`}

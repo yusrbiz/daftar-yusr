@@ -5,7 +5,7 @@
 import * as db from './db.js';
 import { uid, nowISO, dayKey, norm, normCompact, intlPhone, cleanPhone } from '../core/util.js';
 import { CUR, activeCurrencies, setActiveCurrencies, parseRate, convert, pairKey } from '../core/money.js';
-import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue, isCashType } from '../core/ledger.js';
+import { effectFor, analyzeContact, byChrono, sortKey, detectClosure, balanceOf, totals, USER_TYPES, isActive, lastClosure, termDue, isCashType, drawOf } from '../core/ledger.js';
 import { FREQS, dueDates, nextDue } from '../core/recurring.js';
 import { normalizeReminders } from '../core/reminders.js';
 import { fxLedger, solveExchange, ROUND_STEPS } from '../core/fx.js';
@@ -202,6 +202,13 @@ export function homeTotals() {
   return v;
 }
 
+/** سحب الشخص في الشهر الحالي لكل عملة: ما اشتراه منك (me) وما اشتريته منه (on)، نقدًا وآجلًا */
+export function monthDrawOf(contactId, now = new Date()) {
+  const a = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  const b = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999).toISOString();
+  return drawOf(txsOf(contactId), (x) => x.occurredAt >= a && x.occurredAt <= b);
+}
+
 export function contactsList({ q = '', filter = 'all', sort = 'recent', dir } = {}) {
   const nq = norm(q);
   const nqc = normCompact(q);
@@ -239,7 +246,12 @@ export function contactsList({ q = '', filter = 'all', sort = 'recent', dir } = 
     if (!b) return -1;
     return a < b ? -sign : a > b ? sign : 0;
   });
-  if (sort === 'name') res.sort((x, y) => sign * x.c.name.localeCompare(y.c.name, 'ar'));
+  if (sort === 'draw') {
+    // الأكثر سحبًا هذا الشهر: بالعملة الأساسية أولًا، ومن لم يسحب شيئًا يبقى في آخر القائمة دائمًا
+    const val = (d) => { const p = d[prim]; const one = (s) => s.me.total + s.on.total; return (p ? one(p) : 0) || Object.values(d).reduce((s2, s) => s2 + one(s), 0) / 1e6; };
+    for (const r of res) { r.draw = monthDrawOf(r.c.id); r.drawV = val(r.draw); }
+    res.sort((x, y) => (!x.drawV !== !y.drawV ? (x.drawV ? -1 : 1) : sign * (x.drawV - y.drawV)));
+  } else if (sort === 'name') res.sort((x, y) => sign * x.c.name.localeCompare(y.c.name, 'ar'));
   else if (sort === 'balance') res.sort((x, y) => sign * (mag(x.a) - mag(y.a)));
   else if (sort === 'debtDate') byStr((r) => oldest(r.a));
   else if (sort === 'due') byStr((r) => nearest(r.a));

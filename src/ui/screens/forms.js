@@ -329,25 +329,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
           <input class="input ltr" inputmode="decimal" autocomplete="off" style="max-width:128px;text-align:center" placeholder="0" aria-label=${t('دفع الآن (اختياري)')} value=${nowAmt} onInput=${(e) => setNowAmt(cleanAmountInput(e.target.value))} /></div>
       </div>`}
 
-      ${isDebt && html`<div class="card mt12" style="padding:12px 14px">
-        <div class="row between"><div class="bold">${t('مدة السداد')}</div>${contactTerm && termPick === null && html`<span class="tiny muted">${t('افتراضي {name}', { name: contact?.name || '' })}</span>`}</div>
-        <div class="mt8"><${Chips} value=${termKind} onChange=${(v) => { setTermPick(v); setDueTouched(false); setDueEdits({}); }} options=${TERM_OPTS.map((o) => ({ v: o.v, l: t(o.l) }))} /></div>
-        ${termKind === 'custom' && html`<div class="row mt8"><input class="input ltr" inputmode="numeric" style="max-width:120px" placeholder=${String(contactTerm?.days || 30)} value=${customDays} onInput=${(e) => { setCustomDays(e.target.value); setTermPick('custom'); setDueTouched(false); setDueEdits({}); }} /><span class="small muted">${t('يومًا')}</span></div>`}
-        <div class="row between mt12"><span class="small bold">${t('عدد الدفعات')}</span>
-          <div class="row gap6"><button class="iconbtn" aria-label="-" disabled=${parts <= 1} onClick=${() => { setParts(Math.max(1, parts - 1)); setDueEdits({}); }}><${Icon} name="minus" size=${18} /></button>
-          <b class="num" style="min-width:28px;text-align:center">${parts}</b>
-          <button class="iconbtn" aria-label="+" disabled=${parts >= 24} onClick=${() => { setParts(Math.min(24, parts + 1)); setDueEdits({}); }}><${Icon} name="plus" size=${18} /></button></div></div>
-        ${parts === 1 && html`<${Field} label=${t('تاريخ الاستحقاق')} hint=${effDue ? (dueTouched ? t('تاريخ محدد لهذه الفاتورة') : t('محسوب تلقائيًا من مدة السداد، ويمكنك تغييره')) : t('بدون تاريخ استحقاق')}>
-          <div class="row"><${DateInput} type="date" value=${effDue} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${effDue && html`<button class="iconbtn" aria-label=${t('مسح')} onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
-        </${Field}>`}
-        ${schedule && html`<div class="mt8">${schedule.map((x, i) => html`<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
-            <span class="small">${t('دفعة {i}', { i: i + 1 })}</span>
-            <${DateInput} type="date" style="max-width:170px" value=${x.due || ''} onInput=${(e) => setDueEdits({ ...dueEdits, [i]: e.target.value })} />
-            <b class="num small">${fmt(x.amount)} ${curShort(currency)}</b></div>`)}
-          <div class="hint">${t('الدفعات متساوية، وكل دفعة تُسدَّد تلقائيًا بالتسديدات بالترتيب.')}</div></div>`}
-        ${parts > 1 && !acct && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
-      </div>`}
-
+      ${isDebt && !more && (parts > 1 || effDue) && html`<div class="hint mt8">${parts > 1 ? `${t('عدد الدفعات')}: ${parts}` : `${t('الاستحقاق')}: ${fmtDate(effDue)}`}${contactTerm && termPick === null ? ` · ${t('مدة السداد')}: ${termText(contactTerm)}` : ''}</div>`}
       <div class="field mt12">
         <input class="input" placeholder=${t('ملاحظة (اختياري) — مثال: بضاعة، فاتورة 15')} value=${note} onInput=${(e) => setNote(e.target.value)} />
       </div>
@@ -356,12 +338,30 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
       ${atts.length > 0 && html`<div class="mt12"><${AttachmentGrid} list=${atts} onRemove=${(a) => { removeFile(a.path); setAtts(atts.filter((x) => x.id !== a.id)); }} /></div>`}
 
       <button class="row mt12 small" style="color:var(--primary);font-weight:700;padding:6px 2px" onClick=${() => setMore(!more)}>
-        <${Icon} name="chevD" size=${18} style=${more ? 'transform:rotate(180deg)' : ''} />${isDebt || isCash ? t('تاريخ العملية وخيارات أخرى') : t('التاريخ والاستحقاق وخيارات أخرى')}
+        <${Icon} name="chevD" size=${18} style=${more ? 'transform:rotate(180deg)' : ''} />${isDebt ? t('مدة السداد والتاريخ وخيارات أخرى') : isCash ? t('تاريخ العملية وخيارات أخرى') : t('التاريخ والاستحقاق وخيارات أخرى')}
       </button>
       ${more && html`<div class="card" style="padding:14px">
         <${Field} label=${t('تاريخ العملية ووقتها')} hint=${when ? t('حركة بتاريخ سابق: يُحفظ وقت التسجيل الفعلي أيضًا') : t('الآن (تلقائي)')}>
           <${DateInput} type="datetime-local" value=${when || isoToLocalInput()} max=${isoToLocalInput()} onInput=${(e) => setWhen(e.target.value)} />
         </${Field}>
+        ${isDebt && html`<div class="mt12" style="padding-top:12px;border-top:1px solid var(--line)">
+          <div class="row between"><div class="bold">${t('مدة السداد')}</div>${contactTerm && termPick === null && html`<span class="tiny muted">${t('افتراضي {name}', { name: contact?.name || '' })}</span>`}</div>
+          <div class="mt8"><${Chips} value=${termKind} onChange=${(v) => { setTermPick(v); setDueTouched(false); setDueEdits({}); }} options=${TERM_OPTS.map((o) => ({ v: o.v, l: t(o.l) }))} /></div>
+          ${termKind === 'custom' && html`<div class="row mt8"><input class="input ltr" inputmode="numeric" style="max-width:120px" placeholder=${String(contactTerm?.days || 30)} value=${customDays} onInput=${(e) => { setCustomDays(e.target.value); setTermPick('custom'); setDueTouched(false); setDueEdits({}); }} /><span class="small muted">${t('يومًا')}</span></div>`}
+          <div class="row between mt12"><span class="small bold">${t('عدد الدفعات')}</span>
+            <div class="row gap6"><button class="iconbtn" aria-label="-" disabled=${parts <= 1} onClick=${() => { setParts(Math.max(1, parts - 1)); setDueEdits({}); }}><${Icon} name="minus" size=${18} /></button>
+            <b class="num" style="min-width:28px;text-align:center">${parts}</b>
+            <button class="iconbtn" aria-label="+" disabled=${parts >= 24} onClick=${() => { setParts(Math.min(24, parts + 1)); setDueEdits({}); }}><${Icon} name="plus" size=${18} /></button></div></div>
+          ${parts === 1 && html`<${Field} label=${t('تاريخ الاستحقاق')} hint=${effDue ? (dueTouched ? t('تاريخ محدد لهذه الفاتورة') : t('محسوب تلقائيًا من مدة السداد، ويمكنك تغييره')) : t('بدون تاريخ استحقاق')}>
+            <div class="row"><${DateInput} type="date" value=${effDue} onInput=${(e) => { setDue(e.target.value); setDueTouched(true); }} />${effDue && html`<button class="iconbtn" aria-label=${t('مسح')} onClick=${() => { setDue(''); setDueTouched(true); }}><${Icon} name="x" /></button>`}</div>
+          </${Field}>`}
+          ${schedule && html`<div class="mt8">${schedule.map((x, i) => html`<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+              <span class="small">${t('دفعة {i}', { i: i + 1 })}</span>
+              <${DateInput} type="date" style="max-width:170px" value=${x.due || ''} onInput=${(e) => setDueEdits({ ...dueEdits, [i]: e.target.value })} />
+              <b class="num small">${fmt(x.amount)} ${curShort(currency)}</b></div>`)}
+            <div class="hint">${t('الدفعات متساوية، وكل دفعة تُسدَّد تلقائيًا بالتسديدات بالترتيب.')}</div></div>`}
+          ${parts > 1 && !acct && html`<div class="hint">${t('أدخل المبلغ لعرض جدول الدفعات')}</div>`}
+        </div>`}
         ${boxOn && html`<div class="row between mt12" style="gap:10px;padding-top:12px;border-top:1px solid var(--line)">
           <span class="row gap6"><${Icon} name="wallet" size=${20} /><span><b class="small">${partNow ? t(boxIn ? 'المدفوع الآن يدخل الصندوق' : 'المدفوع الآن يخرج من الصندوق') : t(boxIn ? 'يدخل الصندوق' : 'يخرج من الصندوق')}</b>
             <div class="tiny muted">${(partNow ? nowBoxVal : cashVal) ? t('مبلغ نقدي يُحسب في رصيد الصندوق') : isCash || partNow ? t('لا يغيّر رصيد الصندوق') : t('بضاعة أو تحويل بنكي، لا يغيّر الصندوق')}</div></span></span>
