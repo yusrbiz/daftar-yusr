@@ -210,7 +210,7 @@ export function StatementScreen({ contactId }) {
   if (typeF !== 'all') {
     const groups = { debts: ['debt_me', 'debt_on'], payments: ['received', 'paid'], cash: ['cash_me', 'cash_on'], other: ['opening', 'settle'] };
     filterFns.push((x) => groups[typeF].includes(x.type));
-    fdesc.push({ debts: t('الديون فقط'), payments: t('التسديدات فقط'), cash: t('البيع النقدي فقط'), other: t('الافتتاحي والتسويات فقط') }[typeF]);
+    fdesc.push({ debts: t('الآجل فقط'), payments: t('التسديدات فقط'), cash: t('النقدي فقط'), other: t('الافتتاحي والتسويات فقط') }[typeF]);
   }
   if (nq) {
     const digits = nq.replace(/[^0-9.]/g, '');
@@ -268,7 +268,7 @@ export function StatementScreen({ contactId }) {
       ${curs.length > 1 && html`<div class="mt8"><${Chips} value=${currency} onChange=${setCurrency} options=${[{ v: 'all', l: t('كل العملات') }, ...curs.map((x) => ({ v: x, l: curName(x) }))]} /></div>`}
       ${showSearch && html`<div class="mt8">
         <div class="search"><${Icon} name="search" size=${20} /><input class="input" placeholder=${t('ابحث بالمبلغ أو الملاحظة أو التاريخ أو الرقم')} value=${q} onInput=${(e) => setQ(e.target.value)} /></div>
-        <div class="mt8"><${Chips} value=${typeF} onChange=${setTypeF} options=${[{ v: 'all', l: t('كل الحركات') }, { v: 'debts', l: t('الديون') }, { v: 'payments', l: t('التسديدات') }, ...(hasCashInfo(st) ? [{ v: 'cash', l: t('البيع النقدي') }] : []), { v: 'other', l: t('افتتاحي وتسويات') }]} /></div>
+        <div class="mt8"><${Chips} value=${typeF} onChange=${setTypeF} options=${[{ v: 'all', l: t('كل الحركات') }, { v: 'debts', l: t('آجل') }, ...(hasCashInfo(st) ? [{ v: 'cash', l: t('نقدي') }] : []), { v: 'payments', l: t('التسديدات') }, { v: 'other', l: t('افتتاحي وتسويات') }]} /></div>
       </div>`}
 
       ${kind === 'closure' && st.period.noClosure && html`<div class="note info mt12"><${Icon} name="info" size=${18} /><span class="grow">${t('لا يوجد تصفير سابق لهذا الحساب، لذلك يُعرض كامل الحساب.')}</span></div>`}

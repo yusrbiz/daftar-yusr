@@ -226,7 +226,7 @@ export default {
 "الديون الجديدة والتسديدات، مفصولة عن الافتتاحي والتسويات": "Neue Schulden und Zahlungen, getrennt von Anfangssalden und Ausgleichen",
 "الديون المتأخرة": "Überfällige Schulden",
 "الديون المتأخرة والمتبقي منها": "Überfällige Schulden und Restbeträge",
-"الديون فقط": "Nur Schulden",
+"الآجل فقط": "Nur Kredit",
 "الذمم، المتأخرات، حركة الفترة، المصاريف": "Salden, Überfälliges, Bewegungen, Ausgaben",
 "الرئيسية": "Start",
 "الرسالة": "Nachricht",
@@ -2158,7 +2158,7 @@ export default {
 "بيع نقدي": "Barverkauf",
 "شراء نقدي": "Bareinkauf",
 "مدفوع نقدًا، لا يدخل في الرصيد": "Bar bezahlt, nicht im Saldo",
-"البيع النقدي فقط": "Nur Barverkäufe",
+"النقدي فقط": "Nur Bar",
 "البيع النقدي": "Barverkäufe",
 "إظهار البيع النقدي": "Barverkäufe anzeigen",
 "لا يغيّر الرصيد؛ أطفئه ليظهر الآجل فقط": "Ändert den Saldo nicht; ausschalten, um nur Kredit zu zeigen",
@@ -2213,5 +2213,6 @@ export default {
 "مشتريات الشهر": "Meine Einkäufe im Monat",
 "الأكثر سحبًا هذا الشهر أولًا": "Meiste Käufe im Monat zuerst",
 "الأقل سحبًا هذا الشهر أولًا": "Wenigste Käufe im Monat zuerst",
-"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Kürzeres Verkaufsformular: Zahlungsziel, Raten und Kassenschalter stehen jetzt unter „Weitere Optionen“"
+"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Kürzeres Verkaufsformular: Zahlungsziel, Raten und Kassenschalter stehen jetzt unter „Weitere Optionen“",
+"في صفحة العميل والمورد: اعرض الآجل فقط أو النقدي فقط مع إجماليه": "Auf der Kunden- und Lieferantenseite: nur Kredit oder nur Bar anzeigen, mit Summe"
 };

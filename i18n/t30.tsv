@@ -18,7 +18,7 @@
 2155	Cash sale	نقد فروخت	Nakit satış	Barverkauf
 2156	Cash purchase	نقد خریداری	Nakit alım	Bareinkauf
 2157	Paid in cash, not part of the balance	نقد ادا شدہ، بیلنس میں شامل نہیں	Nakit ödendi, bakiyeye dahil değil	Bar bezahlt, nicht im Saldo
-2158	Cash sales only	صرف نقد فروخت	Yalnızca nakit satışlar	Nur Barverkäufe
+2158	Cash only	صرف نقد	Yalnızca nakit	Nur Bar
 2159	Cash sales	نقد فروخت	Nakit satışlar	Barverkäufe
 2160	Show cash sales	نقد فروخت دکھائیں	Nakit satışları göster	Barverkäufe anzeigen
 2161	Does not change the balance; turn off to show credit only	بیلنس نہیں بدلتا؛ صرف ادھار دکھانے کے لیے بند کریں	Bakiyeyi değiştirmez; yalnızca veresiyeyi göstermek için kapatın	Ändert den Saldo nicht; ausschalten, um nur Kredit zu zeigen
@@ -74,3 +74,4 @@
 2211	Most purchases this month first	اس مہینے سب سے زیادہ خریداری پہلے	Bu ay en çok alışveriş önce	Meiste Käufe im Monat zuerst
 2212	Fewest purchases this month first	اس مہینے سب سے کم خریداری پہلے	Bu ay en az alışveriş önce	Wenigste Käufe im Monat zuerst
 2213	Shorter sale form: payment term, instalments and the cash box switch moved under “More options”	فروخت کا فارم مختصر: ادائیگی کی مدت، قسطیں اور کیش باکس کا بٹن «مزید اختیارات» میں منتقل	Satış formu kısaldı: ödeme vadesi, taksitler ve kasa düğmesi “Diğer seçenekler” altına taşındı	Kürzeres Verkaufsformular: Zahlungsziel, Raten und Kassenschalter stehen jetzt unter „Weitere Optionen“
+2214	On the customer and supplier page: show credit only or cash only, with its total	گاہک اور سپلائر کے صفحے پر: صرف ادھار یا صرف نقد دکھائیں، اس کے کل کے ساتھ	Müşteri ve tedarikçi sayfasında: yalnızca veresiyeyi veya yalnızca nakdi toplamıyla gösterin	Auf der Kunden- und Lieferantenseite: nur Kredit oder nur Bar anzeigen, mit Summe

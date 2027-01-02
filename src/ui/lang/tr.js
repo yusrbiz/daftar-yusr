@@ -226,7 +226,7 @@ export default {
 "الديون الجديدة والتسديدات، مفصولة عن الافتتاحي والتسويات": "Açılış ve mahsuplardan ayrı yeni borçlar ve ödemeler",
 "الديون المتأخرة": "Vadesi geçmiş borçlar",
 "الديون المتأخرة والمتبقي منها": "Vadesi geçmiş borçlar ve kalanları",
-"الديون فقط": "Yalnızca borçlar",
+"الآجل فقط": "Yalnızca veresiye",
 "الذمم، المتأخرات، حركة الفترة، المصاريف": "Bakiyeler, gecikenler, dönem hareketi, giderler",
 "الرئيسية": "Ana sayfa",
 "الرسالة": "Mesaj",
@@ -2158,7 +2158,7 @@ export default {
 "بيع نقدي": "Nakit satış",
 "شراء نقدي": "Nakit alım",
 "مدفوع نقدًا، لا يدخل في الرصيد": "Nakit ödendi, bakiyeye dahil değil",
-"البيع النقدي فقط": "Yalnızca nakit satışlar",
+"النقدي فقط": "Yalnızca nakit",
 "البيع النقدي": "Nakit satışlar",
 "إظهار البيع النقدي": "Nakit satışları göster",
 "لا يغيّر الرصيد؛ أطفئه ليظهر الآجل فقط": "Bakiyeyi değiştirmez; yalnızca veresiyeyi göstermek için kapatın",
@@ -2213,5 +2213,6 @@ export default {
 "مشتريات الشهر": "Bu ayki alımlarım",
 "الأكثر سحبًا هذا الشهر أولًا": "Bu ay en çok alışveriş önce",
 "الأقل سحبًا هذا الشهر أولًا": "Bu ay en az alışveriş önce",
-"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Satış formu kısaldı: ödeme vadesi, taksitler ve kasa düğmesi “Diğer seçenekler” altına taşındı"
+"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Satış formu kısaldı: ödeme vadesi, taksitler ve kasa düğmesi “Diğer seçenekler” altına taşındı",
+"في صفحة العميل والمورد: اعرض الآجل فقط أو النقدي فقط مع إجماليه": "Müşteri ve tedarikçi sayfasında: yalnızca veresiyeyi veya yalnızca nakdi toplamıyla gösterin"
 };

@@ -10,7 +10,7 @@ import { openInMaps, openDirections } from '../map.js';
 import { FLOW_META, FLOWS, typeForFlow, flowHint, flowLabel, fitFont, fitLabel } from '../components.js';
 import { DrawCard } from './draw.js';
 import { fmtDate, fmtRelative, prettyIntl, intlPhone, daysBetween, dayKey } from '../../core/util.js';
-import { lastClosure, sortKey, TX } from '../../core/ledger.js';
+import { lastClosure, sortKey, TX, isCashType, drawOf } from '../../core/ledger.js';
 import { fmt, activeCurrencies } from '../../core/money.js';
 import { openDrop } from '../drop.js';
 import { Count } from '../motion.js';
@@ -190,7 +190,11 @@ export function PersonScreen({ id }) {
   if (a) for (const map of Object.values(a.alloc)) for (const it of map.values()) if (TX[it.t.type]?.debt && it.remaining === 0) paidIds.add(it.t.id);
   const oldCount = all.filter(carried).length;
   const base = showOld || flt !== 'all' ? all : all.filter((x) => !carried(x));
-  const txs = flt === 'open' ? base.filter((x) => openMap.has(x.id)) : flt === 'late' ? base.filter((x) => openMap.get(x.id)?.overdue) : flt === 'paid' ? base.filter((x) => paidIds.has(x.id)) : base;
+  // عرض الآجل فقط أو النقدي فقط: البيع الذي دُفع جزء منه عند الشراء يظهر في الاثنين، لأن فيه جزءًا نقديًا وجزءًا آجلًا
+  const isCredit = (x) => x.type === 'debt_me' || x.type === 'debt_on';
+  const isCash = (x) => isCashType(x.type) || x.paidNow > 0;
+  const txs = flt === 'open' ? base.filter((x) => openMap.has(x.id)) : flt === 'late' ? base.filter((x) => openMap.get(x.id)?.overdue) : flt === 'paid' ? base.filter((x) => paidIds.has(x.id))
+    : flt === 'credit' ? base.filter(isCredit) : flt === 'cash' ? base.filter(isCash) : base;
   const { visible, sentinel } = useProgressive(txs, 40);
   if (!c) return html`<${Header} title=${t('غير موجود')} /><${Empty} title=${t('هذا الشخص غير موجود')} />`;
   const owner = isOwner();
@@ -248,6 +252,15 @@ export function PersonScreen({ id }) {
   const summaryLine = [lateParts.length ? `${t('متأخر')} ${lateParts.join(' + ')}` : '', nextText].filter(Boolean).join(' · ');
   const newFlow = (f) => openNewTx({ contactId: id, type: typeForFlow(f, c, a.bal) });
   const cnt = { open: a.open.length, late: a.open.filter((o) => o.overdue).length, paid: paidIds.size };
+  // زرّا «آجل» و«نقدي» يظهران لمن سُجّل له بيع أو شراء نقدي؛ غيره كل مبيعاته آجلة
+  const hasCash = txsOf(id).some((x) => x.status !== 'void' && isCash(x));
+  // إجمالي المعروض عند اختيار «آجل» أو «نقدي»، بالأرقام نفسها التي في بطاقة السحب لكل المدة
+  const kindTotals = [];
+  if (flt === 'credit' || flt === 'cash') {
+    const d = drawOf(txsOf(id));
+    for (const k of ['me', 'on']) for (const cur of Object.keys(d)) if (d[cur][k][flt] > 0) kindTotals.push({ k, cur, v: d[cur][k][flt] });
+  }
+  const bothSides = new Set(kindTotals.map((x) => x.k)).size > 1;
   const hasInfo = c.phone || c.phone2 || c.location || c.payTerm || c.creditLimit || (c.note && owner);
   const cs = creditState(c, a.bal);
 
@@ -317,8 +330,11 @@ export function PersonScreen({ id }) {
 
       <div class="sec-title"><h2>${t('الحركات')}</h2>
         ${voidCount > 0 && html`<button class="link" onClick=${() => setShowVoid(!showVoid)}>${showVoid ? t('إخفاء الملغاة') : t('عرض الملغاة ({n})', { n: voidCount })}</button>`}</div>
-      ${(cnt.open > 0 || cnt.paid > 0) && html`<div class="mb8"><${Chips} value=${flt} onChange=${setFlt} options=${[
-        { v: 'all', l: t('الكل') }, { v: 'open', l: t('مفتوحة'), n: cnt.open || null }, ...(cnt.late ? [{ v: 'late', l: t('متأخرة'), n: cnt.late }] : []), { v: 'paid', l: t('مسددة'), n: cnt.paid || null }]} /></div>`}
+      ${(cnt.open > 0 || cnt.paid > 0 || hasCash) && html`<div class="mb8"><${Chips} value=${flt} onChange=${setFlt} options=${[
+        { v: 'all', l: t('الكل') }, ...(hasCash ? [{ v: 'credit', l: t('آجل') }, { v: 'cash', l: t('نقدي') }] : []),
+        ...(cnt.open > 0 || cnt.paid > 0 ? [{ v: 'open', l: t('مفتوحة'), n: cnt.open || null }, ...(cnt.late ? [{ v: 'late', l: t('متأخرة'), n: cnt.late }] : []), { v: 'paid', l: t('مسددة'), n: cnt.paid || null }] : [])]} /></div>`}
+      ${kindTotals.length > 0 && html`<div class="kindtot mb8"><span class="muted">${t('الإجمالي')}</span>
+        <span class="row wrap gap6">${kindTotals.map((x) => html`<span>${bothSides ? `${t(x.k === 'me' ? 'بيع' : 'شراء')} ` : ''}<b class=${`num ${flt}`}>${fmt(x.v)}</b> <small>${curShort(x.cur)}</small></span>`)}</span></div>`}
       ${txs.length ? html`<div class="list">${visible.map((tx) => html`<${TxRow} tx=${tx} showName=${false} extra=${rowExtra(tx)} />`)}</div>${sentinel}` : html`<div class="card muted center small">${flt !== 'all' ? t('لا توجد حركات بهذا التصنيف') : oldCount ? t('لا توجد حركات جديدة بعد آخر تصفية') : t('لا توجد حركات')}</div>`}
       ${flt === 'all' && oldCount > 0 && html`<button class="btn outline block mt12" onClick=${() => setShowOld(!showOld)}><${Icon} name="archive" size=${18} />${showOld ? t('إخفاء الحركات المرحّلة') : t('الحركات المرحّلة قبل التصفية ({n})', { n: oldCount })}</button>
         ${cl && html`<div class="tiny muted center mt8">${t('آخر تصفية للحساب')}: ${fmtDate(cl.at, { time: true })}</div>`}`}

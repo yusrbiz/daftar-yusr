@@ -226,7 +226,7 @@ export default {
 "الديون الجديدة والتسديدات، مفصولة عن الافتتاحي والتسويات": "New debts and payments, separated from opening balances and settlements",
 "الديون المتأخرة": "Overdue debts",
 "الديون المتأخرة والمتبقي منها": "Overdue debts and what remains of them",
-"الديون فقط": "Debts only",
+"الآجل فقط": "Credit only",
 "الذمم، المتأخرات، حركة الفترة، المصاريف": "Balances, overdue, period activity, expenses",
 "الرئيسية": "Home",
 "الرسالة": "Message",
@@ -2158,7 +2158,7 @@ export default {
 "بيع نقدي": "Cash sale",
 "شراء نقدي": "Cash purchase",
 "مدفوع نقدًا، لا يدخل في الرصيد": "Paid in cash, not part of the balance",
-"البيع النقدي فقط": "Cash sales only",
+"النقدي فقط": "Cash only",
 "البيع النقدي": "Cash sales",
 "إظهار البيع النقدي": "Show cash sales",
 "لا يغيّر الرصيد؛ أطفئه ليظهر الآجل فقط": "Does not change the balance; turn off to show credit only",
@@ -2213,5 +2213,6 @@ export default {
 "مشتريات الشهر": "My purchases this month",
 "الأكثر سحبًا هذا الشهر أولًا": "Most purchases this month first",
 "الأقل سحبًا هذا الشهر أولًا": "Fewest purchases this month first",
-"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Shorter sale form: payment term, instalments and the cash box switch moved under “More options”"
+"نموذج البيع أقصر: مدة السداد وعدد الدفعات وزر الصندوق صارت داخل «خيارات أخرى»": "Shorter sale form: payment term, instalments and the cash box switch moved under “More options”",
+"في صفحة العميل والمورد: اعرض الآجل فقط أو النقدي فقط مع إجماليه": "On the customer and supplier page: show credit only or cash only, with its total"
 };
