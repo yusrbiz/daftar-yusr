@@ -14,6 +14,7 @@ import { pickContact } from './forms.js';
 import { CHART_COLORS as CC } from '../charts.js';
 import { fillTemplate } from './statement.js';
 import { initPeriod, bounds, periodText, PeriodPicker } from '../period.js';
+import { pct } from './draw.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -270,7 +271,8 @@ export function StatsScreen() {
             ${!one && html`<span class="rankn num">${i + 1}</span>`}
             <div class="grow"><div class="t1 wrapname">${r.c.name}</div>
               <div class="t2">${t('نقدي')} ${fmt(r.cash)} · ${t('آجل')} ${fmt(r.credit)}</div>
-              <div class="drawbar mt4"><i style=${`width:${r.total ? Math.round((r.cash / r.total) * 100) : 0}%`}></i></div></div>
+              <div class="dbar cash thin mt4"><i style=${`width:${pct(r.cash, r.total)}%`}></i></div>
+              <div class="dbar credit thin"><i style=${`width:${pct(r.credit, r.total)}%`}></i></div></div>
             <div class="end"><span class="num bold">${fmt(r.total)}</span><span class="tiny muted">${sym}</span></div></button>`)}</div>`)}
         ${st.rows.length > 0 && html`<div class="sec-title"><h2>${one ? t('ملخص الحساب') : t('الأرصدة حسب الشخص')}</h2></div>
           <div class="list">${st.rows.slice(0, 100).map((r) => html`<button class="item" onClick=${() => go('person', { id: r.c.id })}>

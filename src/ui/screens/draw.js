@@ -9,6 +9,9 @@ import { fmt, activeCurrencies } from '../../core/money.js';
 import { curShort, curName, curColor } from '../components.js';
 import { initPeriod, bounds, periodText, PeriodPicker } from '../period.js';
 
+/** نسبة الجزء من الإجمالي لعرض الشريط (أقل ظهور 3% حتى لا يختفي مبلغ صغير) */
+export const pct = (part, total) => (total > 0 && part > 0 ? Math.max(3, Math.round((part / total) * 100)) : 0);
+
 /** سحب الشخص في مدة (دالة نقية على حركاته) */
 export function drawIn(txs, period) {
   const { start, end } = bounds(period);
@@ -44,11 +47,10 @@ export function DrawCard({ contactId }) {
     ${blocks.map(({ k, cur, v }) => html`<div class="dsec">
       ${(sides.length > 1 || curs.length > 1) && html`<div class="tiny bold mb8 row gap6" style=${`color:${curColor(cur)}`}>${sides.length > 1 ? t(k === 'me' ? 'ما اشتراه منك' : 'ما اشتريته منه') : ''}${curs.length > 1 ? ` ${curName(cur)}` : ''}</div>`}
       <div class="row between" style="align-items:baseline"><span class="small muted">${t('الإجمالي')}</span><span class="dtot"><span class="num">${fmt(v.total)}</span> <small>${curShort(cur)}</small></span></div>
-      ${v.total > 0 && html`<div class="drawbar mt8"><i style=${`width:${Math.round((v.cash / v.total) * 100)}%`}></i></div>`}
-      <div class="dleg mt8">
-        <span><span class="dot" style="background:var(--c-cash)"></span>${t('نقدي')} <b class="num">${fmt(v.cash)}</b></span>
-        <span><span class="dot" style="background:var(--c-in)"></span>${t('آجل')} <b class="num">${fmt(v.credit)}</b></span>
-      </div>
+      ${[['cash', 'نقدي', v.cash], ['credit', 'آجل', v.credit]].map(([cls, label, val]) => html`<div class="dline mt8">
+        <div class="dleg"><span><span class=${`dot ${cls}`}></span>${t(label)}</span><b class="num">${fmt(val)}</b></div>
+        <div class=${`dbar ${cls} mt4`}><i style=${`width:${pct(val, v.total)}%`}></i></div>
+      </div>`)}
       <div class="tiny muted mt8">${v.count ? `${t('عدد مرات الشراء')} ${v.count}` : t(k === 'me' ? 'لا يوجد سحب في هذه المدة' : 'لا توجد مشتريات في هذه المدة')}</div>
       <div class="dgot">
         <div class="row between" style="align-items:baseline"><span class="small bold">${t(k === 'me' ? 'حُصّل منه في المدة' : 'دفعتُ له في المدة')}</span><b><span class="num">${fmt(v.paid + v.cash)}</span> <small>${curShort(cur)}</small></b></div>

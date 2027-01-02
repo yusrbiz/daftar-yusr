@@ -702,18 +702,21 @@ details.adv[open]>summary::before{transform:rotate(90deg)}
 .tamt.debt_me, .tamt.debt_on { color: var(--in-txt); }
 .tamt.received, .tamt.paid { color: var(--out-txt); }
 .tamt.cash_me, .tamt.cash_on { color: var(--cash-txt); }
-/* السحب: شريط يبيّن حصة النقدي (نيلي) من الإجمالي، والباقي آجل (أخضر) */
-.drawbar { height: 7px; border-radius: 6px; background: var(--c-in); overflow: hidden; }
-.drawbar i { display: block; height: 100%; background: var(--c-cash); border-radius: 6px 0 0 6px; }
-[dir=rtl] .drawbar i { border-radius: 0 6px 6px 0; }
+/* السحب: شريطان منفصلان، النقدي (نيلي) والآجل (أخضر)، وطول كل واحد بحصته من الإجمالي */
+.dbar { height: 7px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
+.dbar i { display: block; height: 100%; border-radius: 6px; }
+.dbar.cash i { background: var(--c-cash); }
+.dbar.credit i { background: var(--c-in); }
+.dbar.thin { height: 5px; } .dbar.thin + .dbar.thin { margin-top: 3px; }
 .drawcard { padding: 12px 14px; }
 .drawcard .dhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: start; }
 .drawcard .dper { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); font-weight: 700; font-size: .84rem; white-space: nowrap; }
 .drawcard .dsec { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .drawcard .dtot { font-size: 1.3rem; font-weight: 800; }
-.drawcard .dleg { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .84rem; }
+.drawcard .dleg { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .88rem; }
 .drawcard .dgot { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 9px; }
-.drawcard .dleg .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; }
+.drawcard .dleg .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 6px; }
+.drawcard .dleg .dot.cash { background: var(--c-cash); } .drawcard .dleg .dot.credit { background: var(--c-in); }
 .rankn { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2, var(--line)); color: var(--text-2, inherit); font-weight: 800; font-size: .8rem; }
 /* الآيفون: خط الحقول 16px على الأقل حتى لا يكبّر Safari الشاشة عند الكتابة */
 @supports (-webkit-touch-callout: none) { .input, .select, .textarea, input, textarea, select { font-size: max(16px, 1rem); } }
