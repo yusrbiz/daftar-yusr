@@ -1663,7 +1663,7 @@ export default {
 "خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Daha temiz yazı ve düzen: adlar artık kelime ortasında bölünmüyor, + ve − düğmeleri adlara yer açmak için bakiyenin altında",
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Tarih alanları artık ters yazı yerine net gün/ay/yıl rakamları gösteriyor",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Başlangıç ekranı seçenekleri artık düzenli bir ızgarada ve Arapça sayılar doğru dil bilgisiyle yazılıyor",
-"زرّان فقط: «+ دين» للدين الجديد، و«− سداد» لما يُسدَّد": "Yalnızca iki düğme: yeni borç için «+ Borç», ödeme için «− Ödeme»",
+"زرّان فقط: «+ بيع» آجلًا أو نقدًا، و«− سداد» لما يُسدَّد": "Yalnızca iki düğme: veresiye veya nakit için “+ Satış”, ödenen için “− Ödeme”",
 "قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Daha sade müşteri ve tedarikçi listeleri: adların önündeki baş harf kutusu kaldırıldı, satırlar daha kısa ve «Gecikmiş» tarihin yanında",
 "حدث خطأ غير متوقع": "Beklenmeyen bir hata oluştu",
 "لا يمكن إزالة عملة عليها حركات: {list}": "Kayıt bulunan para birimi kaldırılamaz: {list}",
@@ -2184,7 +2184,7 @@ export default {
 "عدد مرات الشراء": "Alışveriş sayısı",
 "إجمالي السحب في المدة": "Dönemdeki toplam alışveriş",
 "إجمالي مشترياتي منه في المدة": "Dönemde ondan toplam alımlarım",
-"بيع نقدي: عند «+ دين» اختر «آجل» أو «نقدي». النقدي يُحسب في سحب العميل ولا يغيّر رصيده، وكذلك الشراء النقدي من المورد": "Nakit satış: “+ Borç” altında Veresiye veya Nakit seçin. Nakit, müşterinin alışverişine eklenir ve bakiyeyi değiştirmez; tedarikçiden nakit alım da aynı şekilde",
+"الزرّان صارا «+ بيع» (للمورد «+ شراء») و«− سداد». عند البيع اختر «آجل» أو «نقدي»: النقدي يُحسب في سحب العميل ولا يغيّر رصيده": "İki düğme artık “+ Satış” (tedarikçide “+ Alım”) ve “− Ödeme”. Satışta Veresiye veya Nakit seçin: nakit, müşterinin alışverişine eklenir ve bakiyeyi değiştirmez",
 "دفع الآن: اشترى ودفع جزءًا من الثمن؟ اكتب ما دفعه ويُسجَّل الباقي على حسابه": "Şimdi ödenen: alıp tutarın bir kısmını mı ödedi? Ödeneni yazın, kalanı hesabına kaydedilir",
 "بطاقة «سحب العميل» في صفحته: كم اشترى وكم حُصّل منه في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "Müşteri sayfasında “Müşteri alışverişi” kartı: bir ayda, yılda veya herhangi bir dönemde ne kadar aldı ve ne kadar tahsil edildi; nakit ve veresiye",
 "ترتيب العملاء حسب السحب في الإحصائيات، مع تصديره PDF و Excel": "İstatistiklerde alışverişe göre müşteri sıralaması; PDF ve Excel olarak dışa aktarılır",
@@ -2194,5 +2194,11 @@ export default {
 "«حُصّل هذا الشهر» في أعلى العملاء و«دُفع هذا الشهر» في أعلى الموردين يفصّلان الآجل والنقدي": "Müşterilerdeki “Bu ay tahsil edilen” ve Tedarikçilerdeki “Bu ay ödenen” artık veresiye ve nakdi ayrı gösterir",
 "حُصّل منه في المدة": "Bu dönemde tahsil edilen",
 "من الآجل": "Veresiyeden",
-"من النقدي": "Nakitten"
+"من النقدي": "Nakitten",
+"بيع": "Satış",
+"شراء": "Alım",
+"بيع أو شراء": "Satış veya alım",
+"بيع آجل": "Veresiye satış",
+"شراء آجل": "Veresiye alım",
+"آجل أو نقدي": "Veresiye veya nakit"
 };

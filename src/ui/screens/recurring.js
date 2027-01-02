@@ -3,7 +3,7 @@ import { html, useState } from '../h.js';
 import { Icon } from '../icons.js';
 import { t } from '../i18n.js';
 import { S, recurringList, recurringPending, recurringValid, saveRecurring, deleteRecurring, settleRecurring, runRecurring, categoriesList, analysis, isOwner } from '../../data/store.js';
-import { useStore, Header, Empty, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, FLOW_META, FLOWS, flowOf, typeForFlow, flowHint, catName } from '../components.js';
+import { useStore, Header, Empty, Field, Seg, Toggle, CurrencySeg, AmountInput, DateInput, curShort, FLOW_META, FLOWS, flowOf, flowLabel, typeForFlow, flowHint, catName } from '../components.js';
 import { go, toast, toastError, confirmDialog, openSheet, SheetHead } from '../nav.js';
 import { pickContact } from './forms.js';
 import { catIcon, catColor, catOptions } from '../cats.js';
@@ -23,7 +23,7 @@ export function recTitle(r) {
   return S.contacts.get(r.contactId)?.name || t('حركة متكررة');
 }
 function recSub(r) {
-  const what = r.kind === 'expense' ? t('مصروف') : `${t(FLOW_META[flowOf(r.type)].label)}${r.title ? ` — ${S.contacts.get(r.contactId)?.name || ''}` : ''}`;
+  const what = r.kind === 'expense' ? t('مصروف') : `${t(flowLabel(flowOf(r.type), S.contacts.get(r.contactId)))}${r.title ? ` — ${S.contacts.get(r.contactId)?.name || ''}` : ''}`;
   return `${what} · ${t(FREQ_TXT[r.freq])}`;
 }
 const money = (r) => `${fmt(r.amount)} ${curShort(r.currency)}`;
@@ -142,7 +142,7 @@ function RecurringForm({ close, tpl }) {
       ${kind === 'expense' && html`<div class="mt12"><${DropField} label=${t('التصنيف')} value=${cat} onChange=${setCat} options=${catOptions(cat).slice(1)} /></div>`}
       ${kind === 'tx' && html`<div class="mt16">
         <button class="btn outline block" onClick=${choose}><${Icon} name="user" size=${18} /><span class="wrapname">${contact ? contact.name : t('اختر الشخص')}</span></button>
-        <div class="mt12"><${Seg} value=${flow} onChange=${setFlow} options=${FLOWS.map((f) => ({ v: f, l: `${FLOW_META[f].sign} ${t(FLOW_META[f].label)}` }))} /></div>
+        <div class="mt12"><${Seg} value=${flow} onChange=${setFlow} options=${FLOWS.map((f) => ({ v: f, l: `${FLOW_META[f].sign} ${t(flowLabel(f, contact, contact ? analysis(contact.id).bal : null))}` }))} /></div>
         ${contact && html`<div class="hint mt8">${t(flowHint(flow, contact, analysis(contact.id).bal))}</div>`}
       </div>`}
       <${Field} label=${t('اسم مختصر (اختياري)')}><input class="input" value=${title} onInput=${(e) => setTitle(e.target.value)} placeholder=${t('مثال: إيجار المحل')} /></${Field}>

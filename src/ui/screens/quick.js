@@ -7,7 +7,7 @@ import { activeCurrencies, primaryCurrency, fmt } from '../../core/money.js';
 import { uid, dayKey, fmtDate } from '../../core/util.js';
 import { termDue, isCashType, debtTypeOf, cashTypeOf } from '../../core/ledger.js';
 import { parseSentence } from '../../core/sentence.js';
-import { FLOW_META, FLOWS, flowOf, typeForFlow, Avatar, Bal, CurrencySeg, Seg, curShort, curName, KIND_LABEL } from '../components.js';
+import { FLOW_META, FLOWS, flowOf, flowLabel, typeForFlow, Avatar, Bal, CurrencySeg, Seg, curShort, curName, KIND_LABEL } from '../components.js';
 import { openSheet, toast, SheetHead } from '../nav.js';
 import { pickContact, openNewTx, openExpenseForm, lastCurrency, confirmLimit, CatField } from './forms.js';
 import { speechAvailable, speechListen } from '../../platform/native.js';
@@ -64,9 +64,9 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
   const contact = contactId ? S.contacts.get(contactId) : null;
   const newName = !picked && !contact ? p.newName : '';
   const newKind = ov.newKind || p.newKind || 'customer';
-  // زرّا «+ دين» و«− سداد»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
+  // زرّا «+ بيع» و«− سداد»: النوع الداخلي من الجملة، أو من جهة الشخص إذا غيّره المستخدم
   const flowPick = ov.flow || null;
-  // «نقدي» في الجملة = بيع نقدي؛ ويُعامل كزر «+ دين» مع اختيار نقدي بدل آجل
+  // «نقدي» في الجملة = بيع نقدي؛ وبدونها آجل
   const pBase = debtTypeOf(p.type);
   const baseType = kind !== 'tx' ? null : flowPick ? (pBase && flowOf(pBase) === flowPick && !ov.contactId ? pBase : typeForFlow(flowPick, contact || { kind: newKind }, contact ? analysis(contact.id).bal : {})) : pBase;
   const saleCash = ov.sale ? ov.sale === 'cash' : isCashType(p.type);
@@ -162,7 +162,7 @@ function QuickEntry({ close, text: text0 = '', listen: listen0 = false }) {
       ${showCard && html`<div class="card qcard mt12">
         <div class="flabel mb8">${t('فهمتُ العملية هكذا')}${p.sure && kind ? '' : html` <span class="qwarn">${t('تأكد منها')}</span>`}</div>
         <div class="qtypes">${typeOpts.map((ty) => html`<button class=${`qt ${ty === 'expense' ? ty : `flow ${ty}`} ${typeOn === ty ? 'on' : ''}`} onClick=${() => setType(ty)}>
-          ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<span class="fsign"><${Icon} name=${FLOW_META[ty].icon} size=${16} stroke=${3.2} /></span>`}<span>${ty === 'expense' ? t('مصروف') : t(FLOW_META[ty].label)}</span></button>`)}</div>
+          ${ty === 'expense' ? html`<${Icon} name="receipt" size=${16} />` : html`<span class="fsign"><${Icon} name=${FLOW_META[ty].icon} size=${16} stroke=${3.2} /></span>`}<span>${ty === 'expense' ? t('مصروف') : t(flowLabel(ty, contact || (newName ? { kind: newKind } : null), contact ? analysis(contact.id).bal : {}))}</span></button>`)}</div>
         ${typeOn === 'in' && html`<div class="mt8"><${Seg} small value=${saleCash ? 'cash' : 'credit'} onChange=${(v) => setOv({ ...ov, sale: v })} options=${[{ v: 'credit', l: t('آجل') }, { v: 'cash', l: t('نقدي') }]} /></div>
           ${saleCash && html`<div class="hint mt8">${t('بيع أو شراء نقدي: يُحسب في السحب ولا يغيّر الرصيد')}</div>`}`}
 

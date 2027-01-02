@@ -12,7 +12,7 @@ import { uid, isoToLocalInput, localInputToISO, fmtDate, intlPhone, prettyIntl, 
 import { allocate, termDue, buildSchedule, isCashType, debtTypeOf, cashTypeOf } from '../../core/ledger.js';
 import { currentRate } from '../../data/store.js';
 import {
-  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput, catName } from '../components.js';
+  TYPE_META, TypeIcon, typeLabel, FLOW_META, FLOWS, flowOf, flowLabel, typeForFlow, AmountInput, CurrencySeg, Seg, Field, Bal, Avatar, Toggle, curShort, curName, Money, balWords, SETTLE_KINDS, KIND_LABEL, Chips, Empty, nonZero, DateInput, catName } from '../components.js';
 import { openSheet, toast, toastError, confirmDialog, promptDialog, SheetHead, go } from '../nav.js';
 import { AttachmentPicker, AttachmentGrid } from '../attachments.js';
 import { remove as removeFile } from '../../platform/files.js';
@@ -67,8 +67,8 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const orig = edit || correct || null;
   const editing = !!edit;
   const [contactId, setContactId] = useState(orig?.contactId || cid0 || null);
-  // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ دين» و«− سداد»
-  // البيع النقدي يُعامل كأنه «+ دين» مع اختيار «نقدي» بدل «آجل»
+  // نوع خاص (رصيد افتتاحي أو تسوية) يبقى كما هو عند التعديل؛ وغيره يُختار بزرّي «+ بيع» (أو «+ شراء») و«− سداد»
+  // والبيع يُسجَّل «آجل» أو «نقدي»
   const origBase = orig ? debtTypeOf(orig.type) : null;
   const fixedType = orig && editing && !USER_TYPES.includes(origBase) ? orig.type : null;
   const origFlow = orig && USER_TYPES.includes(origBase) ? flowOf(origBase) : null;
@@ -105,7 +105,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
   const an = contact ? analysis(contactId) : null;
   // النوع الداخلي: يحفظ نوع الحركة الأصلية ما دام الاتجاه نفسه، ونوع الطلب الأول قبل أي تغيير
   const baseType = fixedType || (origFlow && origFlow === flow ? origBase : !orig && type0 && flowOf(debtTypeOf(type0)) === flow ? debtTypeOf(type0) : typeForFlow(flow, contact, an?.bal));
-  // «+ دين» يُسجَّل آجلًا أو نقدًا؛ والمدفوع الآن جزء من ثمن الشراء بالدين
+  // «+ بيع» يُسجَّل آجلًا أو نقدًا؛ والمدفوع الآن جزء من ثمن الشراء بالدين
   const inSale = !fixedType && (baseType === 'debt_me' || baseType === 'debt_on');
   const total0 = parseAmount(amount);
   const nowParsed = inSale && sale === 'credit' && String(nowAmt).trim() ? parseAmount(nowAmt) : null;
@@ -294,7 +294,7 @@ function TxForm({ close, contactId: cid0, type: type0, correct, edit, pre }) {
 
       ${!fixedType && html`<div class="types flows mt12">
         ${FLOWS.map((f) => html`<button class=${`type-btn flow ${f} ${flow === f ? 'on' : ''}`} onClick=${() => { setFlow(f); setTargetId(''); setCashOv(null); }}>
-          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${24} stroke=${3.2} /></span><span class="a1">${t(FLOW_META[f].label)}</span></button>`)}
+          <span class="fsign"><${Icon} name=${FLOW_META[f].icon} size=${24} stroke=${3.2} /></span><span class="a1">${t(flowLabel(f, contact, an?.bal))}</span></button>`)}
       </div>`}
       ${fixedType && html`<div class="card flat mt12 row" style="padding:10px 14px;gap:8px"><${TypeIcon} type=${type} size=${18} /><b>${typeLabel(orig || { type })}</b></div>`}
       ${inSale && html`<div class="mt8"><${Seg} small value=${sale} onChange=${(v) => { setSale(v); setCashOv(null); if (v === 'cash') setNowAmt(''); }} options=${[{ v: 'credit', l: t('آجل') }, { v: 'cash', l: t('نقدي') }]} /></div>`}

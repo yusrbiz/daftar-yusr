@@ -15,8 +15,8 @@ export function useStore() {
 
 // ---------- أنواع الحركات ----------
 export const TYPE_META = {
-  debt_me: { label: 'دين', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'plus' },
-  debt_on: { label: 'دين', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
+  debt_me: { label: 'بيع آجل', hint: 'مبلغ مستحق لك على الشخص (بيع بالدين أو قرض)', icon: 'plus' },
+  debt_on: { label: 'شراء آجل', hint: 'مبلغ مستحق للشخص عليك (شراء بالدين)', icon: 'plus' },
   received: { label: 'سداد', hint: 'استلمت مبلغًا من الشخص', icon: 'minus' },
   paid: { label: 'سداد', hint: 'دفعت مبلغًا إلى الشخص', icon: 'minus' },
   cash_me: { label: 'بيع نقدي', hint: 'بيع دُفع ثمنه نقدًا: يُحسب في سحب الشخص ولا يغيّر رصيده', icon: 'cash' },
@@ -25,11 +25,11 @@ export const TYPE_META = {
   settle: { label: 'تسوية', hint: 'خصم أو تنازل متفق عليه', icon: 'scale' },
 };
 
-// ---------- زرّا الحركة: + دين و − سداد ----------
-// + دين: دين جديد يزيد الحساب (للعميل: بعته بالدين، وللمورد: اشتريت منه بالدين)
+// ---------- زرّا الحركة: + بيع (للمورد: + شراء) و − سداد ----------
+// + بيع / + شراء: آجلًا يزيد الحساب (للعميل: بعته بالدين، وللمورد: اشتريت منه بالدين)، أو نقدًا لا يغيّره
 // − سداد: ينقص الحساب (للعميل: سدّد لك، وللمورد: دفعت له)
 export const FLOW_META = {
-  in: { label: 'دين', sign: '+', icon: 'plus' },
+  in: { label: 'بيع أو شراء', sign: '+', icon: 'plus' },
   out: { label: 'سداد', sign: '−', icon: 'minus' },
 };
 export const FLOWS = ['in', 'out'];
@@ -46,7 +46,12 @@ export function supplierSide(contact, bal) {
   const v = Object.values(bal || {});
   return v.some((x) => x < 0) && !v.some((x) => x > 0);
 }
-/** النوع الداخلي للزر: للعميل «دين» = بيع بالدين و«سداد» = تسديد منه، وللمورد «دين» = شراء بالدين و«سداد» = تسديد له */
+/** اسم الزر حسب جهة الشخص: للعميل «بيع» وللمورد «شراء»، و«سداد» للاثنين. قبل اختيار الشخص: «بيع أو شراء» */
+export function flowLabel(flow, contact, bal) {
+  if (flow !== 'in' || !contact) return FLOW_META[flow].label;
+  return supplierSide(contact, bal) ? 'شراء' : 'بيع';
+}
+/** النوع الداخلي للزر: للعميل «بيع» = بيع بالدين و«سداد» = تسديد منه، وللمورد «شراء» = شراء بالدين و«سداد» = تسديد له */
 export function typeForFlow(flow, contact, bal) {
   const sup = supplierSide(contact, bal);
   if (flow === 'in') return sup ? 'debt_on' : 'debt_me';

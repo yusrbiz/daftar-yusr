@@ -1663,7 +1663,7 @@ export default {
 "خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Sauberere Schrift und Anordnung: Namen werden nicht mehr mitten im Wort getrennt, und + und − stehen unter dem Saldo, damit Namen mehr Platz haben",
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Datumsfelder zeigen jetzt klare Zahlen Tag/Monat/Jahr statt verdrehter Schrift",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Die Optionen für den Startbildschirm stehen jetzt in einem gleichmäßigen Raster, und arabische Zahlwörter sind grammatisch korrekt",
-"زرّان فقط: «+ دين» للدين الجديد، و«− سداد» لما يُسدَّد": "Nur zwei Tasten: „+ Schuld“ für eine neue Schuld und „− Zahlung“ für eine Zahlung",
+"زرّان فقط: «+ بيع» آجلًا أو نقدًا، و«− سداد» لما يُسدَّد": "Nur zwei Tasten: „+ Verkauf“ auf Kredit oder bar, und „− Zahlung“ für Beglichenes",
 "قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Übersichtlichere Kunden- und Lieferantenlisten: Das Kästchen mit den Initialen vor dem Namen ist weg, Zeilen sind kürzer und „Überfällig“ steht neben dem Datum",
 "حدث خطأ غير متوقع": "Ein unerwarteter Fehler ist aufgetreten",
 "لا يمكن إزالة عملة عليها حركات: {list}": "Eine Währung mit Buchungen kann nicht entfernt werden: {list}",
@@ -2184,7 +2184,7 @@ export default {
 "عدد مرات الشراء": "Anzahl der Käufe",
 "إجمالي السحب في المدة": "Käufe im Zeitraum gesamt",
 "إجمالي مشترياتي منه في المدة": "Meine Einkäufe dort im Zeitraum gesamt",
-"بيع نقدي: عند «+ دين» اختر «آجل» أو «نقدي». النقدي يُحسب في سحب العميل ولا يغيّر رصيده، وكذلك الشراء النقدي من المورد": "Barverkauf: bei „+ Schuld“ Kredit oder Bar wählen. Bar zählt zu den Käufen des Kunden und ändert den Saldo nicht; ebenso Bareinkäufe beim Lieferanten",
+"الزرّان صارا «+ بيع» (للمورد «+ شراء») و«− سداد». عند البيع اختر «آجل» أو «نقدي»: النقدي يُحسب في سحب العميل ولا يغيّر رصيده": "Die zwei Tasten heißen jetzt „+ Verkauf“ (beim Lieferanten „+ Einkauf“) und „− Zahlung“. Beim Verkauf Kredit oder Bar wählen: Bar zählt zu den Käufen des Kunden und ändert den Saldo nicht",
 "دفع الآن: اشترى ودفع جزءًا من الثمن؟ اكتب ما دفعه ويُسجَّل الباقي على حسابه": "Jetzt bezahlt: gekauft und einen Teil bezahlt? Gezahlten Betrag eintragen, der Rest kommt aufs Konto",
 "بطاقة «سحب العميل» في صفحته: كم اشترى وكم حُصّل منه في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "Karte „Käufe des Kunden“ auf der Kundenseite: wie viel gekauft und wie viel eingenommen wurde, im Monat, Jahr oder beliebigen Zeitraum, bar und auf Kredit",
 "ترتيب العملاء حسب السحب في الإحصائيات، مع تصديره PDF و Excel": "Kunden nach Käufen in den Statistiken, mit PDF- und Excel-Export",
@@ -2194,5 +2194,11 @@ export default {
 "«حُصّل هذا الشهر» في أعلى العملاء و«دُفع هذا الشهر» في أعلى الموردين يفصّلان الآجل والنقدي": "„Im Monat erhalten“ bei Kunden und „Im Monat bezahlt“ bei Lieferanten zeigen jetzt Kredit und Bar getrennt",
 "حُصّل منه في المدة": "In diesem Zeitraum eingenommen",
 "من الآجل": "Aus Kredit",
-"من النقدي": "Aus Barverkauf"
+"من النقدي": "Aus Barverkauf",
+"بيع": "Verkauf",
+"شراء": "Einkauf",
+"بيع أو شراء": "Verkauf oder Einkauf",
+"بيع آجل": "Verkauf auf Kredit",
+"شراء آجل": "Einkauf auf Kredit",
+"آجل أو نقدي": "Kredit oder bar"
 };

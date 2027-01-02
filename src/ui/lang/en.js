@@ -1663,7 +1663,7 @@ export default {
 "خط وتنسيق أنظف: الأسماء لا تنكسر في منتصف الكلمة، وزرّا + و− تحت الرصيد لتتسع مساحة الاسم": "Cleaner text and layout: names no longer break mid-word, and the + and − buttons sit under the balance to give names more room",
 "حقول التاريخ تظهر بأرقام واضحة يوم/شهر/سنة بدل الكتابة المقلوبة": "Date fields now show clear day/month/year numbers instead of reversed text",
 "خيارات شاشة البداية مرتبة في مربعين متساويين، والأعداد بصيغة عربية صحيحة: عميلان، 3 عملاء، مورد واحد": "Start-screen options are now laid out in an even grid, and Arabic counts use correct grammar",
-"زرّان فقط: «+ دين» للدين الجديد، و«− سداد» لما يُسدَّد": "Just two buttons: “+ Debt” for a new debt and “− Payment” for a payment",
+"زرّان فقط: «+ بيع» آجلًا أو نقدًا، و«− سداد» لما يُسدَّد": "Just two buttons: “+ Sale” on credit or cash, and “− Payment” for what gets paid",
 "قوائم العملاء والموردين أنظف: أُزيل مربع الحرفين قبل الاسم، والصفوف أقصر، و«متأخر» بجانب التاريخ": "Cleaner customer and supplier lists: the initials box before names is gone, rows are shorter, and “Overdue” sits next to the date",
 "حدث خطأ غير متوقع": "An unexpected error occurred",
 "لا يمكن إزالة عملة عليها حركات: {list}": "You can't remove a currency that has entries: {list}",
@@ -2184,7 +2184,7 @@ export default {
 "عدد مرات الشراء": "Number of purchases",
 "إجمالي السحب في المدة": "Total purchases in the period",
 "إجمالي مشترياتي منه في المدة": "My total purchases from them in the period",
-"بيع نقدي: عند «+ دين» اختر «آجل» أو «نقدي». النقدي يُحسب في سحب العميل ولا يغيّر رصيده، وكذلك الشراء النقدي من المورد": "Cash sales: under “+ Debt” choose Credit or Cash. Cash counts in the customer’s purchases without changing the balance; the same for cash purchases from a supplier",
+"الزرّان صارا «+ بيع» (للمورد «+ شراء») و«− سداد». عند البيع اختر «آجل» أو «نقدي»: النقدي يُحسب في سحب العميل ولا يغيّر رصيده": "The two buttons are now “+ Sale” (“+ Purchase” for suppliers) and “− Payment”. On a sale choose Credit or Cash: cash counts in the customer’s purchases without changing the balance",
 "دفع الآن: اشترى ودفع جزءًا من الثمن؟ اكتب ما دفعه ويُسجَّل الباقي على حسابه": "Paid now: bought and paid part of the price? Enter what was paid and the rest goes on the account",
 "بطاقة «سحب العميل» في صفحته: كم اشترى وكم حُصّل منه في شهر أو سنة أو أي مدة، نقدًا وآجلًا": "A “Customer purchases” card on the customer’s page: how much they bought and how much you collected in a month, a year or any period, in cash and on credit",
 "ترتيب العملاء حسب السحب في الإحصائيات، مع تصديره PDF و Excel": "Customers ranked by purchases in Statistics, with PDF and Excel export",
@@ -2194,5 +2194,11 @@ export default {
 "«حُصّل هذا الشهر» في أعلى العملاء و«دُفع هذا الشهر» في أعلى الموردين يفصّلان الآجل والنقدي": "“Collected this month” on Customers and “Paid this month” on Suppliers now split credit and cash",
 "حُصّل منه في المدة": "Collected in this period",
 "من الآجل": "From credit",
-"من النقدي": "From cash"
+"من النقدي": "From cash",
+"بيع": "Sale",
+"شراء": "Purchase",
+"بيع أو شراء": "Sale or purchase",
+"بيع آجل": "Credit sale",
+"شراء آجل": "Credit purchase",
+"آجل أو نقدي": "Credit or cash"
 };

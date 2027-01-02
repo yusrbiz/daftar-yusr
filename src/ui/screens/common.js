@@ -3,7 +3,7 @@ import { html } from '../h.js';
 import { Icon } from '../icons.js';
 import { t, lang } from '../i18n.js';
 import { S, analysis, isOwner, creditState } from '../../data/store.js';
-import { TypeIcon, typeLabel, Money, Bal, Avatar, KIND_LABEL, curShort, nonZero, isDiscount, FLOW_META, typeForFlow } from '../components.js';
+import { TypeIcon, typeLabel, Money, Bal, Avatar, KIND_LABEL, curShort, nonZero, isDiscount, FLOW_META, flowLabel, typeForFlow } from '../components.js';
 import { openNewTx } from './forms.js';
 import { fmtRelative, fmtDate, daysBetween, dayKey } from '../../core/util.js';
 import { fmt } from '../../core/money.js';
@@ -38,8 +38,8 @@ export function ContactRow({ c, a, onClick, hideBalance, quick }) {
   // في قائمة الأشخاص يكفي تاريخ آخر حركة بلا وقت، فيبقى السطر قصيرًا
   const sub = [c.phone, an.last ? fmtDate(an.last.occurredAt) : t('لا توجد حركات')].filter(Boolean).join(' · ');
   const open = onClick || (() => go('person', { id: c.id }));
-  // زرّا «+ دين» و«− سداد» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
-  const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(FLOW_META[f].label)} — ${c.name}`}
+  // زرّا «+ بيع» (للمورد «+ شراء») و«− سداد» بجانب الاسم لتسجيل حركة مباشرة دون فتح صفحة الشخص
+  const flowBtn = (f) => html`<button class=${`qflow flow ${f}`} aria-label=${`${t(flowLabel(f, c, an.bal))} — ${c.name}`}
     onClick=${(e) => { e.stopPropagation(); openNewTx({ contactId: c.id, type: typeForFlow(f, c, an.bal) }); }}><${Icon} name=${FLOW_META[f].icon} size=${18} stroke=${3.2} /></button>`;
   const body = html`
     <${Avatar} name=${c.name} />
